@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { ExternalLink } from "lucide-react";
 import { experience } from "@/content/site";
 import { SectionLabel } from "@/components/ui/section-label";
@@ -13,19 +14,24 @@ function ExperienceRow({ item, index }: { item: (typeof experience)[number]; ind
       <button
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="focus-ring w-full flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 py-4 text-left font-mono text-xs sm:text-sm hover:bg-surface/50 transition-colors duration-150 px-2"
+        className="focus-ring w-full flex items-center gap-3 sm:gap-4 py-4 text-left font-mono text-xs sm:text-sm hover:bg-surface/50 transition-colors duration-150 px-2"
       >
-        <span className="text-accent-text w-full sm:w-40 shrink-0">
-          {item.start} — {item.end}
+        <span className="relative h-9 w-9 shrink-0 border border-hairline bg-[#F6F4EF] overflow-hidden">
+          <Image src={item.logo} alt="" fill sizes="36px" className="object-contain p-1" />
         </span>
-        <span className="text-[var(--text)] flex-1 uppercase tracking-[0.04em]">
-          {item.company} <span className="text-muted">·</span> {item.position}
+        <span className="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-4 flex-1 min-w-0">
+          <span className="text-accent-text w-full sm:w-36 shrink-0">
+            {item.start} — {item.end}
+          </span>
+          <span className="text-[var(--text)] flex-1 uppercase tracking-[0.04em] truncate">
+            {item.company} <span className="text-muted">·</span> {item.position}
+          </span>
         </span>
-        <span className="text-muted">{open ? "[-]" : "[+]"}</span>
+        <span className="text-muted shrink-0">{open ? "[-]" : "[+]"}</span>
       </button>
 
       {open && (
-        <div className="px-2 pb-6 pl-2 sm:pl-44 font-mono text-xs sm:text-sm space-y-3 max-w-2xl">
+        <div className="px-2 pb-6 pl-2 sm:pl-[224px] font-mono text-xs sm:text-sm space-y-3 max-w-2xl">
           <p className="text-muted">
             {item.employmentType} · {item.location}
           </p>

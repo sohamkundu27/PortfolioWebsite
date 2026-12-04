@@ -105,6 +105,7 @@ export interface ExperienceItem {
   description: string;
   tags: string[];
   links?: ExperienceLink[];
+  logo: string;
 }
 
 export const experience: ExperienceItem[] = [
@@ -120,6 +121,7 @@ export const experience: ExperienceItem[] = [
       "Y Combinator-backed defense tech startup building affordable counter-UAS guided micro-missile interceptors for military and homeland security applications.",
     tags: ["Robotics", "Embedded Systems", "Computer Vision", "Autonomous Systems"],
     links: [{ label: "Company site", href: "https://www.perseusdefense.com" }],
+    logo: "/assets/PerseusDefenseLogo.png",
   },
   {
     id: "wision",
@@ -136,6 +138,7 @@ export const experience: ExperienceItem[] = [
       { label: "Lab site", href: "https://wisionlab.com/" },
       { label: "Sensor fusion code", href: "https://github.com/sohamkundu27/sensor-fusion" },
     ],
+    logo: "/assets/uwmadisonlogo.png",
   },
   {
     id: "honeywell",
@@ -147,6 +150,7 @@ export const experience: ExperienceItem[] = [
     location: "United States · On-site",
     description: "Real-time detection & tracking for autonomous drones — ROS 2, NVIDIA Jetson AGX Orin.",
     tags: ["Computer Vision", "Robotics", "ROS 2", "NVIDIA Jetson AGX Orin"],
+    logo: "/assets/honeywellogo.png",
   },
   {
     id: "fipet",
@@ -162,6 +166,7 @@ export const experience: ExperienceItem[] = [
       { label: "fipet.dev", href: "https://fipet.dev" },
       { label: "LinkedIn", href: "https://linkedin.com/company/fipet" },
     ],
+    logo: "/assets/FipetLogo.jpeg",
   },
   {
     id: "bcbs",
@@ -173,6 +178,7 @@ export const experience: ExperienceItem[] = [
     location: "United States · On-site",
     description: "Built and shipped a RAG-based in-call assistant to production for member support workflows.",
     tags: ["Python", "RAG", "Azure OpenAI"],
+    logo: "/assets/BCBSLOGO.png",
   },
   {
     id: "compoptics",
@@ -186,6 +192,7 @@ export const experience: ExperienceItem[] = [
       "Andreas Velten's Computational Optics Group — CNN reconstruction, computer vision, photon-level imaging, edge deployment optimization.",
     tags: ["Python", "CNNs", "Computer Vision", "Edge Computing"],
     links: [{ label: "Lab site", href: "https://www.compoptics.wisc.edu/" }],
+    logo: "/assets/uwmadisonlogo.png",
   },
   {
     id: "wisc-auto",
@@ -198,6 +205,7 @@ export const experience: ExperienceItem[] = [
     description:
       "Built EKF-based sensor fusion (LiDAR, radar, camera) for real-time lane, cone, and boundary detection — Python, ROS 2.",
     tags: ["Python", "ROS 2", "Sensor Fusion", "Computer Vision"],
+    logo: "/assets/WAlogo.jpeg",
   },
 ];
 
