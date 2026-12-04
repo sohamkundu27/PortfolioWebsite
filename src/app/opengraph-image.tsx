@@ -31,15 +31,15 @@ export default function OgImage() {
         />
         <div style={{ display: "flex", alignItems: "center", gap: 16, zIndex: 1 }}>
           <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="12" r="8" stroke="#FF6A1A" strokeWidth="1.6" />
-            <path d="M12 1v6M12 17v6M1 12h6M17 12h6" stroke="#FF6A1A" strokeWidth="1.6" />
-            <circle cx="12" cy="12" r="1.6" fill="#FF6A1A" />
+            <circle cx="12" cy="12" r="8" stroke="#006EFE" strokeWidth="1.6" />
+            <path d="M12 1v6M12 17v6M1 12h6M17 12h6" stroke="#006EFE" strokeWidth="1.6" />
+            <circle cx="12" cy="12" r="1.6" fill="#006EFE" />
           </svg>
           <span style={{ color: "#8B9096", fontSize: 22, letterSpacing: 4 }}>[ SOKU ]</span>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", zIndex: 1 }}>
-          <span style={{ color: "#FF6A1A", fontSize: 24, letterSpacing: 3, marginBottom: 18 }}>
+          <span style={{ color: "#006EFE", fontSize: 24, letterSpacing: 3, marginBottom: 18 }}>
             [ PERCEPTION &amp; AUTONOMY ]
           </span>
           <span style={{ color: "#E8E6E1", fontSize: 96, fontWeight: 700, lineHeight: 1, textTransform: "uppercase" }}>

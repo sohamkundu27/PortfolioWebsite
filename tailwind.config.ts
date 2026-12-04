@@ -11,6 +11,7 @@ const config: Config = {
         ink: "var(--text)",
         muted: "var(--muted)",
         accent: "var(--accent)",
+        "accent-text": "var(--accent-text)",
       },
       fontFamily: {
         headline: ["var(--font-headline)"],

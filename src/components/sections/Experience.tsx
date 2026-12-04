@@ -15,7 +15,7 @@ function ExperienceRow({ item, index }: { item: (typeof experience)[number]; ind
         aria-expanded={open}
         className="focus-ring w-full flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 py-4 text-left font-mono text-xs sm:text-sm hover:bg-surface/50 transition-colors duration-150 px-2"
       >
-        <span className="text-accent w-full sm:w-40 shrink-0">
+        <span className="text-accent-text w-full sm:w-40 shrink-0">
           {item.start} — {item.end}
         </span>
         <span className="text-[var(--text)] flex-1 uppercase tracking-[0.04em]">
@@ -45,7 +45,7 @@ function ExperienceRow({ item, index }: { item: (typeof experience)[number]; ind
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="focus-ring inline-flex items-center gap-1 text-accent hover:underline"
+                  className="focus-ring inline-flex items-center gap-1 text-accent-text hover:underline"
                 >
                   <ExternalLink size={12} aria-hidden="true" />
                   {link.label}

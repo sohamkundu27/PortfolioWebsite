@@ -16,7 +16,7 @@ export function Contact() {
         <div className="mt-10 flex flex-wrap gap-4 font-mono text-sm">
           <a
             href={`mailto:${person.email}`}
-            className="focus-ring corner-frame relative inline-flex items-center gap-2 px-5 py-3 border border-hairline hover:border-accent hover:text-accent transition-colors"
+            className="focus-ring corner-frame relative inline-flex items-center gap-2 px-5 py-3 border border-hairline hover:border-accent hover:text-accent-text transition-colors"
           >
             <Mail size={16} /> {person.email}
             <span className="corner-bl" aria-hidden="true" />
@@ -26,7 +26,7 @@ export function Contact() {
             href="https://github.com/sohamkundu27"
             target="_blank"
             rel="noopener noreferrer"
-            className="focus-ring corner-frame relative inline-flex items-center gap-2 px-5 py-3 border border-hairline hover:border-accent hover:text-accent transition-colors"
+            className="focus-ring corner-frame relative inline-flex items-center gap-2 px-5 py-3 border border-hairline hover:border-accent hover:text-accent-text transition-colors"
           >
             <Github size={16} /> GitHub
             <span className="corner-bl" aria-hidden="true" />
@@ -36,7 +36,7 @@ export function Contact() {
             href="https://www.linkedin.com/in/sohamkundu27/"
             target="_blank"
             rel="noopener noreferrer"
-            className="focus-ring corner-frame relative inline-flex items-center gap-2 px-5 py-3 border border-hairline hover:border-accent hover:text-accent transition-colors"
+            className="focus-ring corner-frame relative inline-flex items-center gap-2 px-5 py-3 border border-hairline hover:border-accent hover:text-accent-text transition-colors"
           >
             <Linkedin size={16} /> LinkedIn
             <span className="corner-bl" aria-hidden="true" />

@@ -8,8 +8,12 @@
   --hairline: #1f2327;
   --text: #e8e6e1;
   --muted: #8b9096;
-  --accent: #ff6a1a;
-  --accent-rgb: 255, 106, 26;
+  --accent: #006efe;
+  --accent-rgb: 0, 110, 254;
+  /* #006EFE on --bg is ~4.4:1 — just under AA for small text. Use this for
+     small mono labels/text instead; it's ~5.9:1. Lines, borders, large type
+     and buttons keep using --accent directly. */
+  --accent-text: #3d8bff;
 }
 
 * {

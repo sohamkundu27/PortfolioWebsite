@@ -20,7 +20,7 @@ function ProjectLinkButton({ link }: { link: ProjectLink }) {
       href={link.href}
       target="_blank"
       rel="noopener noreferrer"
-      className="focus-ring corner-frame relative inline-flex items-center gap-1.5 px-3 py-1.5 border border-hairline font-mono text-[11px] uppercase tracking-wide text-[var(--text)] hover:border-accent hover:text-accent transition-colors duration-150"
+      className="focus-ring corner-frame relative inline-flex items-center gap-1.5 px-3 py-1.5 border border-hairline font-mono text-[11px] uppercase tracking-wide text-[var(--text)] hover:border-accent hover:text-accent-text transition-colors duration-150"
     >
       <Icon size={12} aria-hidden="true" />
       {link.label}
@@ -58,7 +58,7 @@ function ProjectTile({ project }: { project: (typeof projects)[number] }) {
             className="object-cover transition-transform duration-500 ease-signal group-hover:scale-[1.03]"
           />
         )}
-        <div className="absolute top-2 left-2 font-mono text-[10px] tracking-wide text-accent bg-bg/70 px-1.5 py-0.5">
+        <div className="absolute top-2 left-2 font-mono text-[10px] tracking-wide text-accent-text bg-bg/70 px-1.5 py-0.5">
           CV OUTPUT
         </div>
       </div>
@@ -73,7 +73,7 @@ function ProjectTile({ project }: { project: (typeof projects)[number] }) {
           <div className="flex flex-wrap gap-x-5 gap-y-1 py-1 border-y border-hairline">
             {project.projectStats.map((s) => (
               <div key={s.label} className="font-mono text-[11px]">
-                <span className="text-accent">{s.value}</span>{" "}
+                <span className="text-accent-text">{s.value}</span>{" "}
                 <span className="text-muted">{s.label}</span>
               </div>
             ))}

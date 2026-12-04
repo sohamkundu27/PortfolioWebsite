@@ -14,7 +14,7 @@ const OUT_DIR = path.join(ROOT, "public", "images", "graded");
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
-const ACCENT = { r: 255, g: 106, b: 26 };
+const ACCENT = { r: 0, g: 110, b: 254 };
 const SHADOW = { r: 8, g: 9, b: 10 };
 const TARGET_WIDTH = 1600;
 

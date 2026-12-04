@@ -22,7 +22,7 @@ export function Awards() {
             <tbody>
               {awards.map((award) => (
                 <tr key={award.event} className="border-b border-hairline align-top">
-                  <td className="py-3 pr-4 text-accent whitespace-nowrap">{award.place}</td>
+                  <td className="py-3 pr-4 text-accent-text whitespace-nowrap">{award.place}</td>
                   <td className="py-3 pr-4 text-[var(--text)]">{award.event}</td>
                   <td className="py-3 pr-4 text-muted hidden sm:table-cell max-w-md">{award.detail}</td>
                   <td className="py-3">
@@ -31,7 +31,7 @@ export function Awards() {
                         href={award.link}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="focus-ring inline-flex items-center gap-1 text-accent hover:underline"
+                        className="focus-ring inline-flex items-center gap-1 text-accent-text hover:underline"
                         aria-label={`Link for ${award.event}`}
                       >
                         <ExternalLink size={12} />

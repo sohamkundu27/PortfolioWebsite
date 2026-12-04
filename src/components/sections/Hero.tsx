@@ -29,7 +29,7 @@ export function Hero() {
         <div className="absolute top-0 left-0">[ {person.coordinates} ]</div>
         <div className="absolute top-0 right-0 flex gap-3">
           <LiveClock />
-          <span className="text-accent">TRK 001</span>
+          <span className="text-accent-text">TRK 001</span>
         </div>
         <div className="absolute bottom-0 left-0">
           <FrameCounter />
@@ -39,7 +39,7 @@ export function Hero() {
 
       <div className="relative z-10 max-w-content w-full mx-auto px-5 sm:px-8 grid md:grid-cols-[1.3fr_0.7fr] gap-12 items-center">
         <div>
-          <p className="font-mono text-xs tracking-[0.18em] text-accent mb-5">[ SOHAM KUNDU · PERCEPTION &amp; AUTONOMY ]</p>
+          <p className="font-mono text-xs tracking-[0.18em] text-accent-text mb-5">[ SOHAM KUNDU · PERCEPTION &amp; AUTONOMY ]</p>
           <h1 className="font-headline text-[15vw] sm:text-7xl lg:text-8xl leading-[0.92] text-[var(--text)]">
             Soham
             <br />
@@ -59,7 +59,7 @@ export function Hero() {
                   href={link.href}
                   target={link.kind === "email" ? undefined : "_blank"}
                   rel="noopener noreferrer"
-                  className="focus-ring corner-frame group flex items-center gap-2 px-4 py-2.5 border border-hairline font-mono text-xs tracking-[0.1em] uppercase text-[var(--text)] hover:border-accent hover:text-accent transition-colors duration-200"
+                  className="focus-ring corner-frame group flex items-center gap-2 px-4 py-2.5 border border-hairline font-mono text-xs tracking-[0.1em] uppercase text-[var(--text)] hover:border-accent hover:text-accent-text transition-colors duration-200"
                 >
                   <Icon size={14} aria-hidden="true" />
                   {link.label}
@@ -93,7 +93,7 @@ export function Hero() {
               }}
               aria-hidden="true"
             >
-              <span className="absolute -top-5 left-0 font-mono text-[10px] tracking-wide text-accent bg-bg/80 px-1 whitespace-nowrap">
+              <span className="absolute -top-5 left-0 font-mono text-[10px] tracking-wide text-accent-text bg-bg/80 px-1 whitespace-nowrap">
                 {heroDetection.classLabel} {heroDetection.confidence.toFixed(2)} · ID {heroDetection.trackId}
               </span>
             </div>

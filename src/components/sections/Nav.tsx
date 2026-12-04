@@ -47,7 +47,7 @@ export function Nav() {
             <button
               key={item.id}
               onClick={() => scrollTo(item.id)}
-              className="focus-ring text-muted hover:text-accent transition-colors duration-200"
+              className="focus-ring text-muted hover:text-accent-text transition-colors duration-200"
             >
               {item.label}
             </button>
@@ -74,7 +74,7 @@ export function Nav() {
             <button
               key={item.id}
               onClick={() => scrollTo(item.id)}
-              className="focus-ring block w-full text-left px-5 py-4 border-b border-hairline text-muted hover:text-accent"
+              className="focus-ring block w-full text-left px-5 py-4 border-b border-hairline text-muted hover:text-accent-text"
             >
               {item.label}
             </button>

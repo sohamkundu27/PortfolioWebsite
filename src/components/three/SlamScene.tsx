@@ -29,7 +29,7 @@ function TrajectoryLine({ points }: { points: THREE.Vector3[] }) {
   return (
     <Line
       points={points}
-      color="#ff6a1a"
+      color="#006efe"
       lineWidth={1.4}
       transparent
       opacity={0.85}
