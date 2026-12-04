@@ -16,8 +16,18 @@ function ExperienceRow({ item, index }: { item: (typeof experience)[number]; ind
         aria-expanded={open}
         className="focus-ring w-full flex items-center gap-3 sm:gap-4 py-4 text-left font-mono text-xs sm:text-sm hover:bg-surface/50 transition-colors duration-150 px-2"
       >
-        <span className="relative h-9 w-9 shrink-0 border border-hairline bg-[#F6F4EF] overflow-hidden">
-          <Image src={item.logo} alt="" fill sizes="36px" className="object-contain p-1" />
+        <span
+          className={`relative h-9 w-9 shrink-0 border border-hairline overflow-hidden ${
+            item.logoTreatment === "card" ? "bg-[#F6F4EF]" : ""
+          }`}
+        >
+          <Image
+            src={item.logo}
+            alt=""
+            fill
+            sizes="36px"
+            className={item.logoTreatment === "card" ? "object-contain p-1" : "object-cover"}
+          />
         </span>
         <span className="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-4 flex-1 min-w-0">
           <span className="text-accent-text w-full sm:w-36 shrink-0">

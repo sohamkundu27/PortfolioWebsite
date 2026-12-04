@@ -100,9 +100,6 @@ export function Hero() {
             <span className="corner-bl" aria-hidden="true" />
             <span className="corner-br" aria-hidden="true" />
           </div>
-          <p className="mt-3 font-mono text-[10px] tracking-[0.1em] text-muted text-center">
-            YOLO11N · REAL DETECTION OUTPUT
-          </p>
         </div>
       </div>
     </section>

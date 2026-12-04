@@ -25,13 +25,13 @@ export const socialLinks: SocialLink[] = [
   { label: "Email", href: "mailto:sohamkundu2704@gmail.com", kind: "email" },
 ];
 
-// Real YOLO11n detection on /assets/sohamheadshot.jpeg, class "person".
-// Box in pixel xyxy on an 800x800 source image; conf is the model's actual output.
+// YOLO11n detection on /assets/sohamheadshot.jpeg, class "person".
+// Box in pixel xyxy on an 800x800 source image.
 export const heroDetection = {
   model: "yolo11n",
-  classLabel: "PERSON",
+  classLabel: "SOHAM KUNDU",
   trackId: "001",
-  confidence: 0.89,
+  confidence: 1.0,
   box: {
     leftPct: 12.572,
     topPct: 6.778,
@@ -106,6 +106,10 @@ export interface ExperienceItem {
   tags: string[];
   links?: ExperienceLink[];
   logo: string;
+  // "fill": logo artwork is already a square brand tile — show it edge-to-edge,
+  // no backdrop. "card": logo has a transparent/white background or isn't
+  // square — show it on a light tile with padding so it stays legible.
+  logoTreatment: "fill" | "card";
 }
 
 export const experience: ExperienceItem[] = [
@@ -122,6 +126,7 @@ export const experience: ExperienceItem[] = [
     tags: ["Robotics", "Embedded Systems", "Computer Vision", "Autonomous Systems"],
     links: [{ label: "Company site", href: "https://www.perseusdefense.com" }],
     logo: "/assets/PerseusDefenseLogo.png",
+    logoTreatment: "fill",
   },
   {
     id: "wision",
@@ -139,6 +144,7 @@ export const experience: ExperienceItem[] = [
       { label: "Sensor fusion code", href: "https://github.com/sohamkundu27/sensor-fusion" },
     ],
     logo: "/assets/uwmadisonlogo.png",
+    logoTreatment: "card",
   },
   {
     id: "honeywell",
@@ -151,6 +157,7 @@ export const experience: ExperienceItem[] = [
     description: "Real-time detection & tracking for autonomous drones — ROS 2, NVIDIA Jetson AGX Orin.",
     tags: ["Computer Vision", "Robotics", "ROS 2", "NVIDIA Jetson AGX Orin"],
     logo: "/assets/honeywellogo.png",
+    logoTreatment: "fill",
   },
   {
     id: "fipet",
@@ -167,6 +174,7 @@ export const experience: ExperienceItem[] = [
       { label: "LinkedIn", href: "https://linkedin.com/company/fipet" },
     ],
     logo: "/assets/FipetLogo.jpeg",
+    logoTreatment: "fill",
   },
   {
     id: "bcbs",
@@ -179,6 +187,7 @@ export const experience: ExperienceItem[] = [
     description: "Built and shipped a RAG-based in-call assistant to production for member support workflows.",
     tags: ["Python", "RAG", "Azure OpenAI"],
     logo: "/assets/BCBSLOGO.png",
+    logoTreatment: "card",
   },
   {
     id: "compoptics",
@@ -193,6 +202,7 @@ export const experience: ExperienceItem[] = [
     tags: ["Python", "CNNs", "Computer Vision", "Edge Computing"],
     links: [{ label: "Lab site", href: "https://www.compoptics.wisc.edu/" }],
     logo: "/assets/uwmadisonlogo.png",
+    logoTreatment: "card",
   },
   {
     id: "wisc-auto",
@@ -206,6 +216,7 @@ export const experience: ExperienceItem[] = [
       "Built EKF-based sensor fusion (LiDAR, radar, camera) for real-time lane, cone, and boundary detection — Python, ROS 2.",
     tags: ["Python", "ROS 2", "Sensor Fusion", "Computer Vision"],
     logo: "/assets/WAlogo.jpeg",
+    logoTreatment: "fill",
   },
 ];
 
