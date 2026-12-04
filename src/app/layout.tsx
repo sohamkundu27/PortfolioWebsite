@@ -1,70 +1,79 @@
-import React from 'react'
+import React from "react";
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
+import { siteUrl } from "@/content/site";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
+// Self-hosted (not next/font/google): avoids a runtime Google Fonts CSS fetch
+// at build time, which was unreliable in this build environment. Files are
+// the real Barlow Condensed / JetBrains Mono / Inter latin woff2 subsets.
+const headline = localFont({
+  src: [
+    { path: "../fonts/barlow-condensed-600.woff2", weight: "600", style: "normal" },
+    { path: "../fonts/barlow-condensed-700.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-headline",
+  display: "swap",
 });
 
+const mono = localFont({
+  src: [
+    { path: "../fonts/jetbrains-mono-400.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/jetbrains-mono-500.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/jetbrains-mono-700.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-mono",
+  display: "swap",
+});
+
+const body = localFont({
+  src: [
+    { path: "../fonts/inter-400.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/inter-500.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/inter-600.woff2", weight: "600", style: "normal" },
+    { path: "../fonts/inter-700.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-body",
+  display: "swap",
+});
+
+const buildSha = process.env.VERCEL_GIT_COMMIT_SHA ?? "dev";
+
 export const metadata: Metadata = {
-  title: "Soham Kundu's Portfolio",
-  description: 'Aspiring robotics and computer vision engineer focused on autonomous systems and real-world impact. Computer Engineering + Computer Science @ UW-Madison.',
-  keywords: ['Robotics', 'Computer Vision', 'Autonomous Systems', 'UW-Madison', 'React', 'Next.js', 'Python'],
-  authors: [{ name: 'Soham Kundu' }],
-  creator: 'Soham Kundu',
-  icons: {
-    icon: '/assets/sohamheadshot.jpeg',
-    shortcut: '/assets/sohamheadshot.jpeg',
-    apple: '/assets/sohamheadshot.jpeg',
-  },
+  metadataBase: new URL(siteUrl),
+  title: "Soham Kundu — Perception & Autonomy",
+  description:
+    "Soham Kundu — Computer Engineering + Computer Science @ UW–Madison. Perception and autonomy for things that move: SLAM, sensor fusion, and computer vision.",
+  keywords: ["Robotics", "Computer Vision", "Autonomous Systems", "SLAM", "UW-Madison", "Soham Kundu"],
+  authors: [{ name: "Soham Kundu" }],
+  creator: "Soham Kundu",
   openGraph: {
-    type: 'website',
-    locale: 'en_US',
-    url: 'https://sohamkundu.com',
-    title: "Soham Kundu's Portfolio",
-    description: 'Aspiring robotics and computer vision engineer focused on autonomous systems and real-world impact.',
-    siteName: "Soham Kundu's Portfolio",
-    images: [
-      {
-        url: '/assets/sohamheadshot.jpeg',
-        width: 1200,
-        height: 630,
-        alt: 'Soham Kundu',
-      },
-    ],
+    type: "website",
+    locale: "en_US",
+    url: siteUrl,
+    title: "Soham Kundu — Perception & Autonomy",
+    description: "Perception and autonomy for things that move: SLAM, sensor fusion, and computer vision.",
+    siteName: "Soham Kundu",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Soham Kundu" }],
   },
   twitter: {
-    card: 'summary_large_image',
-    title: "Soham Kundu's Portfolio",
-    description: 'Aspiring robotics and computer vision engineer focused on autonomous systems and real-world impact.',
-    images: ['/assets/sohamheadshot.jpeg'],
+    card: "summary_large_image",
+    title: "Soham Kundu — Perception & Autonomy",
+    description: "Perception and autonomy for things that move: SLAM, sensor fusion, and computer vision.",
+    images: ["/opengraph-image"],
   },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-    },
-  },
-  verification: {
-    google: 'your-google-verification-code',
+  robots: { index: true, follow: true },
+  other: {
+    "build-sha": buildSha,
   },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body className={`${inter.variable} antialiased`}>
+    <html lang="en" className={`${headline.variable} ${mono.variable} ${body.variable}`}>
+      <body className="antialiased bg-[var(--bg)] text-[var(--text)]">
+        <div className="grain-overlay" aria-hidden="true" />
+        <div className="vignette-overlay" aria-hidden="true" />
         {children}
       </body>
     </html>
