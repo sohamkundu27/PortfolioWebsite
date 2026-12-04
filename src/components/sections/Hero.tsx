@@ -1,102 +1,110 @@
-'use client'
+import Image from "next/image";
+import { Github, Linkedin, Mail, FileText } from "lucide-react";
+import { person, socialLinks, heroDetection } from "@/content/site";
+import { HeroCanvasLoader } from "@/components/three/HeroCanvasLoader";
+import { LiveClock } from "@/components/ui/live-clock";
+import { FrameCounter } from "@/components/ui/frame-counter";
 
-import { Button } from "@/components/ui/button"
-import { Github, Linkedin, Briefcase, Mail } from "lucide-react"
+const ICONS = { github: Github, linkedin: Linkedin, email: Mail, resume: FileText, external: FileText };
 
-interface HeroProps {
-  scrollToSection: (sectionId: string) => void
-}
-
-const Hero = ({ scrollToSection }: HeroProps) => {
-  const socialLinks = [
-    { icon: Github, label: "GitHub", href: "https://github.com/sohamkundu27" },
-    { icon: Linkedin, label: "LinkedIn", href: "https://www.linkedin.com/in/sohamkundu27/" },
-    { icon: Briefcase, label: "Portfolio", onClick: () => scrollToSection("portfolio") },
-    { icon: Mail, label: "Contact", onClick: () => window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }) },
-  ]
-
+export function Hero() {
   return (
-    <section
-      id="home"
-      className="relative min-h-screen flex items-center justify-center bg-cover bg-center bg-no-repeat"
-      style={{
-        backgroundImage: `url(/assets/bgproper-DkkcksB5-DkkcksB5.png)`,
-      }}
-    >
-      <div className="absolute inset-0 bg-black/40" />
-      
-      <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        {/* Profile Picture */}
-        <div className="mb-8">
-          <div className="w-48 h-48 sm:w-56 sm:h-56 lg:w-64 lg:h-64 mx-auto rounded-full border-4 border-white shadow-xl flex items-center justify-center overflow-hidden">
-            <img 
-              src="/assets/sohamheadshot.jpeg" 
-              alt="Soham Kundu" 
-              className="w-full h-full object-cover"
-            />
+    <section id="top" className="relative min-h-screen w-full overflow-hidden flex items-center pt-16">
+      {/* Static poster, always rendered server-side — the real fallback for mobile / reduced motion */}
+      <Image
+        src="/images/graded/slam-trajectory.jpg"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover opacity-70"
+        aria-hidden="true"
+      />
+      <HeroCanvasLoader />
+
+      <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/40 to-bg/70" aria-hidden="true" />
+
+      {/* HUD corner marks */}
+      <div className="hidden sm:block absolute left-5 right-5 top-24 bottom-5 pointer-events-none font-mono text-[11px] tracking-[0.1em] text-muted">
+        <div className="absolute top-0 left-0">[ {person.coordinates} ]</div>
+        <div className="absolute top-0 right-0 flex gap-3">
+          <LiveClock />
+          <span className="text-accent">TRK 001</span>
+        </div>
+        <div className="absolute bottom-0 left-0">
+          <FrameCounter />
+        </div>
+        <div className="absolute bottom-0 right-0">SYS NOMINAL</div>
+      </div>
+
+      <div className="relative z-10 max-w-content w-full mx-auto px-5 sm:px-8 grid md:grid-cols-[1.3fr_0.7fr] gap-12 items-center">
+        <div>
+          <p className="font-mono text-xs tracking-[0.18em] text-accent mb-5">[ SOHAM KUNDU · PERCEPTION &amp; AUTONOMY ]</p>
+          <h1 className="font-headline text-[15vw] sm:text-7xl lg:text-8xl leading-[0.92] text-[var(--text)]">
+            Soham
+            <br />
+            Kundu
+          </h1>
+          <p className="mt-6 text-lg sm:text-xl text-[var(--text)] max-w-lg">{person.tagline}</p>
+          <p className="mt-2 font-mono text-sm text-muted">
+            {person.affiliation} · {person.gradDate}
+          </p>
+
+          <div className="mt-10 flex flex-wrap gap-3">
+            {socialLinks.map((link) => {
+              const Icon = ICONS[link.kind];
+              return (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  target={link.kind === "email" ? undefined : "_blank"}
+                  rel="noopener noreferrer"
+                  className="focus-ring corner-frame group flex items-center gap-2 px-4 py-2.5 border border-hairline font-mono text-xs tracking-[0.1em] uppercase text-[var(--text)] hover:border-accent hover:text-accent transition-colors duration-200"
+                >
+                  <Icon size={14} aria-hidden="true" />
+                  {link.label}
+                  <span className="corner-bl" aria-hidden="true" />
+                  <span className="corner-br" aria-hidden="true" />
+                </a>
+              );
+            })}
           </div>
         </div>
 
-        {/* Name and Tagline */}
-        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">
-          Soham Kundu
-        </h1>
-        <p className="text-xl sm:text-2xl text-gray-200 mb-12 leading-relaxed max-w-2xl mx-auto">
-          Computer Engineering + Computer Science @ UW-Madison (Expected May 2028)
-          <br />
-          <span className="text-lg text-gray-300">
-            Pursuing a career in Robotics & Computer Vision.
-          </span>
-        </p>
-
-        {/* Social Links */}
-        <div className="flex flex-wrap items-center justify-center gap-4 mb-12">
-        {socialLinks.map(({ icon: Icon, label, href, onClick }) => (
-          href ? (
-            <a
-              key={label}
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block"
-              onClick={onClick}
+        <div className="relative mx-auto w-full max-w-[280px]">
+          <div className="corner-frame is-active relative aspect-[4/5] w-full border border-hairline bg-surface">
+            <div className="absolute inset-0 overflow-hidden">
+              <Image
+                src={person.headshot}
+                alt="Soham Kundu"
+                fill
+                sizes="280px"
+                className="object-cover grayscale-[0.15]"
+                priority
+              />
+            </div>
+            <div
+              className="absolute border border-accent"
+              style={{
+                left: `${heroDetection.box.leftPct}%`,
+                top: `${heroDetection.box.topPct}%`,
+                width: `${heroDetection.box.widthPct}%`,
+                height: `${heroDetection.box.heightPct}%`,
+              }}
+              aria-hidden="true"
             >
-              <Button
-                variant="outline"
-                size="lg"
-                className="bg-white/10 backdrop-blur-sm border-white/20 text-white hover:bg-white hover:text-gray-900 transition-all duration-300 hover:scale-105"
-              >
-                <Icon size={20} className="mr-2" />
-                {label}
-              </Button>
-            </a>
-          ) : (
-            <Button
-              key={label}
-              variant="outline"
-              size="lg"
-              className="bg-white/10 backdrop-blur-sm border-white/20 text-white hover:bg-white hover:text-gray-900 transition-all duration-300 hover:scale-105"
-              onClick={onClick}
-            >
-              <Icon size={20} className="mr-2" />
-              {label}
-            </Button>
-          )
-        ))}
+              <span className="absolute -top-5 left-0 font-mono text-[10px] tracking-wide text-accent bg-bg/80 px-1 whitespace-nowrap">
+                {heroDetection.classLabel} {heroDetection.confidence.toFixed(2)} · ID {heroDetection.trackId}
+              </span>
+            </div>
+            <span className="corner-bl" aria-hidden="true" />
+            <span className="corner-br" aria-hidden="true" />
+          </div>
+          <p className="mt-3 font-mono text-[10px] tracking-[0.1em] text-muted text-center">
+            YOLO11N · REAL DETECTION OUTPUT
+          </p>
         </div>
-
-        {/* CTA Button */}
-        <Button
-          size="lg"
-          className="text-white border-2 border-blue-500 hover:bg-blue-500 transition-all duration-300 hover:scale-105"
-          style={{ backgroundColor: "#1261A0" }}
-          onClick={() => scrollToSection("experience")}
-        >
-          View Experience
-        </Button>
       </div>
     </section>
-  )
+  );
 }
-
-export default Hero
