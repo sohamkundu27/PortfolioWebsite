@@ -252,8 +252,8 @@ export const projects: ProjectItem[] = [
     description:
       "Monocular SLAM pipeline with ORB feature tracking, bag-of-words loop closure, and GTSAM pose-graph optimization. Benchmarked on KITTI odometry sequence 00 using ground-truth-scaled evaluation.",
     tags: ["Python", "C++17", "OpenCV", "ORB", "GTSAM", "SLAM", "KITTI"],
-    image: "/images/graded/slam-trajectory.jpg",
-    imageAlt: "Real optimized SLAM camera trajectory, KITTI sequence 00, rendered from committed pipeline output",
+    image: "/images/graded/slam-map.jpg",
+    imageAlt: "Top-down map of the real optimized SLAM camera trajectory, KITTI sequence 00, scale bar calibrated to the real 3.72 km path length",
     projectStats: [
       { label: "ATE RMSE", value: "2.70 m" },
       { label: "ATE REDUCTION", value: "68.0%" },
