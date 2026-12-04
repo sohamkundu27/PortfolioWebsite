@@ -40,13 +40,13 @@ export default function OgImage() {
 
         <div style={{ display: "flex", flexDirection: "column", zIndex: 1 }}>
           <span style={{ color: "#006EFE", fontSize: 24, letterSpacing: 3, marginBottom: 18 }}>
-            [ PERCEPTION &amp; AUTONOMY ]
+            [ COMPUTER VISION &amp; ROBOTICS ]
           </span>
           <span style={{ color: "#E8E6E1", fontSize: 96, fontWeight: 700, lineHeight: 1, textTransform: "uppercase" }}>
             Soham Kundu
           </span>
           <span style={{ color: "#8B9096", fontSize: 28, marginTop: 20 }}>
-            Perception &amp; autonomy for things that move.
+            Computer vision and robotics.
           </span>
         </div>
 

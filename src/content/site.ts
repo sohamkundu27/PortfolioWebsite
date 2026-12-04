@@ -10,7 +10,7 @@ export interface SocialLink {
 
 export const person = {
   name: "Soham Kundu",
-  tagline: "Perception & autonomy for things that move.",
+  tagline: "Computer vision and robotics.",
   affiliation: "CE + CS @ UW–Madison",
   gradDate: "May 2028",
   location: "Madison, Wisconsin",
@@ -234,6 +234,7 @@ export interface ProjectItem {
   id: string;
   title: string;
   size: "lg" | "md";
+  category: "robotics-cv" | "other";
   description: string;
   tags: string[];
   image: string;
@@ -247,6 +248,7 @@ export const projects: ProjectItem[] = [
     id: "slam",
     title: "Monocular Visual SLAM & Localization",
     size: "lg",
+    category: "robotics-cv",
     description:
       "Monocular SLAM pipeline with ORB feature tracking, bag-of-words loop closure, and GTSAM pose-graph optimization. Benchmarked on KITTI odometry sequence 00 using ground-truth-scaled evaluation.",
     tags: ["Python", "C++17", "OpenCV", "ORB", "GTSAM", "SLAM", "KITTI"],
@@ -266,6 +268,7 @@ export const projects: ProjectItem[] = [
     id: "claimready",
     title: "ClaimReady",
     size: "md",
+    category: "other",
     description: "Insurance AI app using YOLO11 and the Gemini API cut home-inventory valuation to 2 minutes for 1,000+ users.",
     tags: ["YOLO11", "Gemini API", "Supabase", "Docker", "AWS EC2"],
     image: "/images/graded/claimready.jpg",
@@ -279,6 +282,7 @@ export const projects: ProjectItem[] = [
     id: "robot-arm",
     title: "Voice-Controlled Robot Arm",
     size: "md",
+    category: "robotics-cv",
     description: "Voice-controlled robot arm driven by an LLM over MCP, achieving sub-200 ms command response.",
     tags: ["LLM", "MCP", "Voice Recognition", "Python", "Real-time Systems"],
     image: "https://img.youtube.com/vi/ek3yyC_W1UA/maxresdefault.jpg",
@@ -292,6 +296,7 @@ export const projects: ProjectItem[] = [
     id: "drone-ekf",
     title: "Monocular Drone Detection & Range EKF",
     size: "md",
+    category: "robotics-cv",
     description:
       "YOLO26s drone detector (vs. bird/airplane/helicopter hard negatives) feeding a hand-written 13-state iterated EKF that fuses bearing and apparent-size cues into 3D position, velocity and range. 0.98 mAP50 in-domain; 4.0% RMS range error at 95% 2σ coverage with a tight size prior, 200-run Monte Carlo simulation. Documents its own failure modes — cross-dataset recall drops to 0.29, and the filter is overconfident with a non-manoeuvring camera.",
     tags: ["YOLO26", "EKF", "Computer Vision", "NumPy", "Monte Carlo", "Sensor Fusion"],
@@ -311,6 +316,7 @@ export const projects: ProjectItem[] = [
     id: "greenhouse",
     title: "Greenhouse IoT Monitoring System",
     size: "md",
+    category: "other",
     description: "Greenhouse IoT monitor on Raspberry Pi and Azure IoT Hub streamed 10,000+ daily sensor datapoints.",
     tags: ["Raspberry Pi", "Python", "Azure IoT Hub", "Django", "React", "Docker"],
     image: "/images/graded/greenhouse.jpg",
@@ -359,6 +365,6 @@ export const awards: AwardItem[] = [
 
 // Draft only — flagged in the redesign report for the user to edit.
 export const aboutText =
-  "Soham Kundu is a Computer Engineering and Computer Science student at UW–Madison, building perception and autonomy systems — from monocular SLAM and multi-sensor fusion research to a counter-UAS detection and range-estimation pipeline. He has shipped computer-vision systems in production at Honeywell Aerospace and Blue Cross Blue Shield, co-founded FiPet (3,000+ App Store downloads), and placed 1st at MadData25 among 120+ competitors. He joins Perseus Defense (YC S25) in January 2027.";
+  "Soham Kundu is a Computer Engineering and Computer Science student at UW–Madison, building computer vision and robotics systems — from monocular SLAM and multi-sensor fusion research to a counter-UAS detection and range-estimation pipeline. He has shipped computer-vision systems in production at Honeywell Aerospace and Blue Cross Blue Shield, co-founded FiPet (3,000+ App Store downloads), and placed 1st at MadData25 among 120+ competitors. He joins Perseus Defense (YC S25) in January 2027.";
 
 export const siteUrl = "https://sohamkundu.dev";

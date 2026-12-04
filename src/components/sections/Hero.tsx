@@ -39,7 +39,7 @@ export function Hero() {
 
       <div className="relative z-10 max-w-content w-full mx-auto px-5 sm:px-8 grid md:grid-cols-[1.3fr_0.7fr] gap-12 items-center">
         <div>
-          <p className="font-mono text-xs tracking-[0.18em] text-accent-text mb-5">[ SOHAM KUNDU · PERCEPTION &amp; AUTONOMY ]</p>
+          <p className="font-mono text-xs tracking-[0.18em] text-accent-text mb-5">[ SOHAM KUNDU · COMPUTER VISION &amp; ROBOTICS ]</p>
           <h1 className="font-headline text-[15vw] sm:text-7xl lg:text-8xl leading-[0.92] text-[var(--text)]">
             Soham
             <br />

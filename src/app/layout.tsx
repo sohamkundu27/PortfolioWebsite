@@ -41,9 +41,9 @@ const buildSha = process.env.VERCEL_GIT_COMMIT_SHA ?? "dev";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Soham Kundu — Perception & Autonomy",
+  title: "Soham Kundu — Computer Vision & Robotics",
   description:
-    "Soham Kundu — Computer Engineering + Computer Science @ UW–Madison. Perception and autonomy for things that move: SLAM, sensor fusion, and computer vision.",
+    "Soham Kundu — Computer Engineering + Computer Science @ UW–Madison. Computer vision and robotics: SLAM, sensor fusion, and autonomous systems.",
   keywords: ["Robotics", "Computer Vision", "Autonomous Systems", "SLAM", "UW-Madison", "Soham Kundu"],
   authors: [{ name: "Soham Kundu" }],
   creator: "Soham Kundu",
@@ -56,15 +56,15 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: siteUrl,
-    title: "Soham Kundu — Perception & Autonomy",
-    description: "Perception and autonomy for things that move: SLAM, sensor fusion, and computer vision.",
+    title: "Soham Kundu — Computer Vision & Robotics",
+    description: "Computer vision and robotics: SLAM, sensor fusion, and autonomous systems.",
     siteName: "Soham Kundu",
     images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Soham Kundu" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Soham Kundu — Perception & Autonomy",
-    description: "Perception and autonomy for things that move: SLAM, sensor fusion, and computer vision.",
+    title: "Soham Kundu — Computer Vision & Robotics",
+    description: "Computer vision and robotics: SLAM, sensor fusion, and autonomous systems.",
     images: ["/opengraph-image"],
   },
   robots: { index: true, follow: true },

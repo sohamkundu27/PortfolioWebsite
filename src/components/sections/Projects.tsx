@@ -58,9 +58,11 @@ function ProjectTile({ project }: { project: (typeof projects)[number] }) {
             className="object-cover transition-transform duration-500 ease-signal group-hover:scale-[1.03]"
           />
         )}
-        <div className="absolute top-2 left-2 font-mono text-[10px] tracking-wide text-accent-text bg-bg/70 px-1.5 py-0.5">
-          CV OUTPUT
-        </div>
+        {project.category === "robotics-cv" && (
+          <div className="absolute top-2 left-2 font-mono text-[10px] tracking-wide text-accent-text bg-bg/70 px-1.5 py-0.5">
+            CV OUTPUT
+          </div>
+        )}
       </div>
 
       <div className="p-5 flex flex-col gap-3 flex-1">
@@ -98,14 +100,26 @@ function ProjectTile({ project }: { project: (typeof projects)[number] }) {
   );
 }
 
+const roboticsCv = projects.filter((p) => p.category === "robotics-cv");
+const other = projects.filter((p) => p.category === "other");
+
 export function Projects() {
   return (
     <section id="projects" className="py-24 sm:py-28 border-t border-hairline">
       <div className="max-w-content mx-auto px-5 sm:px-8">
         <SectionLabel index="02" label="Projects" />
         <h2 className="font-headline text-4xl sm:text-5xl mt-3 mb-10">Field Notes</h2>
+
+        <p className="font-mono text-xs tracking-[0.14em] text-muted mb-4">ROBOTICS / COMPUTER VISION</p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {projects.map((project) => (
+          {roboticsCv.map((project) => (
+            <ProjectTile key={project.id} project={project} />
+          ))}
+        </div>
+
+        <p className="font-mono text-xs tracking-[0.14em] text-muted mt-14 mb-4">OTHER</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {other.map((project) => (
             <ProjectTile key={project.id} project={project} />
           ))}
         </div>
