@@ -5,7 +5,7 @@ import { HeroCanvasLoader } from "@/components/three/HeroCanvasLoader";
 import { LiveClock } from "@/components/ui/live-clock";
 import { FrameCounter } from "@/components/ui/frame-counter";
 
-const ICONS = { github: Github, linkedin: Linkedin, email: Mail, resume: FileText, external: FileText };
+const ICONS = { github: Github, linkedin: Linkedin, email: Mail, external: FileText };
 
 export function Hero() {
   return (
