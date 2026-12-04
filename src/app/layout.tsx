@@ -47,6 +47,11 @@ export const metadata: Metadata = {
   keywords: ["Robotics", "Computer Vision", "Autonomous Systems", "SLAM", "UW-Madison", "Soham Kundu"],
   authors: [{ name: "Soham Kundu" }],
   creator: "Soham Kundu",
+  icons: {
+    icon: "/assets/sohamheadshot.jpeg",
+    shortcut: "/assets/sohamheadshot.jpeg",
+    apple: "/assets/sohamheadshot.jpeg",
+  },
   openGraph: {
     type: "website",
     locale: "en_US",
