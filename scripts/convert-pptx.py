@@ -7,6 +7,18 @@ percentages of slide width/height, so the deck can be rendered as a stack of
 aspect-ratio-locked <section> elements that scale fluidly with the viewport
 (no canvas, no screenshots, no LibreOffice dependency).
 
+Two things that aren't obvious if you're re-deriving this:
+- The deck's only two fonts are Inter (body) and Space Grotesk (headings/
+  labels). Forcing everything into one page-wide font (e.g. a mono font to
+  match the site) makes headings wrap to an extra line and visually collide
+  with whatever shape sits below them, since sibling shapes are positioned
+  independently at their original pptx coordinates. Per-run font-family must
+  match the source run's typeface.
+- GraphicFrame table shapes are NOT text frames (shape.has_text_frame is
+  False for them) and were silently skipped by an earlier version of this
+  script, which produced slides whose table was simply missing. Check
+  shape.has_table explicitly.
+
 Rerun after replacing the source .pptx:
     python3 scripts/convert-pptx.py
 """
@@ -14,7 +26,6 @@ import html
 import os
 from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE_TYPE
-from pptx.util import Emu
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "docs", "drone-range-ekf-presentation.pptx")
@@ -26,6 +37,12 @@ os.makedirs(MEDIA_DIR, exist_ok=True)
 prs = Presentation(SRC)
 SLIDE_W = prs.slide_width
 SLIDE_H = prs.slide_height
+
+FONT_CSS = {
+    "Space Grotesk": "'Space Grotesk', sans-serif",
+    "Inter": "'Inter', sans-serif",
+}
+DEFAULT_FONT = FONT_CSS["Inter"]
 
 
 def pct(value, total):
@@ -45,11 +62,24 @@ def color_css(color_format):
     return None
 
 
+def para_bullet_prefix(para):
+    pPr = para._pPr
+    if pPr is None:
+        return ""
+    bu_char = pPr.find("{http://schemas.openxmlformats.org/drawingml/2006/main}buChar")
+    if bu_char is not None:
+        return (bu_char.get("char") or "•") + " "
+    return ""
+
+
 def render_text_frame(tf):
     parts = []
     for para in tf.paragraphs:
         align = {1: "center", 2: "right", 3: "justify"}.get(int(para.alignment) if para.alignment else 0, "left")
+        prefix = para_bullet_prefix(para)
         runs_html = []
+        if prefix:
+            runs_html.append(f"<span>{prefix}</span>")
         for run in para.runs:
             text = html.escape(run.text).replace("\n", "<br/>")
             if not text:
@@ -63,6 +93,12 @@ def render_text_frame(tf):
                 styles.append("font-weight:700")
             if run.font.italic:
                 styles.append("font-style:italic")
+            typeface = None
+            try:
+                typeface = run.font.name
+            except Exception:
+                pass
+            styles.append(f"font-family:{FONT_CSS.get(typeface, DEFAULT_FONT)}")
             col = color_css(run.font.color) if run.font.color else None
             if col:
                 styles.append(f"color:{col}")
@@ -82,6 +118,31 @@ def shape_fill_css(shape):
     except Exception:
         pass
     return None
+
+
+def render_table(shape):
+    table = shape.table
+    col_widths = [col.width for col in table.columns]
+    total_w = sum(col_widths) or 1
+    colgroup = "".join(f'<col style="width:{pct(w, total_w)}%" />' for w in col_widths)
+
+    rows_html = []
+    for row in table.rows:
+        cells_html = []
+        for cell in row.cells:
+            fill = None
+            try:
+                if cell.fill.type == 1:
+                    fill = f"#{cell.fill.fore_color.rgb}"
+            except Exception:
+                pass
+            cell_style = f"background:{fill};" if fill else ""
+            cells_html.append(f'<td style="{cell_style}">{render_text_frame(cell.text_frame)}</td>')
+        rows_html.append(f"<tr>{''.join(cells_html)}</tr>")
+
+    return (
+        f'<table><colgroup>{colgroup}</colgroup><tbody>{"".join(rows_html)}</tbody></table>'
+    )
 
 
 def background_css(slide):
@@ -121,6 +182,10 @@ for idx, slide in enumerate(prs.slides, start=1):
             f"width:{pct(width, SLIDE_W)}%;height:{pct(height, SLIDE_H)}%;"
         )
 
+        if getattr(shape, "has_table", False):
+            shape_divs.append(f'<div class="shape tbl" style="{box_style}">{render_table(shape)}</div>')
+            continue
+
         if shape.shape_type == MSO_SHAPE_TYPE.PICTURE:
             media_counter += 1
             try:
@@ -141,8 +206,9 @@ for idx, slide in enumerate(prs.slides, start=1):
         if not text_content and not fill:
             continue
         bg_style = f"background:{fill};" if fill else ""
+        box_class = "shape box" + (" txt" if text_content else "")
         shape_divs.append(
-            f'<div class="shape box" style="{box_style}{bg_style}">{text_content}</div>'
+            f'<div class="{box_class}" style="{box_style}{bg_style}">{text_content}</div>'
         )
 
     bg = background_css(slide)
@@ -162,13 +228,43 @@ page = f"""<!doctype html>
 <title>Drone Range EKF — Presentation</title>
 <meta name="robots" content="noindex" />
 <style>
+  @font-face {{
+    font-family: 'Inter';
+    font-weight: 400;
+    src: url('./fonts/inter-400.woff2') format('woff2');
+    font-display: swap;
+  }}
+  @font-face {{
+    font-family: 'Inter';
+    font-weight: 700;
+    src: url('./fonts/inter-700.woff2') format('woff2');
+    font-display: swap;
+  }}
+  @font-face {{
+    font-family: 'Space Grotesk';
+    font-weight: 400;
+    src: url('./fonts/space-grotesk-400.woff2') format('woff2');
+    font-display: swap;
+  }}
+  @font-face {{
+    font-family: 'Space Grotesk';
+    font-weight: 500;
+    src: url('./fonts/space-grotesk-500.woff2') format('woff2');
+    font-display: swap;
+  }}
+  @font-face {{
+    font-family: 'Space Grotesk';
+    font-weight: 700;
+    src: url('./fonts/space-grotesk-700.woff2') format('woff2');
+    font-display: swap;
+  }}
   :root {{
     --bg: #0A0B0C;
     --surface: #111315;
     --hairline: #1F2327;
     --text: #E8E6E1;
     --muted: #8B9096;
-    --accent: #FF6A1A;
+    --accent: #006EFE;
   }}
   * {{ box-sizing: border-box; }}
   html, body {{ margin: 0; background: var(--bg); color: var(--text); }}
@@ -219,9 +315,29 @@ page = f"""<!doctype html>
     container-type: inline-size;
   }}
   .slide-inner {{ position: absolute; inset: 0; }}
-  .shape {{ position: absolute; }}
+  .shape {{ position: absolute; font-family: 'Inter', sans-serif; }}
+  /* Text always wins a geometry overlap — a title box bottom edge slightly
+     inside an image/table's top edge (true of a few slides in the source
+     file) should never be visually clipped by that image/table. */
+  .shape.box.txt {{ z-index: 2; }}
+  .shape.pic, .shape.tbl {{ z-index: 1; }}
   .shape.box p {{ margin: 0; }}
   .shape.pic {{ object-fit: contain; width: 100%; height: 100%; }}
+  .shape.tbl {{ overflow: hidden; }}
+  .shape.tbl table {{
+    width: 100%;
+    height: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }}
+  .shape.tbl td {{
+    border: 1px solid #D8D4C8;
+    padding: 0.35em 0.5em;
+    vertical-align: middle;
+    font-size: 0.72cqw;
+    line-height: 1.3;
+  }}
+  .shape.tbl td p {{ margin: 0; }}
   .slide-tag {{
     position: absolute;
     bottom: 0.5rem;
