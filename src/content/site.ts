@@ -98,8 +98,8 @@ export interface ExperienceItem {
   id: string;
   company: string;
   position: string;
-  start: string; // YYYY.MM
-  end: string; // YYYY.MM or "NOW"
+  start: string; // "MON YYYY"
+  end: string; // "MON YYYY" or "NOW"
   employmentType: string;
   location: string;
   description: string;
@@ -117,8 +117,8 @@ export const experience: ExperienceItem[] = [
     id: "perseus",
     company: "PERSEUS DEFENSE (YC S25)",
     position: "SOFTWARE ENGINEER INTERN",
-    start: "2027.01",
-    end: "2027.05",
+    start: "JAN 2027",
+    end: "MAY 2027",
     employmentType: "Internship",
     location: "Buda, Texas · On-site",
     description:
@@ -132,8 +132,8 @@ export const experience: ExperienceItem[] = [
     id: "wision",
     company: "UW–MADISON · WISION LAB",
     position: "UNDERGRADUATE RESEARCHER",
-    start: "2026.09",
-    end: "NOW",
+    start: "SEP 2026",
+    end: "DEC 2026",
     employmentType: "Part-time",
     location: "Madison, Wisconsin · On-site",
     description:
@@ -150,8 +150,8 @@ export const experience: ExperienceItem[] = [
     id: "honeywell",
     company: "HONEYWELL AEROSPACE",
     position: "MACHINE LEARNING INTERN",
-    start: "2026.05",
-    end: "2026.08",
+    start: "MAY 2026",
+    end: "AUG 2026",
     employmentType: "Internship",
     location: "United States · On-site",
     description: "Real-time detection & tracking for autonomous drones — ROS 2, NVIDIA Jetson AGX Orin.",
@@ -163,8 +163,8 @@ export const experience: ExperienceItem[] = [
     id: "fipet",
     company: "FIPET",
     position: "CO-FOUNDER",
-    start: "2025.08",
-    end: "2026.04",
+    start: "AUG 2025",
+    end: "APR 2026",
     employmentType: "Full-time",
     location: "San Francisco, California · Remote",
     description: "fipet.dev — 3,000+ downloads on the App Store.",
@@ -180,8 +180,8 @@ export const experience: ExperienceItem[] = [
     id: "bcbs",
     company: "BLUE CROSS BLUE SHIELD ASSOCIATION",
     position: "SOFTWARE ENGINEER INTERN",
-    start: "2025.05",
-    end: "2025.08",
+    start: "MAY 2025",
+    end: "AUG 2025",
     employmentType: "Internship",
     location: "United States · On-site",
     description: "Built and shipped a RAG-based in-call assistant to production for member support workflows.",
@@ -193,8 +193,8 @@ export const experience: ExperienceItem[] = [
     id: "compoptics",
     company: "UW–MADISON · COMPUTATIONAL OPTICS GROUP",
     position: "UNDERGRADUATE RESEARCHER",
-    start: "2024.12",
-    end: "2025.04",
+    start: "DEC 2024",
+    end: "APR 2025",
     employmentType: "Part-time",
     location: "Madison, Wisconsin · On-site",
     description:
@@ -208,8 +208,8 @@ export const experience: ExperienceItem[] = [
     id: "wisc-auto",
     company: "WISCONSIN AUTONOMOUS",
     position: "SOFTWARE ENGINEER INTERN",
-    start: "2024.05",
-    end: "2024.11",
+    start: "MAY 2024",
+    end: "NOV 2024",
     employmentType: "Part-time",
     location: "Madison, Wisconsin · On-site",
     description:

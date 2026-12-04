@@ -30,7 +30,7 @@ function ExperienceRow({ item, index }: { item: (typeof experience)[number]; ind
           />
         </span>
         <span className="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-4 flex-1 min-w-0">
-          <span className="text-accent-text w-full sm:w-36 shrink-0">
+          <span className="text-accent-text w-full sm:w-48 shrink-0">
             {item.start} — {item.end}
           </span>
           <span className="text-[var(--text)] flex-1 uppercase tracking-[0.04em] truncate">
@@ -41,7 +41,7 @@ function ExperienceRow({ item, index }: { item: (typeof experience)[number]; ind
       </button>
 
       {open && (
-        <div className="px-2 pb-6 pl-2 sm:pl-[224px] font-mono text-xs sm:text-sm space-y-3 max-w-2xl">
+        <div className="px-2 pb-6 pl-2 sm:pl-[260px] font-mono text-xs sm:text-sm space-y-3 max-w-2xl">
           <p className="text-muted">
             {item.employmentType} · {item.location}
           </p>
