@@ -165,11 +165,10 @@ export function ExperienceReplay({ initialNow }: { initialNow: number }) {
   }
 
   return (
-    <section id="experience" aria-labelledby="mission-replay-title" ref={section} className={styles.section} onKeyDown={onReplayKey}>
+    <section id="experience" aria-labelledby="experience-title" ref={section} className={styles.section} onKeyDown={onReplayKey}>
       <div className="max-w-content mx-auto px-5 sm:px-8">
         <header className={styles.header}>
-          <SectionLabel index="01" label="Experience" />
-          <h3 id="mission-replay-title" className="font-headline">Mission Replay</h3>
+          <SectionLabel id="experience-title" index="01" label="Experience" />
           <p>
             <span>{BAG_NAME} ·</span>
             <span>{dateLabel(replay.first)} → {dateLabel(replay.last)} ·</span>
@@ -178,7 +177,7 @@ export function ExperienceReplay({ initialNow }: { initialNow: number }) {
         </header>
 
         <div className={styles.dashboard}>
-          <div className={`corner-frame ${styles.panel} ${styles.playback}`} role="group" aria-label="Mission Replay playback">
+          <div className={`corner-frame ${styles.panel} ${styles.playback}`} role="group" aria-label="Experience playback">
             <div className={styles.transport}>
               <button type="button" className="focus-ring" aria-label="Previous role" onClick={() => step(-1)} disabled={!active || active.ordinal === 0}>
                 <SkipBack size={15} aria-hidden="true" />

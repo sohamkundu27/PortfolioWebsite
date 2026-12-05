@@ -176,7 +176,7 @@ export const experience: ExperienceItem[] = [
   },
   {
     id: "bcbs",
-    company: "BLUE CROSS BLUE SHIELD ASSOCIATION",
+    company: "BLUE CROSS BLUE SHIELD",
     position: "SOFTWARE ENGINEER INTERN",
     start: "MAY 2025",
     end: "AUG 2025",

@@ -1,34 +1,9 @@
-import { useMemo, useRef } from "react";
+import { useRef } from "react";
 import type { PointerEvent } from "react";
 import { PanelHeader, RoleLogo } from "./Inspector";
 import { TOPICS, dateLabel, positionInTimeline, roleDates } from "./model";
 import type { Replay, ReplayRole } from "./model";
 import styles from "./replay.module.css";
-
-function placeBars(replay: Replay) {
-  return TOPICS.map((topic) => {
-    const roles = replay.roles.filter((role) => role.topic === topic);
-    return (replay.rows.get(topic) ?? []).flatMap((_, row) => {
-      const bars = roles.filter((role) => role.row === row).map((role) => ({
-        role,
-        left: positionInTimeline(replay, role.from),
-        right: positionInTimeline(replay, role.until),
-      }));
-      const last = bars[bars.length - 1];
-      const lastAlignsEnd = 100 - last.right < (last.right - last.left) / 2;
-
-      return bars.map((bar, index) => {
-        const preceding = bars[index - 1];
-        const following = bars[index + 1];
-        const alignEnd = lastAlignsEnd && bar === last;
-        // Split the gap when the last bar needs to borrow space from the left.
-        const end = lastAlignsEnd && following === last ? (bar.right + last.left) / 2 : following?.left ?? 100;
-        const space = alignEnd ? (bar.left - (preceding?.right ?? 0)) / 2 : end - bar.right;
-        return { ...bar, alignEnd, space };
-      });
-    });
-  });
-}
 
 function scrubProps(replay: Replay, cursor: number, onSeek: (date: number) => void) {
   return {
@@ -70,7 +45,6 @@ export function Timeline({ replay, cursor, active, onSelect, onSeek, onPause }: 
   const playhead = positionInTimeline(replay, cursor);
   const now = positionInTimeline(replay, replay.now);
   const desktopRows = TOPICS.map((topic) => Math.max(1, replay.rows.get(topic)!.length));
-  const bars = useMemo(() => placeBars(replay), [replay]);
 
   function seekAt(clientX: number) {
     if (!plot.current) return;
@@ -117,7 +91,7 @@ export function Timeline({ replay, cursor, active, onSelect, onSeek, onPause }: 
         <div className={styles.laneLabels} aria-hidden="true">
           <span className={styles.axisName}>TOPIC</span>
           {TOPICS.map((topic, index) => (
-            <span key={topic} className={styles.laneLabel} style={{ "--lane-rows": desktopRows[index] } as React.CSSProperties}>
+            <span key={topic} className={styles.laneLabel} data-topic={topic} style={{ "--lane-rows": desktopRows[index] } as React.CSSProperties}>
               {topic}
             </span>
           ))}
@@ -135,9 +109,10 @@ export function Timeline({ replay, cursor, active, onSelect, onSeek, onPause }: 
           </div>
           {TOPICS.map((topic, index) => (
             <div key={topic} className={styles.lane} data-topic={topic} style={{ "--lane-rows": desktopRows[index] } as React.CSSProperties}>
-              {bars[index].map(({ role, left, right, alignEnd, space }) => {
+              {replay.roles.filter((role) => role.topic === topic).map((role) => {
                 const selected = active?.id === role.id;
-                const width = right - left;
+                const left = positionInTimeline(replay, role.from);
+                const width = positionInTimeline(replay, role.until) - left;
                 return (
                   <div
                     key={role.id}
@@ -145,12 +120,9 @@ export function Timeline({ replay, cursor, active, onSelect, onSeek, onPause }: 
                     data-active={selected}
                     data-scheduled={role.scheduled}
                     data-align-end={left > 70}
-                    data-label-end={alignEnd}
                     style={{
                       left: `${left}%`,
                       width: `${width}%`,
-                      "--bar-width": `${width}cqw`,
-                      "--label-space": `${space}cqw`,
                       "--bar-row": role.row,
                     } as React.CSSProperties}
                   >
@@ -162,12 +134,14 @@ export function Timeline({ replay, cursor, active, onSelect, onSeek, onPause }: 
                       aria-controls={`replay-message-${role.id}`}
                       onClick={() => onSelect(role)}
                     >
-                      <RoleLogo role={role} />
+                      <span className={styles.barMeta}>
+                        <RoleLogo role={role} />
+                        {role.scheduled && <span className={styles.scheduled}>SCHEDULED</span>}
+                      </span>
                       <span className={styles.barText}>
                         <span className={styles.barCompany}>{role.company}</span>
                         <span className={styles.barRole}>{role.position}</span>
                       </span>
-                      {role.scheduled && <span className={styles.scheduled}>SCHEDULED</span>}
                     </button>
                     <div className={styles.miniBar} aria-hidden="true" />
                     <div className={styles.barTooltip} aria-hidden="true">

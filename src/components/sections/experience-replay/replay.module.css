@@ -2,7 +2,7 @@
   --replay-line: color-mix(in srgb, var(--muted) 24%, var(--hairline));
   --replay-blue: color-mix(in srgb, var(--accent) 13%, var(--surface));
   --axis-height: 46px;
-  --lane-height: 84px;
+  --lane-height: 128px;
   --inspector-height: 22rem;
   padding: 4.5rem 0;
   scroll-margin-top: 3.75rem;
@@ -10,12 +10,6 @@
 
 .header {
   margin-bottom: 1.25rem;
-}
-
-.header h3 {
-  margin: 0 0 0.4rem;
-  font-size: clamp(2.8rem, 5.2vw, 4.6rem);
-  line-height: 0.92;
 }
 
 .header p {
@@ -217,6 +211,14 @@
   height: calc(var(--lane-height) * var(--lane-rows));
 }
 
+@media (min-width: 1024px) {
+  [data-topic="/research"].lane,
+  [data-topic="/research"].laneLabel { --lane-height: 152px; }
+
+  [data-topic="/founder"].lane,
+  [data-topic="/founder"].laneLabel { --lane-height: 96px; }
+}
+
 .laneLabel {
   border-right: 1px solid var(--hairline);
   font-size: 0.6875rem;
@@ -225,7 +227,6 @@
 .plot {
   position: relative;
   min-width: 0;
-  container-type: inline-size;
   isolation: isolate;
   background: var(--bg);
 }
@@ -265,18 +266,17 @@
 }
 
 .lane {
-  --lane-fill: var(--bg);
   position: relative;
   border-bottom: 1px solid var(--hairline);
 }
 
 .lane:nth-of-type(even) {
-  --lane-fill: color-mix(in srgb, var(--surface) 48%, var(--bg));
   background: color-mix(in srgb, var(--surface) 48%, transparent);
 }
 
 .barPosition {
   position: absolute;
+  container-type: inline-size;
   top: calc(var(--bar-row) * var(--lane-height) + 4px);
   height: calc(var(--lane-height) - 8px);
 }
@@ -288,72 +288,48 @@
 
 .roleBar {
   --bar-fill: var(--surface);
-  --bar-border: var(--replay-line);
-  --bar-padding: 0.5rem;
-  --bar-gap: 0.5rem;
-  --label-edge: calc(var(--bar-width) - var(--bar-padding) - var(--bar-gap) - 32px);
-  --label-direction: to right;
-  position: absolute;
-  left: 0;
   display: flex;
-  align-items: center;
-  gap: var(--bar-gap);
-  width: max-content;
-  min-width: 100%;
-  max-width: calc(100% + var(--label-space) - 6px);
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
   height: 100%;
-  padding: 0 var(--bar-padding);
+  padding: 6px;
+  border: 1px solid var(--replay-line);
+  background: var(--bar-fill);
   text-align: left;
 }
 
-.roleBar::before {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--bar-width);
-  border: 1px solid var(--bar-border);
-  background: var(--bar-fill);
-  content: "";
-}
-
-/* Only visible when the label uses space beyond the dated rectangle. */
-.roleBar::after {
-  position: absolute;
-  inset: auto 0 5px var(--bar-width);
-  height: 1px;
-  background: var(--replay-line);
-  content: "";
-}
-
-[data-label-end="true"] > .roleBar {
-  --label-direction: to left;
-  right: 0;
-  left: auto;
-  flex-direction: row-reverse;
-}
-
-[data-label-end="true"] > .roleBar::before { right: 0; left: auto; }
-[data-label-end="true"] > .roleBar::after { right: var(--bar-width); left: 0; }
-
 .roleBar:hover {
-  --bar-border: var(--muted);
+  border-color: var(--muted);
+}
+
+.barMeta,
+.barText {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  min-width: 0;
+  max-width: 100%;
+  background: var(--bar-fill);
+  overflow-wrap: anywhere;
+}
+
+.barMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
 }
 
 .barText {
-  position: relative;
-  min-width: 0;
   display: grid;
-  gap: 2px;
-  z-index: 2;
-  /* Keep the text clear of the playhead while matching the surfaces below it. */
-  background: linear-gradient(var(--label-direction), var(--bar-fill) var(--label-edge), var(--lane-fill) 0);
-  line-height: 1;
+  gap: 4px;
+  line-height: 1.05;
 }
 
 .scheduled {
-  position: absolute;
-  right: var(--bar-padding);
-  bottom: 6px;
-  z-index: 2;
   color: var(--accent-text);
   font-size: 0.55rem;
   letter-spacing: 0.045em;
@@ -373,8 +349,6 @@
   background: #f6f4ef;
 }
 
-.roleBar .logo { z-index: 2; }
-
 .barCompany,
 .nodeLabel,
 .mobileRoleText strong {
@@ -386,12 +360,12 @@
   letter-spacing: 0.02em;
 }
 
-.barCompany { font-size: 20px; }
-.barRole { color: var(--muted); font-size: 12px; }
+.barCompany { font-size: clamp(14px, 13.5cqi, 20px); }
+.barRole { color: var(--muted); font-size: clamp(10px, 8.5cqi, 12px); }
 
 [data-active="true"] > .roleBar {
   --bar-fill: var(--replay-blue);
-  --bar-border: var(--accent-text);
+  border-color: var(--accent-text);
 }
 
 [data-active="true"] > .miniBar {
@@ -399,7 +373,7 @@
   background: var(--replay-blue);
 }
 
-[data-scheduled="true"] > .roleBar::before,
+[data-scheduled="true"] > .roleBar,
 [data-scheduled="true"] > .miniBar {
   border-style: dashed;
 }
@@ -769,49 +743,7 @@
   font-weight: 500;
 }
 
-@media (min-width: 768px) and (max-width: 1279px) {
-  .section { --lane-height: 104px; }
-
-  .roleBar {
-    --bar-gap: 0.25rem;
-    --bar-padding: 0.3rem;
-    display: grid;
-    grid-template-columns: 32px minmax(0, 1fr);
-    grid-template-rows: auto 32px;
-    align-content: center;
-  }
-
-  [data-label-end="true"] > .roleBar { grid-template-columns: minmax(0, 1fr) 32px; }
-  [data-scheduled="true"] > .roleBar { padding-bottom: 16px; }
-  .barText { display: contents; }
-
-  .barCompany,
-  .barRole {
-    z-index: 2;
-    background: linear-gradient(var(--label-direction), var(--bar-fill) var(--label-edge), var(--lane-fill) 0);
-  }
-
-  .barCompany {
-    --label-edge: calc(var(--bar-width) - var(--bar-padding));
-    grid-area: 1 / 1 / 2 / -1;
-    font-size: 18px;
-  }
-
-  .barRole { grid-area: 2 / 2; font-size: 10px; }
-  .roleBar .logo { grid-area: 2 / 1; }
-  [data-label-end="true"] > .roleBar .barRole { grid-column: 1; }
-  [data-label-end="true"] > .roleBar .logo { grid-column: 2; }
-  .scheduled { bottom: 3px; }
-}
-
-@media (min-width: 768px) and (max-width: 1023px) {
-  .section { --lane-height: 116px; }
-  .details { grid-template-columns: minmax(0, 1fr); }
-  .timelineBody { grid-template-columns: 6rem minmax(0, 1fr); }
-  .barCompany { font-size: 16px; }
-}
-
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .section {
     --axis-height: 0px;
     --lane-height: 16px;
@@ -949,6 +881,10 @@
   .message { gap: 0.35rem; padding: 0.6rem 0.65rem; font-size: 0.72rem; }
   .linksField dt { padding-top: 13px; }
   .messageLinks a { min-height: 44px; }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .graph { display: block; margin-top: 0.75rem; }
 }
 
 @media (max-width: 359px) {
