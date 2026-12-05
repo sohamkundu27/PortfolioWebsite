@@ -12,7 +12,7 @@ export const person = {
   tagline: "Computer vision and robotics.",
   affiliation: "CE + CS @ UW–Madison",
   gradDate: "May 2028",
-  location: "Madison, Wisconsin",
+  location: "MADISON, WI",
   email: "sohamkundu2704@gmail.com",
   headshot: "/assets/sohamheadshot.jpeg",
 };

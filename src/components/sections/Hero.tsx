@@ -20,9 +20,10 @@ export function Hero() {
     <section id="top" className="relative min-h-screen w-full overflow-hidden flex items-center pt-24 pb-[11.25rem] sm:pt-16 md:min-h-[max(100vh,46rem)] md:pb-0">
       <DroneMapping cameraMatrix={cityCameraMatrix()} />
 
-      <div className="absolute right-5 top-[4.5rem] sm:top-24 pointer-events-none flex gap-3 font-mono text-[11px] tracking-[0.1em] text-muted">
+      <div className="absolute right-5 top-[4.5rem] sm:top-24 pointer-events-none flex items-baseline gap-1.5 font-mono text-[11px] tracking-[0.1em] text-muted">
         <LiveClock />
-        <span className="text-accent-text">TRK 001</span>
+        <span>·</span>
+        <span className="text-accent-text">{person.location}</span>
       </div>
 
       <div className="relative z-10 max-w-content w-full mx-auto px-5 sm:px-8 grid md:grid-cols-[1.3fr_0.7fr] gap-12 items-center">
