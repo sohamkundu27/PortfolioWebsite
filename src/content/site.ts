@@ -363,8 +363,4 @@ export const awards: AwardItem[] = [
   },
 ];
 
-// Draft only — flagged in the redesign report for the user to edit.
-export const aboutText =
-  "Soham Kundu is a Computer Engineering and Computer Science student at UW–Madison, building computer vision and robotics systems — from monocular SLAM and multi-sensor fusion research to a counter-UAS detection and range-estimation pipeline. He has shipped computer-vision systems in production at Honeywell Aerospace and Blue Cross Blue Shield, co-founded FiPet (3,000+ App Store downloads), and placed 1st at MadData25 among 120+ competitors. He joins Perseus Defense (YC S25) in January 2027.";
-
 export const siteUrl = "https://sohamkundu.dev";

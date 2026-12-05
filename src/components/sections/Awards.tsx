@@ -6,7 +6,7 @@ export function Awards() {
   return (
     <section id="awards" className="py-24 sm:py-28 border-t border-hairline">
       <div className="max-w-content mx-auto px-5 sm:px-8">
-        <SectionLabel index="04" label="Awards" />
+        <SectionLabel index="03" label="Awards" />
         <h2 className="font-headline text-4xl sm:text-5xl mt-3 mb-10">Recognition</h2>
 
         <div className="overflow-x-auto">

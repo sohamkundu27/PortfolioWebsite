@@ -6,7 +6,7 @@ export function Contact() {
   return (
     <section id="contact" className="py-24 sm:py-32 border-t border-hairline">
       <div className="max-w-content mx-auto px-5 sm:px-8">
-        <SectionLabel index="05" label="Contact" />
+        <SectionLabel index="04" label="Contact" />
         <h2 className="font-headline text-[18vw] sm:text-8xl lg:text-9xl leading-[0.9] mt-4">
           Let&apos;s
           <br />
