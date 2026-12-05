@@ -22,10 +22,11 @@ function iconFor(url: URL) {
   return Globe;
 }
 
-export function LinkButton({ href, label, iconOnly = false }: {
+export function LinkButton({ href, label, iconOnly = false, tabIndex }: {
   href: string;
   label: string;
   iconOnly?: boolean;
+  tabIndex?: number;
 }) {
   const url = new URL(href, siteUrl);
   const Icon = iconFor(url);
@@ -37,6 +38,7 @@ export function LinkButton({ href, label, iconOnly = false }: {
     return (
       <button
         type="button"
+        tabIndex={tabIndex}
         onClick={() => {
           navigator.clipboard.writeText(email);
           setCopied(true);
@@ -58,6 +60,7 @@ export function LinkButton({ href, label, iconOnly = false }: {
       href={href}
       target={newTab ? "_blank" : undefined}
       rel={newTab ? "noopener noreferrer" : undefined}
+      tabIndex={tabIndex}
       aria-label={newTab ? `${label} (opens in new tab)` : label}
       className={`focus-ring corner-frame ${styles.link}`}
     >

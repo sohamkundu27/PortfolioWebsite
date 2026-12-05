@@ -321,40 +321,62 @@ export const projects: ProjectItem[] = [
 ];
 
 export interface AwardItem {
+  id: string;
   place: string;
   event: string;
+  summary: string;
   detail: string;
+  project?: "ClaimReady" | "FiPet";
   link?: string;
+  // Path to /public/awards/<id>.webp, fetched by scripts/fetch-award-images.mjs.
+  // Absent means the card renders a generated typographic cover instead.
+  image?: string;
 }
 
 export const awards: AwardItem[] = [
   {
+    id: "maddata25",
     place: "1ST",
     event: "MadData25 Hackathon",
+    summary: "24-hr hackathon — 1st place + best presentation",
     detail: "24-hr hackathon, 30+ teams, 120+ competitors — 1st place + best presentation (ClaimReady)",
+    project: "ClaimReady",
     link: "https://devpost.com/sohamkundu2704",
   },
   {
+    id: "university-madness",
     place: "TOP 3",
     event: "University Madness Startup Pitch (DePaul)",
+    summary: "Top 3 + Audience Favorite across 9 universities",
     detail: "Top 3 + Audience Favorite among 30+ teams across 9 universities (ClaimReady)",
+    project: "ClaimReady",
     link: "https://business.wisc.edu/centers/weinert/blog/uw-madisons-claimready-takes-home-audience-favorite-award-and-third-place-at-depaul-universitys-pitch-madness-competition/",
+    image: "/awards/university-madness.webp",
   },
   {
+    id: "badger-launchpad",
     place: "TOP 3",
     event: "Badger Launchpad Startup Pitch",
+    summary: "Competed against 20+ UW–Madison teams",
     detail: "Competed against 20+ UW–Madison teams (ClaimReady)",
+    project: "ClaimReady",
     link: "https://www.linkedin.com/posts/activity-7318765475201458177-FNon?utm_source=share&utm_medium=member_desktop&rcm=ACoAAEtjxmYBxAK3A_LeiJUpVyZJVtaqUvacUvA",
   },
   {
+    id: "startingblock",
     place: "SELECTED",
     event: "StartingBlock Level Set Accelerator",
+    summary: "6-week pre-accelerator to strengthen FiPet",
     detail: "6-week pre-accelerator to validate and strengthen FiPet's business model",
+    project: "FiPet",
   },
   {
+    id: "transcend",
     place: "FINALIST",
     event: "Transcend UW Pitch Competition",
+    summary: "Advanced to finals with FiPet",
     detail: "Advanced to finals with FiPet",
+    project: "FiPet",
   },
 ];
 
