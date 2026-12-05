@@ -938,7 +938,7 @@
   .mobileRole[aria-expanded="true"] .chevron { transform: rotate(180deg); color: var(--accent-text); }
   .mobileInspectorHeading { display: block; }
   .messagePane {
-    height: 21rem;
+    height: 25.5rem;
     padding: 0;
     border-top: 1px solid var(--hairline);
     overflow-y: auto;
