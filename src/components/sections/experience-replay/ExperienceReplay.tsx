@@ -1,0 +1,200 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { KeyboardEvent } from "react";
+import { Pause, Play, SkipBack, SkipForward } from "lucide-react";
+import { SectionLabel } from "@/components/ui/section-label";
+import { Inspector } from "./Inspector";
+import { PoseGraph } from "./PoseGraph";
+import { Scrubber, Timeline } from "./Timeline";
+import { BAG_NAME, BEAT_MS, TOPICS, buildReplay, currentMonth, cursorAtBeat, dateLabel, segmentAt } from "./model";
+import type { ReplayRole } from "./model";
+import styles from "./replay.module.css";
+
+const SPEEDS = [1, 2, 4] as const;
+const REDUCE_MOTION = "(prefers-reduced-motion: reduce)";
+
+export function ExperienceReplay({ initialNow }: { initialNow: number }) {
+  const [now, setNow] = useState(initialNow);
+  const replay = useMemo(() => buildReplay(now), [now]);
+  const [cursor, setCursor] = useState(replay.min);
+  const [playing, setPlaying] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(false);
+  const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1);
+  const section = useRef<HTMLElement>(null);
+  const cursorRef = useRef(cursor);
+  const hasStarted = useRef(false);
+  const inView = useRef(false);
+  const active = replay.roles.findLast((role) => role.from <= cursor);
+  const atNow = cursor === replay.now;
+  const readout = `${dateLabel(cursor)}${atNow ? " · NOW" : ""}`;
+
+  const moveCursor = useCallback((date: number) => {
+    cursorRef.current = date;
+    setCursor(date);
+  }, []);
+
+  const pause = useCallback(() => {
+    hasStarted.current = true;
+    setPlaying(false);
+  }, []);
+
+  const seek = useCallback((date: number) => {
+    pause();
+    moveCursor(Math.max(replay.min, Math.min(replay.max - 0.001, date)));
+  }, [moveCursor, pause, replay.max, replay.min]);
+
+  const selectRole = useCallback((role: ReplayRole) => seek(role.from), [seek]);
+
+  const step = useCallback((direction: -1 | 1) => {
+    const index = replay.roles.findLastIndex((role) => role.from <= cursorRef.current);
+    const next = replay.roles[index + direction];
+    if (next) selectRole(next);
+    else pause();
+  }, [pause, replay.roles, selectRole]);
+
+  const togglePlay = useCallback(() => {
+    if (playing) {
+      pause();
+      return;
+    }
+    hasStarted.current = true;
+    if (replay.beats.length < 2) return;
+    if (cursorRef.current >= replay.now) moveCursor(replay.beats[0]);
+    setPlaying(true);
+  }, [moveCursor, pause, playing, replay.beats, replay.now]);
+
+  useEffect(() => {
+    function refreshDate() {
+      setNow(currentMonth(Date.now()));
+    }
+    refreshDate();
+    const timer = window.setInterval(refreshDate, 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const media = window.matchMedia(REDUCE_MOTION);
+    function syncPreference() {
+      setReduceMotion(media.matches);
+      if (media.matches) {
+        pause();
+        moveCursor(replay.now);
+      }
+    }
+    syncPreference();
+    media.addEventListener("change", syncPreference);
+    return () => media.removeEventListener("change", syncPreference);
+  }, [moveCursor, pause, replay.now]);
+
+  useEffect(() => {
+    if (!section.current) return;
+    const media = window.matchMedia(REDUCE_MOTION);
+    const observer = new IntersectionObserver(([entry]) => {
+      inView.current = entry.isIntersecting && entry.intersectionRatio >= 0.5;
+      if (!inView.current || hasStarted.current || media.matches || replay.beats.length < 2) return;
+      hasStarted.current = true;
+      moveCursor(replay.beats[0]);
+      setPlaying(true);
+    }, { threshold: 0.5 });
+    observer.observe(section.current);
+    return () => observer.disconnect();
+  }, [moveCursor, replay.beats]);
+
+  useEffect(() => {
+    if (!playing) return;
+    const initialBeat = segmentAt(replay.beats, cursorRef.current);
+    let started: number | undefined;
+    let frame: number;
+
+    function tick(time: number) {
+      started ??= time;
+      const beat = initialBeat + (time - started) * speed / BEAT_MS;
+      if (beat >= replay.beats.length - 1) {
+        moveCursor(replay.now);
+        setPlaying(false);
+        return;
+      }
+      moveCursor(cursorAtBeat(replay.beats, beat));
+      frame = requestAnimationFrame(tick);
+    }
+
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [moveCursor, playing, replay.beats, replay.now, speed]);
+
+  const handlePlaybackKey = useCallback((event: Pick<KeyboardEvent, "key" | "altKey" | "ctrlKey" | "metaKey" | "preventDefault">) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      step(event.key === "ArrowLeft" ? -1 : 1);
+    } else if (event.key === " ") {
+      event.preventDefault();
+      togglePlay();
+    }
+  }, [step, togglePlay]);
+
+  useEffect(() => {
+    function onPageKey(event: globalThis.KeyboardEvent) {
+      if (inView.current && event.target === document.body) handlePlaybackKey(event);
+    }
+    window.addEventListener("keydown", onPageKey);
+    return () => window.removeEventListener("keydown", onPageKey);
+  }, [handlePlaybackKey]);
+
+  function onReplayKey(event: KeyboardEvent<HTMLElement>) {
+    const target = event.target as HTMLElement;
+    if (event.key === " " && target.closest("button, a, summary")) return;
+    handlePlaybackKey(event);
+  }
+
+  return (
+    <section id="experience" ref={section} className={styles.section} onKeyDown={onReplayKey}>
+      <div className="max-w-content mx-auto px-5 sm:px-8">
+        <header className={styles.header}>
+          <SectionLabel index="01" label="Experience" />
+          <h3 className="font-headline">Mission Replay</h3>
+          <p>
+            <span>{BAG_NAME} ·</span>
+            <span>{dateLabel(replay.first)} → {dateLabel(replay.last)} ·</span>
+            <span>{replay.roles.length} msgs · {TOPICS.length} topics</span>
+          </p>
+        </header>
+
+        <div className={styles.dashboard}>
+          <div className={`corner-frame ${styles.panel} ${styles.playback}`} role="group" aria-label="Mission Replay playback">
+            <div className={styles.transport}>
+              <button type="button" className="focus-ring" aria-label="Previous role" onClick={() => step(-1)} disabled={!active || active.ordinal === 0}>
+                <SkipBack size={15} aria-hidden="true" />
+              </button>
+              <button type="button" className={`${styles.play} focus-ring`} aria-label={playing ? "Pause replay" : "Play replay"} onClick={togglePlay}>
+                {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+              </button>
+              <button type="button" className="focus-ring" aria-label="Next role" onClick={() => step(1)} disabled={active?.ordinal === replay.roles.length - 1}>
+                <SkipForward size={15} aria-hidden="true" />
+              </button>
+            </div>
+            <div className={styles.speeds} role="group" aria-label="Playback speed">
+              {SPEEDS.map((value) => (
+                <button type="button" key={value} className="focus-ring" aria-pressed={speed === value} onClick={() => setSpeed(value)}>{value}×</button>
+              ))}
+            </div>
+            <Scrubber replay={replay} cursor={cursor} onSeek={seek} />
+            <div className={styles.readout}>
+              <span className={styles.readoutDate} data-date={dateLabel(cursor)} data-at-now={atNow}>{readout}</span>
+              <span>{active?.topic ?? "—"}</span>
+              <button type="button" className={`${styles.mobileNow} focus-ring`} aria-label="Jump to NOW" onClick={() => seek(replay.now)}>NOW</button>
+            </div>
+          </div>
+
+          <Timeline replay={replay} cursor={cursor} active={active} onSelect={selectRole} onSeek={seek} onPause={pause} />
+
+          <div className={styles.details}>
+            <Inspector roles={replay.roles} active={active} reduceMotion={reduceMotion} onSelect={selectRole} />
+            <PoseGraph replay={replay} cursor={cursor} active={active} onSelect={selectRole} />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
