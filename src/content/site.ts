@@ -326,11 +326,15 @@ export interface AwardItem {
   event: string;
   summary: string;
   detail: string;
-  project?: "ClaimReady" | "FiPet";
+  project?: "ClaimReady" | "FiPet" | "Robot Arm";
   link?: string;
-  // Path to /public/awards/<id>.webp, fetched by scripts/fetch-award-images.mjs.
-  // Absent means the card renders a generated typographic cover instead.
+  // Path to /public/awards/<id>.webp, fetched by scripts/fetch-award-images.mjs
+  // or added manually. Absent means the card renders a generated typographic
+  // cover instead.
   image?: string;
+  // "cover" (default) fills the frame, for photos. "contain" shows the whole
+  // image on a light tile, for logos/wordmarks not meant to be cropped.
+  imageFit?: "cover" | "contain";
 }
 
 export const awards: AwardItem[] = [
@@ -342,6 +346,7 @@ export const awards: AwardItem[] = [
     detail: "24-hr hackathon, 30+ teams, 120+ competitors — 1st place + best presentation (ClaimReady)",
     project: "ClaimReady",
     link: "https://devpost.com/sohamkundu2704",
+    image: "/awards/maddata25.webp",
   },
   {
     id: "university-madness",
@@ -369,6 +374,8 @@ export const awards: AwardItem[] = [
     summary: "6-week pre-accelerator to strengthen FiPet",
     detail: "6-week pre-accelerator to validate and strengthen FiPet's business model",
     project: "FiPet",
+    image: "/awards/startingblock.webp",
+    imageFit: "contain",
   },
   {
     id: "transcend",
@@ -377,6 +384,16 @@ export const awards: AwardItem[] = [
     summary: "Advanced to finals with FiPet",
     detail: "Advanced to finals with FiPet",
     project: "FiPet",
+    image: "/awards/transcend.webp",
+  },
+  {
+    id: "cal-hacks",
+    place: "TOP 5",
+    event: "Cal Hacks (UC Berkeley)",
+    summary: "Top 5 with the voice-controlled robot arm",
+    detail: "Top 5 at Cal Hacks, UC Berkeley's hackathon — June 2025 (Voice-Controlled Robot Arm)",
+    project: "Robot Arm",
+    link: "https://www.youtube.com/watch?v=ek3yyC_W1UA",
   },
 ];
 

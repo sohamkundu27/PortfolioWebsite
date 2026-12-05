@@ -23,17 +23,11 @@ const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (
 const LOGIN_WALLED_HOSTS = new Set(["linkedin.com", "www.linkedin.com"]);
 // og:image URLs that are just a site-wide placeholder icon, not real content.
 const GENERIC_OG_IMAGE = [/devpost_social_icon/];
-// Judgment calls: the only thing at this link is the author's generic
-// Devpost profile (not an event page), and a screenshot of it shows
-// Devpost's own nav/login chrome rather than anything about the award —
-// a typographic cover reads better than that.
-const FORCE_COVER = new Set(["maddata25"]);
 
-// Awards without a link (StartingBlock, Transcend) aren't listed here — they
-// always get the generated cover and need no fetch.
+// maddata25, university-madness, startingblock and transcend now use
+// manually-provided photos/logos set directly in content/site.ts — re-running
+// this script wouldn't improve on those, so they're left out of jobs below.
 const jobs = [
-  { id: "maddata25", link: "https://devpost.com/sohamkundu2704" },
-  { id: "university-madness", link: "https://business.wisc.edu/centers/weinert/blog/uw-madisons-claimready-takes-home-audience-favorite-award-and-third-place-at-depaul-universitys-pitch-madness-competition/" },
   { id: "badger-launchpad", link: "https://www.linkedin.com/posts/activity-7318765475201458177-FNon?utm_source=share&utm_medium=member_desktop&rcm=ACoAAEtjxmYBxAK3A_LeiJUpVyZJVtaqUvacUvA" },
 ];
 
@@ -51,7 +45,7 @@ async function ogImage(page, url) {
 async function main() {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const browser = await chromium.launch();
-  const covers = ["startingblock", "transcend"];
+  const covers = ["startingblock"];
 
   for (const job of jobs) {
     const outFile = path.join(OUT_DIR, `${job.id}.webp`);
@@ -59,11 +53,6 @@ async function main() {
 
     if (LOGIN_WALLED_HOSTS.has(hostname)) {
       console.log(`${job.id}: login-walled (${hostname}), using generated cover`);
-      covers.push(job.id);
-      continue;
-    }
-    if (FORCE_COVER.has(job.id)) {
-      console.log(`${job.id}: link isn't event-specific, using generated cover`);
       covers.push(job.id);
       continue;
     }

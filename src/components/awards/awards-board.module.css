@@ -92,6 +92,18 @@
   object-fit: cover;
 }
 
+.imageWrap[data-fit="contain"] {
+  background: #f6f4ef;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.contain {
+  object-fit: contain !important;
+  padding: 1.1rem;
+}
+
 .cover {
   position: absolute;
   inset: 0;

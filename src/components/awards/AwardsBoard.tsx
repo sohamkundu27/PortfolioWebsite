@@ -10,11 +10,12 @@ import styles from "./awards-board.module.css";
 // fixed pixel width (not %) so cards read as physical objects at any
 // viewport. The 1st-place card is bigger and sits front-center (highest z).
 const HOME = [
-  { x: 50, y: 50, rot: -2, scale: 1.08, z: 50, w: 300 },
-  { x: 14, y: 25, rot: -6, scale: 0.95, z: 22, w: 270 },
-  { x: 84, y: 23, rot: 5, scale: 0.93, z: 25, w: 270 },
-  { x: 17, y: 79, rot: 6, scale: 0.93, z: 15, w: 270 },
-  { x: 86, y: 77, rot: -5, scale: 0.94, z: 18, w: 270 },
+  { x: 50, y: 27, rot: -2, scale: 1.08, z: 50, w: 300 },
+  { x: 15, y: 24, rot: -6, scale: 0.95, z: 22, w: 270 },
+  { x: 85, y: 24, rot: 5, scale: 0.93, z: 25, w: 270 },
+  { x: 16, y: 77, rot: 6, scale: 0.93, z: 15, w: 270 },
+  { x: 84, y: 78, rot: -5, scale: 0.94, z: 18, w: 270 },
+  { x: 50, y: 78, rot: 4, scale: 0.93, z: 16, w: 270 },
 ] as const;
 
 const MAX_TILT = 8;
@@ -67,9 +68,9 @@ function CoverFace({ event }: { event: string }) {
 function FrontFace({ award, flipped }: { award: AwardItem; flipped: boolean }) {
   return (
     <div className={`${styles.face} ${styles.front}`} aria-hidden={flipped}>
-      <div className={styles.imageWrap}>
+      <div className={styles.imageWrap} data-fit={award.imageFit ?? "cover"}>
         {award.image ? (
-          <Image src={award.image} alt="" fill sizes="320px" />
+          <Image src={award.image} alt="" fill sizes="320px" className={award.imageFit === "contain" ? styles.contain : undefined} />
         ) : (
           <CoverFace event={award.event} />
         )}
