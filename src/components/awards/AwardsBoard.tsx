@@ -106,7 +106,7 @@ function BackFace({ award, flipped }: { award: AwardItem; flipped: boolean }) {
 
 export function AwardsBoard({ awards }: { awards: AwardItem[] }) {
   const boardRef = useRef<HTMLDivElement>(null);
-  const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [flippedId, setFlippedId] = useState<string | null>(null);
   const [isDesktop, setIsDesktop] = useState(false);
 
@@ -121,7 +121,7 @@ export function AwardsBoard({ awards }: { awards: AwardItem[] }) {
   useEffect(() => {
     if (!isDesktop) return;
     const board = boardRef.current;
-    const cards = cardRefs.current.filter((c): c is HTMLButtonElement => !!c);
+    const cards = cardRefs.current.filter((c): c is HTMLDivElement => !!c);
     if (!board || cards.length === 0) return;
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -217,7 +217,7 @@ export function AwardsBoard({ awards }: { awards: AwardItem[] }) {
       const m = motion[i];
 
       function onPointerDown(e: PointerEvent) {
-        if (e.button !== 0) return;
+        if (e.button !== 0 || (e.target as Element).closest("a")) return;
         m.dragging = true;
         m.dragMoved = false;
         m.pointerId = e.pointerId;
@@ -279,7 +279,8 @@ export function AwardsBoard({ awards }: { awards: AwardItem[] }) {
         card.dataset.hovered = "false";
       }
 
-      function onClick() {
+      function onClick(e: MouseEvent) {
+        if ((e.target as Element).closest("a")) return;
         if (m.dragMoved) {
           m.dragMoved = false;
           return;
@@ -334,23 +335,26 @@ export function AwardsBoard({ awards }: { awards: AwardItem[] }) {
             className={styles.slot}
             style={{ "--x": `${HOME[i].x}%`, "--y": `${HOME[i].y}%`, "--w": `${HOME[i].w}px` } as React.CSSProperties}
           >
-            <button
-              type="button"
+            <div
               ref={(el) => { cardRefs.current[i] = el; }}
               data-award-id={award.id}
               data-flipped={flippedId === award.id}
               className={`corner-frame ${styles.card}`}
-              aria-pressed={flippedId === award.id}
-              aria-label={`${award.event}, ${award.place}${flippedId === award.id ? ", showing details" : ""}`}
             >
               <span className={styles.glare} aria-hidden="true" />
+              <button
+                type="button"
+                className={styles.flipControl}
+                aria-pressed={flippedId === award.id}
+                aria-label={`${award.event}, ${award.place}${flippedId === award.id ? ", showing details" : ""}`}
+              />
               <div className={styles.flip}>
                 <FrontFace award={award} flipped={flippedId === award.id} />
                 <BackFace award={award} flipped={flippedId === award.id} />
               </div>
               <span className="corner-bl" aria-hidden="true" />
               <span className="corner-br" aria-hidden="true" />
-            </button>
+            </div>
           </div>
         ))}
       </div>
@@ -360,21 +364,24 @@ export function AwardsBoard({ awards }: { awards: AwardItem[] }) {
       <div className={styles.row}>
         {awards.map((award) => (
           <div key={award.id} className={styles.rowItem}>
-            <button
-              type="button"
+            <div
               data-flipped={flippedId === award.id}
               className={`corner-frame ${styles.card}`}
-              aria-pressed={flippedId === award.id}
-              aria-label={`${award.event}, ${award.place}${flippedId === award.id ? ", showing details" : ""}`}
-              onClick={() => setFlippedId((prev) => (prev === award.id ? null : award.id))}
             >
+              <button
+                type="button"
+                className={styles.flipControl}
+                aria-pressed={flippedId === award.id}
+                aria-label={`${award.event}, ${award.place}${flippedId === award.id ? ", showing details" : ""}`}
+                onClick={() => setFlippedId((prev) => (prev === award.id ? null : award.id))}
+              />
               <div className={styles.flip}>
                 <FrontFace award={award} flipped={flippedId === award.id} />
                 <BackFace award={award} flipped={flippedId === award.id} />
               </div>
               <span className="corner-bl" aria-hidden="true" />
               <span className="corner-br" aria-hidden="true" />
-            </button>
+            </div>
           </div>
         ))}
       </div>
