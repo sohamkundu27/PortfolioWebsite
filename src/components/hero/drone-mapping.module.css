@@ -16,23 +16,21 @@
 
 .poster {
   position: absolute;
-  inset: auto 0 0;
-  height: clamp(0px, (100% - 26.5rem) * 1.89, 100%);
+  inset: 0;
   transition: opacity 240ms ease-out;
 }
 
 .poster img {
   width: 100%;
   height: 100%;
+  object-fit: cover;
 }
 
 .scene[data-live="true"] .canvas { opacity: 1; }
 .scene[data-live="true"] .poster { opacity: 0; }
 
 .fade {
-  background:
-    linear-gradient(90deg, var(--bg) 1%, #0a0b0cf5 17%, #0a0b0cb3 33%, #0a0b0c38 53%, transparent 69%),
-    linear-gradient(0deg, var(--bg) 0%, #0a0b0cdc 4%, transparent 15%);
+  background: linear-gradient(0deg, var(--bg) 0%, #0a0b0cc2 5%, transparent 16%);
 }
 
 .hud {
@@ -73,11 +71,6 @@
 }
 
 @media (max-width: 767px) {
-  .poster {
-    height: clamp(9.5rem, 48vw, 13.5rem);
-    bottom: 2.35rem;
-  }
-
   .fade {
     background: linear-gradient(0deg, var(--bg), transparent 14%, transparent 83%, var(--bg));
   }

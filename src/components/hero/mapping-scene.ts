@@ -7,8 +7,13 @@ export const LOOP = COMPLETE_AT + DURATION.reset;
 export const POSTER_SEED = 724031;
 const GRID = 9;
 const DIAGONAL = 9;
-const RANGE = 3.25;
-const MOVING_RANGE = RANGE * 0.73;
+// Half-extents (world units) of the nadir camera's footprint rectangle.
+const FOOT = { x: 1.9, z: 1.45 };
+const FOOT_MOVING = { x: FOOT.x * 0.73, z: FOOT.z * 0.73 };
+const SWEEP_REACH = Math.hypot(FOOT.x, FOOT.z) * 1.15;
+const SWEEP_COS = 0.72;
+const LOST_FADE = 0.5;
+const WORLD_MAX_HEIGHT = 1.95;
 const FLIGHT_HEIGHT = 0.37;
 const TAU = 2 * Math.PI;
 const BLUE = "#3d8bff";
@@ -23,8 +28,9 @@ type Route = Ground[];
 type Building = Ground & { w: number; d: number; h: number; dots: number[][]; mappedAt: number };
 type Car = { route: Route; pace: number; offset: number; label: string };
 type Status = { phase: number; waypoint: number; mapped: number; tracks: number; complete: boolean };
-export type ClearBand = { top: number; bottom: number };
+export type Rect = { left: number; top: number; right: number; bottom: number };
 type View = { phase: number; waypoint: number; progress: number; ground: Ground; altitude: number; complete: boolean };
+type Footprint = { center: Ground; halfX: number; halfZ: number; rotation: number };
 
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 const smooth = (n: number) => n * n * (3 - 2 * n);
@@ -76,11 +82,25 @@ function carPosition(car: Car, time: number) {
   return { ...location, across: next.x !== current.x };
 }
 
+// A camera looking straight down has an axis-aligned footprint, except
+// during PERCEIVE when it spins a full turn to survey the area.
+function inFootprint(target: Ground, center: Ground, halfX: number, halfZ: number, rotation = 0) {
+  const dx = target.x - center.x;
+  const dz = target.z - center.z;
+  if (rotation === 0) return Math.abs(dx) <= halfX && Math.abs(dz) <= halfZ;
+  const cos = Math.cos(-rotation);
+  const sin = Math.sin(-rotation);
+  const localX = dx * cos - dz * sin;
+  const localZ = dx * sin + dz * cos;
+  return Math.abs(localX) <= halfX && Math.abs(localZ) <= halfZ;
+}
+
 function generate(seed: number, buildingCount: number) {
   const random = randomFrom(seed);
-  const pad = point(1, DIAGONAL - 1);
-  const stops = [2, 3 + Math.floor(random() * 2), 5 + Math.floor(random() * 2), 7 + Math.floor(random() * 2)]
-    .map((x) => point(x, DIAGONAL - x));
+  const pad = point(2, DIAGONAL - 2);
+  // Keep the whole survey corridor centered cross-axis so it never drifts
+  // under the hero's side text or headshot columns.
+  const stops = [3, 4, 5, 6].map((x) => point(x, DIAGONAL - x));
   const launch = connect(pad, stops[0], random);
   const legs = stops.map((stop, i) => connect(stop, stops[i + 1] ?? pad, random));
 
@@ -91,9 +111,10 @@ function generate(seed: number, buildingCount: number) {
       if (depth <= 12) parcels.push({ x, z, priority: random() + Math.max(0, depth - 10) * 0.38 });
     }
   }
+  // Narrower lots than the grid cell leave wide, clear streets between buildings.
   const buildings = parcels.sort((a, b) => a.priority - b.priority).slice(0, buildingCount).map(({ x, z }): Building => {
-    const w = 0.45 + random() * 0.25;
-    const d = 0.43 + random() * 0.28;
+    const w = 0.32 + random() * 0.24;
+    const d = 0.30 + random() * 0.26;
     const h = 0.19 + Math.pow(random(), 1.7) * (x + z < 8 ? 1.65 : 0.88);
     const dots = Array.from({ length: 14 }, (_, i) => {
       if (i < 6) return [random() * w, h, random() * d];
@@ -109,9 +130,11 @@ function generate(seed: number, buildingCount: number) {
     const samples = Array.from({ length: 37 }, (_, step) => along(legs[i], smooth(step / 36)));
     for (const building of buildings) {
       const center = point(building.x + building.w / 2, building.z + building.d / 2);
-      const range = distance(center, stop);
-      if (range <= RANGE) building.mappedAt = Math.min(building.mappedAt, mapAt + range / RANGE * DURATION.map * 0.78);
-      const firstSample = samples.findIndex((sample) => distance(center, sample) <= MOVING_RANGE);
+      if (inFootprint(center, stop, FOOT.x, FOOT.z)) {
+        const edge = Math.max(Math.abs(center.x - stop.x) / FOOT.x, Math.abs(center.z - stop.z) / FOOT.z);
+        building.mappedAt = Math.min(building.mappedAt, mapAt + edge * DURATION.map * 0.78);
+      }
+      const firstSample = samples.findIndex((sample) => inFootprint(center, sample, FOOT_MOVING.x, FOOT_MOVING.z));
       if (firstSample >= 0) building.mappedAt = Math.min(building.mappedAt, actAt + firstSample / 36 * DURATION.act);
     }
   }
@@ -155,13 +178,40 @@ function stateAt(time: number, city: ReturnType<typeof generate>): View {
   return { phase: 3, waypoint, progress, ground: along(city.legs[waypoint], smooth(progress)), altitude: FLIGHT_HEIGHT, complete: false };
 }
 
-// Draw the server's Three.js orthographic view on Canvas 2D. The camera
-// matrix is constant. Layout only changes the projected scale and origin.
-function projection(width: number, band: ClearBand, compact: boolean, m: readonly number[]) {
-  const room = band.bottom - band.top;
-  const center = { x: width * (compact ? 0.50 : 0.68), y: band.top + room * 0.53 };
-  const margin = compact ? 27 : 62;
-  const scale = Math.max(6, Math.min(width * (compact ? 0.085 : 0.062), (width - center.x - margin) / 4.95, room / 1.47, 106));
+function footprintAt(view: View): Footprint {
+  const rotation = view.phase === 0 ? view.progress * TAU : 0;
+  const half = view.phase === 3 ? FOOT_MOVING : FOOT;
+  return { center: view.ground, halfX: half.x, halfZ: half.z, rotation };
+}
+
+// Project the server's Three.js orthographic camera on Canvas 2D: a fixed
+// matrix, fit to the hero so the city stays centered at any viewport size.
+function worldBoundsScreen(m: readonly number[]) {
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const x of [0, GRID]) {
+    for (const y of [0, WORLD_MAX_HEIGHT]) {
+      for (const z of [0, GRID]) {
+        const X = m[0] * x + m[4] * y + m[8] * z + m[12];
+        const Y = m[1] * x + m[5] * y + m[9] * z + m[13];
+        if (X < minX) minX = X;
+        if (X > maxX) maxX = X;
+        if (Y < minY) minY = Y;
+        if (Y > maxY) maxY = Y;
+      }
+    }
+  }
+  return { minX, maxX, minY, maxY };
+}
+
+function projection(width: number, height: number, compact: boolean, m: readonly number[]) {
+  const { minX, maxX, minY, maxY } = worldBoundsScreen(m);
+  const widthFrac = compact ? 0.92 : 0.80;
+  const heightFrac = compact ? 0.72 : 0.82;
+  const scale = Math.min((width * widthFrac) / (maxX - minX), (height * heightFrac) / (maxY - minY));
+  const center = {
+    x: width / 2 - scale * (minX + maxX) / 2,
+    y: height / 2 + scale * (minY + maxY) / 2,
+  };
   return {
     scale,
     toScreen(x: number, y: number, z: number): Screen {
@@ -188,16 +238,29 @@ function wireBox(project: ReturnType<typeof projection>["toScreen"], b: Ground, 
   return { path, top };
 }
 
-function drawTrack(ctx: CanvasRenderingContext2D, top: Screen[], label: string, opacity: number, width: number, band: ClearBand, drone: Screen) {
-  const left = Math.min(...top.map((p) => p.x)) - 5;
-  const right = Math.max(...top.map((p) => p.x)) + 5;
-  const y = Math.min(...top.map((p) => p.y)) - 5;
-  const bottom = Math.max(...top.map((p) => p.y)) + 5;
-  if (y < band.top || bottom > band.bottom + 8 || left < 8 || right > width - 8) return false;
-  const size = 4;
+function drawTrack(ctx: CanvasRenderingContext2D, top: Screen[], label: string, opacity: number, width: number, exclude: Rect[], drone: Screen, droneGround: Screen) {
+  const left = Math.min(...top.map((p) => p.x)) - 7;
+  const right = Math.max(...top.map((p) => p.x)) + 7;
+  const y = Math.min(...top.map((p) => p.y)) - 7;
+  const bottom = Math.max(...top.map((p) => p.y)) + 7;
+  if (left < 8 || right > width - 8) return false;
+  for (const zone of exclude) {
+    if (left < zone.right && right > zone.left && y < zone.bottom && bottom > zone.top) return false;
+  }
+  const size = 6;
+  const centerX = (left + right) / 2;
+  const centerY = (y + bottom) / 2;
+  if (opacity > 0.08) {
+    ctx.globalAlpha = opacity * 0.22;
+    ctx.strokeStyle = BLUE;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    line(ctx, { x: centerX, y: centerY }, droneGround);
+    ctx.stroke();
+  }
   ctx.globalAlpha = opacity;
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = BLUE;
+  ctx.lineWidth = 1.3;
   ctx.beginPath();
   for (const [x, dx] of [[left, 1], [right, -1]]) {
     for (const [cy, dy] of [[y, 1], [bottom, -1]]) {
@@ -209,10 +272,10 @@ function drawTrack(ctx: CanvasRenderingContext2D, top: Screen[], label: string, 
   ctx.stroke();
   const textWidth = ctx.measureText(label).width;
   const textX = Math.max(8, Math.min(width - textWidth - 7, left));
-  const nearDrone = drone.x > textX - 20 && drone.x < textX + textWidth + 20 && Math.abs(y - 10 - drone.y) < 19;
-  const baseline = nearDrone || y - 16 < band.top ? bottom + 12 : y - 5;
+  const nearDrone = drone.x > textX - 20 && drone.x < textX + textWidth + 20 && Math.abs(y - 16 - drone.y) < 22;
+  const baseline = nearDrone ? bottom + 17 : y - 7;
   ctx.fillStyle = BG;
-  ctx.fillRect(textX - 3, baseline - 10, textWidth + 6, 13);
+  ctx.fillRect(textX - 3, baseline - 13, textWidth + 6, 17);
   ctx.fillStyle = INK;
   ctx.fillText(label, textX, baseline);
   ctx.globalAlpha = 1;
@@ -221,37 +284,52 @@ function drawTrack(ctx: CanvasRenderingContext2D, top: Screen[], label: string, 
 
 function inSweep(car: Ground, stop: Ground, progress: number) {
   const angle = Math.atan2(car.z - stop.z, car.x - stop.x) - progress * TAU;
-  return distance(car, stop) <= RANGE && Math.cos(angle) > 0.72;
+  return distance(car, stop) <= SWEEP_REACH && Math.cos(angle) > SWEEP_COS;
 }
 
+// A car gets a box the instant it's inside the live footprint. If it just
+// left, fade the box out with a LOST label instead of snapping it away.
 function trackAt(car: Car, time: number, view: View, city: ReturnType<typeof generate>) {
-  if (view.phase !== 0 && view.phase !== 1) return 0;
-  const start = DURATION.launch + view.waypoint * STOP;
-  const stop = city.stops[view.waypoint];
-  for (let age = 0; age <= 0.36; age += 0.04) {
+  const footprint = footprintAt(view);
+  if (inFootprint(carPosition(car, time), footprint.center, footprint.halfX, footprint.halfZ, footprint.rotation)) return 1;
+  if (view.phase === 0) {
+    const start = DURATION.launch + view.waypoint * STOP;
+    for (let age = 0.04; age <= 0.36; age += 0.04) {
+      const t = time - age;
+      const progress = (t - start) / DURATION.perceive;
+      if (progress >= 0 && progress < 1 && inSweep(carPosition(car, t), city.stops[view.waypoint], progress)) return -Math.max(0, 1 - age / 0.37);
+    }
+    return 0;
+  }
+  for (let age = 0.05; age <= LOST_FADE; age += 0.05) {
     const t = time - age;
-    const progress = (t - start) / DURATION.perceive;
-    if (progress >= 0 && progress < 1 && inSweep(carPosition(car, t), stop, progress)) return age === 0 ? 1 : -Math.max(0, 1 - age / 0.37);
+    if (t < 0) break;
+    const pastView = stateAt(t, city);
+    const pastFootprint = footprintAt(pastView);
+    if (inFootprint(carPosition(car, t), pastFootprint.center, pastFootprint.halfX, pastFootprint.halfZ, pastFootprint.rotation)) {
+      return -Math.max(0, 1 - age / LOST_FADE);
+    }
   }
   return 0;
 }
 
-interface SceneSize { width: number; height: number; band: ClearBand; compact?: boolean }
+interface SceneSize { width: number; height: number; exclude?: Rect[]; compact?: boolean }
 
 export function createMappingScene(canvas: HTMLCanvasElement, size: SceneSize, seed: number, cameraMatrix: readonly number[]) {
   const context = canvas.getContext("2d");
   if (!context) return null;
   const ctx = context;
-  const { width, height, band, compact = false } = size;
+  const { width, height, exclude = [], compact = false } = size;
   const dpr = compact ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
   canvas.width = Math.round(width * dpr);
   canvas.height = Math.round(height * dpr);
-  const city = generate(seed, compact ? 26 : 52);
-  const { toScreen: project, scale } = projection(width, band, compact, cameraMatrix);
+  const city = generate(seed, compact ? 22 : 30);
+  const { toScreen: project, scale } = projection(width, height, compact, cameraMatrix);
   const screen = (p: Ground, height = 0) => project(p.x, height, p.z);
   const buildingShapes = city.buildings.map((b) => ({
     ...b,
     outline: wireBox(project, b, b.w, b.h, b.d).path,
+    center: point(b.x + b.w / 2, b.z + b.d / 2),
     points: b.dots.map(([x, y, z]) => project(b.x + x, y, b.z + z)),
   }));
   const grid = new Path2D();
@@ -291,16 +369,26 @@ export function createMappingScene(canvas: HTMLCanvasElement, size: SceneSize, s
 
   function drawDrone(view: View, time: number) {
     const center = screen(view.ground, view.altitude);
-    const rotor = Math.max(2, scale * 0.085);
-    const arm = 0.18;
+    const rotor = Math.max(4, scale * 0.17);
+    const arm = 0.32;
     const hover = view.altitude > 0.09 ? Math.sin(time * 2) * 0.8 : 0;
     const endpoints = [[-arm, -arm], [-arm, arm], [arm, -arm], [arm, arm]]
       .map(([x, z]) => project(view.ground.x + x, view.altitude, view.ground.z + z));
     ctx.save();
     ctx.translate(0, hover);
+
+    const glow = ctx.createRadialGradient(center.x, center.y, 0, center.x, center.y, rotor * 3.4);
+    glow.addColorStop(0, "rgba(61,139,255,0.30)");
+    glow.addColorStop(1, "rgba(61,139,255,0)");
+    ctx.globalAlpha = view.altitude > 0.02 ? 1 : 0;
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(center.x, center.y, rotor * 3.4, 0, TAU);
+    ctx.fill();
+
     ctx.globalAlpha = 0.92;
     ctx.strokeStyle = BLUE;
-    ctx.lineWidth = 1.1;
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
     for (const p of endpoints) {
       line(ctx, center, p);
@@ -308,50 +396,73 @@ export function createMappingScene(canvas: HTMLCanvasElement, size: SceneSize, s
       ctx.ellipse(p.x, p.y, rotor, rotor * 0.51, 0, 0, TAU);
     }
     ctx.stroke();
+
+    // A spinning blade line through each rotor sells the hover.
+    const spin = time * 11;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    for (const p of endpoints) {
+      const bx = Math.cos(spin) * rotor;
+      const by = Math.sin(spin) * rotor * 0.51;
+      line(ctx, { x: p.x - bx, y: p.y - by }, { x: p.x + bx, y: p.y + by });
+    }
+    ctx.stroke();
+
     ctx.fillStyle = BLUE;
-    ctx.fillRect(center.x - 1.7, center.y - 1.7, 3.4, 3.4);
+    ctx.fillRect(center.x - 3.4, center.y - 3.4, 6.8, 6.8);
     ctx.restore();
   }
 
-  function coverage(view: View, reset: number) {
-    const ground = screen(view.ground);
-    const radius = scale * (view.phase === 3 ? MOVING_RANGE : RANGE);
-    ctx.save();
-    ctx.translate(ground.x, ground.y);
-    ctx.scale(1, 1 / Math.sqrt(3));
-    const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
-    glow.addColorStop(0, "rgba(0,110,254,0.11)");
-    glow.addColorStop(0.78, "rgba(0,110,254,0.045)");
-    glow.addColorStop(1, "rgba(0,110,254,0)");
-    ctx.globalAlpha = (view.altitude / FLIGHT_HEIGHT) * reset;
-    ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.arc(0, 0, radius, 0, TAU);
-    ctx.fill();
+  // Four thin lines from the drone to its footprint, the footprint itself
+  // (a filled rectangle with a scan line), and a tiny CAM/FOV label.
+  function drawVision(view: View, time: number, reset: number) {
+    const footprint = footprintAt(view);
+    const drone = screen(view.ground, view.altitude);
+    const local = [[-footprint.halfX, -footprint.halfZ], [footprint.halfX, -footprint.halfZ], [footprint.halfX, footprint.halfZ], [-footprint.halfX, footprint.halfZ]];
+    const cos = Math.cos(footprint.rotation);
+    const sin = Math.sin(footprint.rotation);
+    const corners = local.map(([lx, lz]) => {
+      const x = footprint.center.x + lx * cos - lz * sin;
+      const z = footprint.center.z + lx * sin + lz * cos;
+      return screen(point(x, z));
+    });
 
-    if (view.phase === 0) {
-      const angle = TAU * view.progress;
-      // Project the world-angle beam so it's aligned with vehicle acquisition.
-      const tip = screen(point(view.ground.x + Math.cos(angle) * RANGE, view.ground.z + Math.sin(angle) * RANGE));
-      const theta = Math.atan2((tip.y - ground.y) * Math.sqrt(3), tip.x - ground.x);
+    ctx.globalAlpha = (view.altitude / FLIGHT_HEIGHT) * reset;
+    const fill = new Path2D();
+    fill.moveTo(corners[0].x, corners[0].y);
+    corners.slice(1).forEach((p) => fill.lineTo(p.x, p.y));
+    fill.closePath();
+    ctx.fillStyle = "rgba(61,139,255,0.12)";
+    ctx.fill(fill);
+    ctx.strokeStyle = "rgba(61,139,255,0.55)";
+    ctx.lineWidth = 1;
+    ctx.stroke(fill);
+
+    ctx.strokeStyle = "rgba(61,139,255,0.5)";
+    ctx.lineWidth = 0.85;
+    ctx.beginPath();
+    for (const p of corners) line(ctx, drone, p);
+    ctx.stroke();
+
+    // Scan line: a steady back-and-forth sweep once the camera settles,
+    // skipped mid-rotation during PERCEIVE to keep that cue uncluttered.
+    if (view.phase !== 0) {
+      const phase = time % 1;
+      const u = (phase < 0.5 ? phase : 1 - phase) * 2;
+      const lx = -footprint.halfX + u * footprint.halfX * 2;
+      const a = point(footprint.center.x + lx * cos - -footprint.halfZ * sin, footprint.center.z + lx * sin + -footprint.halfZ * cos);
+      const b = point(footprint.center.x + lx * cos - footprint.halfZ * sin, footprint.center.z + lx * sin + footprint.halfZ * cos);
+      ctx.strokeStyle = "rgba(141,186,255,0.85)";
+      ctx.lineWidth = 1.1;
       ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.arc(0, 0, radius, theta - 0.49, theta + 0.49);
-      ctx.closePath();
-      ctx.fillStyle = "rgba(0,110,254,0.12)";
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(Math.cos(theta) * radius, Math.sin(theta) * radius);
-      ctx.strokeStyle = "rgba(61,139,255,0.42)";
-      ctx.stroke();
-    } else if (view.phase === 1) {
-      ctx.beginPath();
-      ctx.arc(0, 0, radius * Math.max(0.05, smooth(view.progress)), 0, TAU);
-      ctx.strokeStyle = "rgba(61,139,255,0.23)";
+      line(ctx, screen(a), screen(b));
       ctx.stroke();
     }
-    ctx.restore();
+
+    const labelAt = { x: (drone.x + corners[1].x) / 2, y: (drone.y + corners[1].y) / 2 };
+    ctx.font = `${compact ? 8 : 9}px ui-monospace, monospace`;
+    ctx.fillStyle = "rgba(141,186,255,0.8)";
+    ctx.fillText("CAM 01 · FOV 90°", labelAt.x + 6, labelAt.y - 4);
   }
 
   function render(time: number, poster = false): Status {
@@ -369,18 +480,23 @@ export function createMappingScene(canvas: HTMLCanvasElement, size: SceneSize, s
     ctx.stroke(grid);
     ctx.globalAlpha = 1;
 
-    coverage(view, reset);
+    drawVision(view, time, reset);
+    const footprint = footprintAt(view);
+
     let mapped = 0;
     for (const building of buildingShapes) {
-      const discovered = smooth(clamp((time - building.mappedAt) / 0.65)) * reset;
-      if (discovered > 0.45) mapped++;
-      ctx.strokeStyle = INK;
-      ctx.globalAlpha = 0.05 + 0.35 * discovered;
+      const revealed = smooth(clamp((time - building.mappedAt) / 0.5)) * reset;
+      const everMapped = revealed > 0.04;
+      if (revealed > 0.45) mapped++;
+      const insideNow = inFootprint(building.center, footprint.center, footprint.halfX, footprint.halfZ, footprint.rotation);
+      ctx.strokeStyle = insideNow ? BLUE : INK;
+      ctx.globalAlpha = insideNow ? 0.92 * reset : everMapped ? 0.35 * reset : 0.06 * reset;
       ctx.stroke(building.outline);
-      if (discovered > 0.07) {
-        ctx.fillStyle = INK;
-        ctx.globalAlpha = 0.38 * discovered;
-        for (const p of building.points) ctx.fillRect(p.x, p.y, compact ? 0.85 : 1.2, compact ? 0.85 : 1.2);
+      if (everMapped) {
+        ctx.fillStyle = insideNow ? BLUE : INK;
+        ctx.globalAlpha = (insideNow ? 0.55 : 0.4) * reset;
+        const shown = Math.ceil(building.points.length * clamp(revealed * 1.3));
+        for (const p of building.points.slice(0, shown)) ctx.fillRect(p.x, p.y, compact ? 0.85 : 1.2, compact ? 0.85 : 1.2);
       }
     }
 
@@ -437,13 +553,15 @@ export function createMappingScene(canvas: HTMLCanvasElement, size: SceneSize, s
     let tracks = 0;
     let lastLabelX = -Infinity;
     const drone = screen(view.ground, view.altitude);
+    const droneGround = screen(view.ground);
+    ctx.font = `${compact ? 11 : 13}px ui-monospace, monospace`;
     const posterCars = poster ? vehicles.slice().sort((a, b) => distance(a.place, view.ground) - distance(b.place, view.ground)) : vehicles;
     for (const { car, box } of posterCars) {
       const strength = poster ? (tracks > 0 ? 0 : 1) : trackAt(car, time, view, city);
       if (!strength) continue;
       const x = box.top[0].x;
-      if (Math.abs(x - lastLabelX) < (compact ? 78 : 113)) continue;
-      const shown = drawTrack(ctx, box.top, strength < 0 ? `LOST · ${car.label.slice(-5)}` : car.label, Math.abs(strength) * 0.95, width, band, drone);
+      if (Math.abs(x - lastLabelX) < (compact ? 90 : 130)) continue;
+      const shown = drawTrack(ctx, box.top, strength < 0 ? `LOST · ${car.label.slice(-5)}` : car.label, Math.abs(strength) * 0.95, width, exclude, drone, droneGround);
       if (shown) {
         lastLabelX = x;
         if (strength > 0) tracks++;

@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import styles from "./drone-mapping.module.css";
 
 const LEGEND = ["PERCEIVE", "MAP", "PLAN", "ACT"];
-const POSTER_COUNTS = { desktop: 83, mobile: 88 };
+const POSTER_COUNTS = { desktop: 40, mobile: 41 };
 const staticStatus = (mapped: number) => `WP 4/4 · MAPPED ${mapped}% · TRACKS 1`;
 
 export function DroneMapping({ cameraMatrix }: { cameraMatrix: readonly number[] }) {
@@ -57,11 +57,15 @@ export function DroneMapping({ cameraMatrix }: { cameraMatrix: readonly number[]
 
       if (resized) {
         const bounds = hero!.getBoundingClientRect();
-        const clearTop = Math.max(...foreground.map((element) => element.getBoundingClientRect().bottom)) - bounds.top;
+        const pad = 16;
+        const exclude = foreground.map((element) => {
+          const r = element.getBoundingClientRect();
+          return { left: r.left - bounds.left - pad, top: r.top - bounds.top - pad, right: r.right - bounds.left + pad, bottom: r.bottom - bounds.top + pad };
+        });
         renderer = engine.createMappingScene(surface!, {
           width: bounds.width,
           height: bounds.height,
-          band: { top: clearTop + 17, bottom: bounds.height - 62 },
+          exclude,
         }, seed, cameraMatrix);
         resized = false;
       }

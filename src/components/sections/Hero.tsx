@@ -27,7 +27,12 @@ export function Hero() {
       </div>
 
       <div className="relative z-10 max-w-content w-full mx-auto px-5 sm:px-8 grid md:grid-cols-[1.3fr_0.7fr] gap-12 items-center">
-        <div data-hero-foreground="intro">
+        <div className="relative" data-hero-foreground="intro">
+          <div
+            className="absolute -inset-x-8 -inset-y-10 sm:-inset-x-12 -z-10"
+            style={{ background: "radial-gradient(ellipse 88% 96% at 32% 42%, rgba(10,11,12,0.97) 0%, rgba(10,11,12,0.9) 45%, rgba(10,11,12,0.55) 68%, transparent 90%)" }}
+            aria-hidden="true"
+          />
           <p className="section-label">
             [ SOHAM KUNDU · <span className="inline-block">COMPUTER VISION &amp; ROBOTICS ]</span>
           </p>
@@ -46,14 +51,14 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="relative mx-auto w-full max-w-[280px]" data-hero-foreground="headshot">
+        <div className="relative ml-auto w-full max-w-[230px]" data-hero-foreground="headshot">
           <div className="corner-frame is-active relative aspect-[4/5] w-full border border-hairline bg-surface">
             <div className="absolute inset-0 overflow-hidden">
               <Image
                 src={person.headshot}
                 alt="Soham Kundu"
                 fill
-                sizes="280px"
+                sizes="230px"
                 className="object-cover grayscale-[0.15]"
                 priority
               />
