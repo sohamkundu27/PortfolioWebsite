@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
-import { Pause, Play, SkipBack, SkipForward } from "lucide-react";
+import { Pause, Play, RotateCcw, SkipBack, SkipForward } from "lucide-react";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Inspector } from "./Inspector";
 import { PoseGraph } from "./PoseGraph";
@@ -182,8 +182,8 @@ export function ExperienceReplay({ initialNow }: { initialNow: number }) {
               <button type="button" className="focus-ring" aria-label="Previous role" onClick={() => step(-1)} disabled={!active || active.ordinal === 0}>
                 <SkipBack size={15} aria-hidden="true" />
               </button>
-              <button type="button" className={`${styles.play} focus-ring`} aria-label={playing ? "Pause replay" : "Play replay"} onClick={togglePlay}>
-                {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+              <button type="button" className={`${styles.play} focus-ring`} aria-label={playing ? "Pause replay" : atNow ? "Replay from start" : "Play replay"} onClick={togglePlay}>
+                {playing ? <Pause size={16} aria-hidden="true" /> : atNow ? <RotateCcw size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
               </button>
               <button type="button" className="focus-ring" aria-label="Next role" onClick={() => step(1)} disabled={active?.ordinal === replay.roles.length - 1}>
                 <SkipForward size={15} aria-hidden="true" />

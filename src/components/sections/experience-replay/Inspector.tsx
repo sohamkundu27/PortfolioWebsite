@@ -9,7 +9,7 @@ import styles from "./replay.module.css";
 export function RoleLogo({ role }: { role: ReplayRole }) {
   return (
     <span className={`${styles.logo} ${role.logoTreatment === "card" ? styles.logoCard : ""}`}>
-      <Image src={role.logo} alt="" fill sizes="32px" loading="eager" className={role.logoTreatment === "card" ? "object-contain p-0.5" : "object-cover"} />
+      <Image src={role.logo} alt="" fill sizes="32px" loading="eager" className={role.logoTreatment === "card" ? "object-contain" : "object-cover"} />
     </span>
   );
 }

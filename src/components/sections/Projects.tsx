@@ -33,11 +33,6 @@ function ProjectTile({ project }: { project: (typeof projects)[number] }) {
             className="object-cover transition-transform duration-500 ease-signal group-hover:scale-[1.03]"
           />
         )}
-        {project.category === "robotics-cv" && (
-          <div className="category-label absolute top-2 left-2 max-w-[calc(100%-1rem)] break-words bg-bg px-1.5 py-0.5">
-            CV OUTPUT
-          </div>
-        )}
       </div>
 
       <div className="p-5 flex flex-col gap-3 flex-1">

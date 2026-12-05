@@ -127,24 +127,6 @@ export const experience: ExperienceItem[] = [
     logoTreatment: "fill",
   },
   {
-    id: "wision",
-    company: "UW–MADISON · WISION LAB",
-    position: "UNDERGRADUATE RESEARCHER",
-    start: "SEP 2026",
-    end: "DEC 2026",
-    employmentType: "Part-time",
-    location: "Madison, Wisconsin · On-site",
-    description:
-      "Mohit Gupta's WISION Lab — ML-based multi-sensor fusion (LiDAR, RGB, radar) for autonomous driving in fog.",
-    tags: ["Machine Learning", "Sensor Fusion", "LiDAR", "Computer Vision"],
-    links: [
-      { label: "Lab site", href: "https://wisionlab.com/" },
-      { label: "Sensor fusion code", href: "https://github.com/sohamkundu27/sensor-fusion" },
-    ],
-    logo: "/assets/uwmadisonlogo.png",
-    logoTreatment: "card",
-  },
-  {
     id: "honeywell",
     company: "HONEYWELL AEROSPACE",
     position: "MACHINE LEARNING INTERN",
@@ -185,21 +167,6 @@ export const experience: ExperienceItem[] = [
     description: "Built and shipped a RAG-based in-call assistant to production for member support workflows.",
     tags: ["Python", "RAG", "Azure OpenAI"],
     logo: "/assets/BCBSLOGO.png",
-    logoTreatment: "card",
-  },
-  {
-    id: "compoptics",
-    company: "UW–MADISON · COMPUTATIONAL OPTICS GROUP",
-    position: "UNDERGRADUATE RESEARCHER",
-    start: "DEC 2024",
-    end: "APR 2025",
-    employmentType: "Part-time",
-    location: "Madison, Wisconsin · On-site",
-    description:
-      "Andreas Velten's Computational Optics Group — CNN reconstruction, computer vision, photon-level imaging, edge deployment optimization.",
-    tags: ["Python", "CNNs", "Computer Vision", "Edge Computing"],
-    links: [{ label: "Lab site", href: "https://www.compoptics.wisc.edu/" }],
-    logo: "/assets/uwmadisonlogo.png",
     logoTreatment: "card",
   },
   {

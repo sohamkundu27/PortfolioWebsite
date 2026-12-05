@@ -1,9 +1,8 @@
 import { experience, person } from "@/content/site";
 import type { ExperienceItem } from "@/content/site";
 
-const TRAVEL_MS = 1200;
-const DWELL_MS = 4500;
-const ROLE_MS = DWELL_MS + TRAVEL_MS;
+const TRAVEL_MS = 3600;
+const ROLE_MS = TRAVEL_MS;
 
 export const TOPICS = ["/research", "/industry", "/founder"] as const;
 export type Topic = (typeof TOPICS)[number];
@@ -105,14 +104,14 @@ export function playbackTimeAtCursor(beats: number[], cursor: number) {
 
   // Undo the travel easing so playback can start at the exact scrubbed date.
   const travel = Math.acos(1 - 2 * progress) / Math.PI;
-  return index * ROLE_MS + DWELL_MS + travel * TRAVEL_MS;
+  return index * ROLE_MS + travel * TRAVEL_MS;
 }
 
 export function samplePlayback(beats: number[], elapsed: number) {
   const index = Math.floor(elapsed / ROLE_MS);
   if (index >= beats.length - 1) return { cursor: beats[beats.length - 1], done: true };
 
-  const travel = Math.max(0, (elapsed % ROLE_MS - DWELL_MS) / TRAVEL_MS);
+  const travel = (elapsed % ROLE_MS) / TRAVEL_MS;
   const eased = (1 - Math.cos(Math.PI * travel)) / 2;
   return { cursor: beats[index] + (beats[index + 1] - beats[index]) * eased, done: false };
 }
