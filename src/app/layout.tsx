@@ -39,6 +39,20 @@ const body = localFont({
 
 const buildSha = process.env.VERCEL_GIT_COMMIT_SHA ?? "dev";
 
+const resetScrollOnReload = `
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  const [navigation] = performance.getEntriesByType('navigation');
+  if (navigation?.type === 'reload') {
+    // Clear the fragment before the browser can scroll to its target.
+    if (location.hash) {
+      history.replaceState(history.state, '', location.pathname + location.search);
+    }
+    window.addEventListener('pageshow', (event) => {
+      if (!event.persisted) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    }, { once: true });
+  }
+`;
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: "Soham Kundu — Computer Vision & Robotics",
@@ -77,11 +91,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={`${headline.variable} ${mono.variable} ${body.variable}`}>
       <body className="antialiased bg-[var(--bg)] text-[var(--text)]">
-        {/* Without this, browsers restore the prior scroll position on
-            refresh, so a reload can land mid-page instead of at the top. */}
-        <script
-          dangerouslySetInnerHTML={{ __html: "if ('scrollRestoration' in history) history.scrollRestoration = 'manual';" }}
-        />
+        <script dangerouslySetInnerHTML={{ __html: resetScrollOnReload }} />
         <div className="grain-overlay" aria-hidden="true" />
         <div className="vignette-overlay" aria-hidden="true" />
         {children}
