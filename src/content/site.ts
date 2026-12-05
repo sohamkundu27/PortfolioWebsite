@@ -16,7 +16,7 @@ export const person = {
   headshot: "/assets/sohamheadshot.jpeg",
 };
 
-export const heroLabel = "[ PERCEPTION · AUTONOMY · ENGINEER ]";
+export const heroLabel = "PERCEPTION · AUTONOMY · ENGINEER";
 export const heroTagline = "Teaching drones and cars to see.";
 
 export const socialLinks: SocialLink[] = [
@@ -24,21 +24,6 @@ export const socialLinks: SocialLink[] = [
   { label: "LinkedIn", href: "https://www.linkedin.com/in/sohamkundu27/" },
   { label: "Email", href: "mailto:sohamkundu2704@gmail.com" },
 ];
-
-// YOLO11n detection on /assets/sohamheadshot.jpeg, class "person".
-// Box in pixel xyxy on an 800x800 source image.
-export const heroDetection = {
-  model: "yolo11n",
-  classLabel: "SOHAM KUNDU",
-  trackId: "001",
-  confidence: 1.0,
-  box: {
-    leftPct: 12.572,
-    topPct: 6.778,
-    widthPct: 75.916,
-    heightPct: 92.662,
-  },
-};
 
 export interface StatItem {
   id: string;
