@@ -279,7 +279,8 @@ export const projects: ProjectItem[] = [
     id: "robot-arm",
     title: "Voice-Controlled Robot Arm",
     category: "robotics-cv",
-    description: "Voice-controlled robot arm driven by an LLM over MCP, achieving sub-200 ms command response.",
+    description:
+      "Voice-controlled robot arm driven by an LLM over MCP, achieving sub-200 ms command response. Speech from a React Native app is transcribed with Whisper, planned by a two-stage Claude pipeline — one pass reasons over the scene, the next emits a strict move/grip action list — and executed on a PyBullet-simulated KUKA iiwa arm through an MCP tool server.",
     tags: ["LLM", "MCP", "Voice Recognition", "Python", "Real-time Systems"],
     image: "https://img.youtube.com/vi/ek3yyC_W1UA/maxresdefault.jpg",
     imageAlt: "Thumbnail from the voice-controlled robot arm demo video",
