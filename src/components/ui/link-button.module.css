@@ -1,0 +1,62 @@
+.link {
+  --link-transition: 150ms ease;
+  display: inline-flex;
+  min-block-size: 36px;
+  max-inline-size: 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 1px solid var(--accent);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: background-color var(--link-transition), border-color var(--link-transition);
+}
+
+.link svg {
+  flex: none;
+}
+
+.arrow {
+  color: var(--accent-text);
+  transition: transform var(--link-transition);
+}
+
+.link:is(:hover, :focus-visible) {
+  border-color: var(--accent-text);
+  background-color: rgba(var(--accent-rgb), 0.12);
+}
+
+.link:focus-visible {
+  outline-color: var(--accent-text);
+  outline-offset: 4px;
+}
+
+.link:global(.corner-frame)::before,
+.link:global(.corner-frame)::after,
+.link:global(.corner-frame) > :global(.corner-bl),
+.link:global(.corner-frame) > :global(.corner-br) {
+  width: 6px;
+  height: 6px;
+  border-color: var(--accent-text);
+  opacity: 0.8;
+  pointer-events: none;
+  transition: transform var(--link-transition);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .link:is(:hover, :focus-visible) .arrow { transform: translate(2px, -2px); }
+  .link:is(:hover, :focus-visible)::before { transform: translate(-2px, -2px); }
+  .link:is(:hover, :focus-visible)::after { transform: translate(2px, -2px); }
+  .link:is(:hover, :focus-visible) > :global(.corner-bl) { transform: translate(-2px, 2px); }
+  .link:is(:hover, :focus-visible) > :global(.corner-br) { transform: translate(2px, 2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link { --link-transition: 0s; }
+}

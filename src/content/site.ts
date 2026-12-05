@@ -5,7 +5,6 @@
 export interface SocialLink {
   label: string;
   href: string;
-  kind: "github" | "linkedin" | "email" | "external";
 }
 
 export const person = {
@@ -19,9 +18,9 @@ export const person = {
 };
 
 export const socialLinks: SocialLink[] = [
-  { label: "GitHub", href: "https://github.com/sohamkundu27", kind: "github" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/sohamkundu27/", kind: "linkedin" },
-  { label: "Email", href: "mailto:sohamkundu2704@gmail.com", kind: "email" },
+  { label: "GitHub", href: "https://github.com/sohamkundu27" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/sohamkundu27/" },
+  { label: "Email", href: "mailto:sohamkundu2704@gmail.com" },
 ];
 
 // YOLO11n detection on /assets/sohamheadshot.jpeg, class "person".

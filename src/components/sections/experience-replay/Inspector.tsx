@@ -1,6 +1,7 @@
 import { memo } from "react";
 import Image from "next/image";
-import { ChevronDown, ExternalLink } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { LinkButton } from "@/components/ui/link-button";
 import { identifier, roleDates } from "./model";
 import type { ReplayRole } from "./model";
 import styles from "./replay.module.css";
@@ -55,17 +56,16 @@ function Message({ role }: { role: ReplayRole }) {
         ))}]</span>
       </Field>
       {role.links?.length ? (
-        <Field name="links">
-          <ul className={styles.messageLinks}>
-            {role.links.map((link) => (
-              <li key={link.href}>
-                <a href={link.href} className="focus-ring" target="_blank" rel="noopener noreferrer">
-                  {link.label} <ExternalLink size={12} aria-hidden="true" />
-                </a>
-              </li>
-            ))}
-          </ul>
-        </Field>
+        <div className={styles.linksField}>
+          <dt>links:</dt>
+          <dd>
+            <ul className={styles.messageLinks}>
+              {role.links.map((link) => (
+                <li key={link.href}><LinkButton href={link.href} label={link.label} /></li>
+              ))}
+            </ul>
+          </dd>
+        </div>
       ) : null}
     </dl>
   );

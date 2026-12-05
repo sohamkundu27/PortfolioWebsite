@@ -1,5 +1,5 @@
-import { ExternalLink } from "lucide-react";
 import { awards } from "@/content/site";
+import { LinkButton } from "@/components/ui/link-button";
 import { SectionLabel } from "@/components/ui/section-label";
 
 export function Awards() {
@@ -24,17 +24,9 @@ export function Awards() {
                   <td className="py-3 pr-4 text-accent-text whitespace-nowrap">{award.place}</td>
                   <td className="py-3 pr-4 text-[var(--text)]">{award.event}</td>
                   <td className="py-3 pr-4 text-muted hidden sm:table-cell max-w-md">{award.detail}</td>
-                  <td className="py-3">
+                  <td className="py-3 pl-1.5 pr-1.5">
                     {award.link && (
-                      <a
-                        href={award.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="focus-ring inline-flex items-center gap-1 text-accent-text hover:underline"
-                        aria-label={`Link for ${award.event}`}
-                      >
-                        <ExternalLink size={12} />
-                      </a>
+                      <LinkButton href={award.link} label={`Link for ${award.event}`} iconOnly />
                     )}
                   </td>
                 </tr>

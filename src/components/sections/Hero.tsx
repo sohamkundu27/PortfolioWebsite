@@ -1,11 +1,9 @@
 import Image from "next/image";
-import { Github, Linkedin, Mail, FileText } from "lucide-react";
 import { OrthographicCamera } from "three/src/cameras/OrthographicCamera.js";
 import { person, socialLinks, heroDetection } from "@/content/site";
 import { DroneMapping } from "@/components/hero/DroneMapping";
 import { LiveClock } from "@/components/ui/live-clock";
-
-const ICONS = { github: Github, linkedin: Linkedin, email: Mail, external: FileText };
+import { LinkButton } from "@/components/ui/link-button";
 
 function cityCameraMatrix() {
   // The view never rotates. Project it once on the server so the browser
@@ -43,23 +41,7 @@ export function Hero() {
           </p>
 
           <div className="mt-10 flex flex-wrap gap-3">
-            {socialLinks.map((link) => {
-              const Icon = ICONS[link.kind];
-              return (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  target={link.kind === "email" ? undefined : "_blank"}
-                  rel="noopener noreferrer"
-                  className="focus-ring corner-frame group flex items-center gap-2 px-4 py-2.5 border border-hairline font-mono text-xs tracking-[0.1em] uppercase text-[var(--text)] hover:border-accent hover:text-accent-text transition-colors duration-200"
-                >
-                  <Icon size={14} aria-hidden="true" />
-                  {link.label}
-                  <span className="corner-bl" aria-hidden="true" />
-                  <span className="corner-br" aria-hidden="true" />
-                </a>
-              );
-            })}
+            {socialLinks.map((link) => <LinkButton key={link.href} href={link.href} label={link.label} />)}
           </div>
         </div>
 

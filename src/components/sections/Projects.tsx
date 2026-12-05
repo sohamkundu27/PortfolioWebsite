@@ -1,34 +1,9 @@
 import Image from "next/image";
-import { Github, ExternalLink, Play, Presentation } from "lucide-react";
-import { projects, ProjectLink } from "@/content/site";
+import { projects } from "@/content/site";
 import { SectionLabel } from "@/components/ui/section-label";
 import { CornerFrame } from "@/components/ui/corner-frame";
 import { DecodeText } from "@/components/ui/decode-text";
-
-function linkIcon(label: string) {
-  const l = label.toLowerCase();
-  if (l.includes("code")) return Github;
-  if (l.includes("slide")) return Presentation;
-  if (l.includes("watch") || l.includes("demo")) return Play;
-  return ExternalLink;
-}
-
-function ProjectLinkButton({ link }: { link: ProjectLink }) {
-  const Icon = linkIcon(link.label);
-  return (
-    <a
-      href={link.href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="focus-ring corner-frame relative inline-flex items-center gap-1.5 px-3 py-1.5 border border-hairline font-mono text-[11px] uppercase tracking-wide text-[var(--text)] hover:border-accent hover:text-accent-text transition-colors duration-150"
-    >
-      <Icon size={12} aria-hidden="true" />
-      {link.label}
-      <span className="corner-bl" aria-hidden="true" />
-      <span className="corner-br" aria-hidden="true" />
-    </a>
-  );
-}
+import { LinkButton } from "@/components/ui/link-button";
 
 function ProjectTile({ project }: { project: (typeof projects)[number] }) {
   const isExternalImage = project.image.startsWith("http");
@@ -92,7 +67,7 @@ function ProjectTile({ project }: { project: (typeof projects)[number] }) {
 
         <div className="mt-auto pt-2 flex flex-wrap gap-2">
           {project.links.map((link) => (
-            <ProjectLinkButton key={link.href} link={link} />
+            <LinkButton key={link.href} href={link.href} label={link.label} />
           ))}
         </div>
       </div>
