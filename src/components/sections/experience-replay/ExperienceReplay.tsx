@@ -144,16 +144,21 @@ export function ExperienceReplay({ initialNow }: { initialNow: number }) {
 
   function onReplayKey(event: KeyboardEvent<HTMLElement>) {
     const target = event.target as HTMLElement;
-    if (event.key === " " && target.closest("button, a, summary")) return;
+    if (event.key === " ") {
+      const control = target.closest("button, a, summary");
+      const selectedRole = control?.matches("[aria-pressed='true'], [aria-expanded='true']")
+        && !control.closest(`.${styles.playback}`);
+      if (control && !selectedRole) return;
+    }
     handlePlaybackKey(event);
   }
 
   return (
-    <section id="experience" ref={section} className={styles.section} onKeyDown={onReplayKey}>
+    <section id="experience" aria-labelledby="mission-replay-title" ref={section} className={styles.section} onKeyDown={onReplayKey}>
       <div className="max-w-content mx-auto px-5 sm:px-8">
         <header className={styles.header}>
           <SectionLabel index="01" label="Experience" />
-          <h3 className="font-headline">Mission Replay</h3>
+          <h3 id="mission-replay-title" className="font-headline">Mission Replay</h3>
           <p>
             <span>{BAG_NAME} ·</span>
             <span>{dateLabel(replay.first)} → {dateLabel(replay.last)} ·</span>
