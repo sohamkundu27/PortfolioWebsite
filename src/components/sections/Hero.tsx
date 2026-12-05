@@ -1,15 +1,26 @@
 import Image from "next/image";
 import { Github, Linkedin, Mail, FileText } from "lucide-react";
+import { OrthographicCamera } from "three/src/cameras/OrthographicCamera.js";
 import { person, socialLinks, heroDetection } from "@/content/site";
 import { DroneMapping } from "@/components/hero/DroneMapping";
 import { LiveClock } from "@/components/ui/live-clock";
 
 const ICONS = { github: Github, linkedin: Linkedin, email: Mail, external: FileText };
 
+function cityCameraMatrix() {
+  // The view never rotates. Project it once on the server so the browser
+  // gets a fixed camera matrix without the Three.js camera and scene classes.
+  const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
+  camera.position.set(14.5, 10, 14.5);
+  camera.lookAt(4.5, 0, 4.5);
+  camera.updateMatrixWorld();
+  return camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse).toArray();
+}
+
 export function Hero() {
   return (
     <section id="top" className="relative min-h-screen w-full overflow-hidden flex items-center pt-16 pb-[11.25rem] md:min-h-[max(100vh,46rem)] md:pb-0">
-      <DroneMapping />
+      <DroneMapping cameraMatrix={cityCameraMatrix()} />
 
       {/* HUD corner marks */}
       <div className="hidden sm:block absolute left-5 right-5 top-24 pointer-events-none font-mono text-[11px] tracking-[0.1em] text-muted">

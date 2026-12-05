@@ -1,6 +1,3 @@
-import { OrthographicCamera } from "three/src/cameras/OrthographicCamera.js";
-import { Matrix4 } from "three/src/math/Matrix4.js";
-
 const DURATION = { launch: 0.65, perceive: 1.5, map: 1.5, plan: 1, act: 2.35, land: 0.55, reset: 1.4 };
 const STOP = DURATION.perceive + DURATION.map + DURATION.plan + DURATION.act;
 const POINTS = 4;
@@ -158,19 +155,13 @@ function stateAt(time: number, city: ReturnType<typeof generate>): View {
   return { phase: 3, waypoint, progress, ground: along(city.legs[waypoint], smooth(progress)), altitude: FLIGHT_HEIGHT, complete: false };
 }
 
-// Three provides the orthographic camera. Draw its projected wire geometry on
-// Canvas 2D so the island doesn't ship or initialize Three's WebGL renderer.
-function projection(width: number, band: ClearBand, compact: boolean) {
+// Draw the server's Three.js orthographic view on Canvas 2D. The camera
+// matrix is constant. Layout only changes the projected scale and origin.
+function projection(width: number, band: ClearBand, compact: boolean, m: readonly number[]) {
   const room = band.bottom - band.top;
   const center = { x: width * (compact ? 0.50 : 0.68), y: band.top + room * 0.53 };
   const margin = compact ? 27 : 62;
   const scale = Math.max(6, Math.min(width * (compact ? 0.085 : 0.062), (width - center.x - margin) / 4.95, room / 1.47, 106));
-  const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
-  camera.position.set(14.5, 10, 14.5);
-  camera.lookAt(4.5, 0, 4.5);
-  camera.updateMatrixWorld();
-  const m = new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).elements;
-
   return {
     scale,
     toScreen(x: number, y: number, z: number): Screen {
@@ -247,7 +238,7 @@ function trackAt(car: Car, time: number, view: View, city: ReturnType<typeof gen
 
 interface SceneSize { width: number; height: number; band: ClearBand; compact?: boolean }
 
-export function createMappingScene(canvas: HTMLCanvasElement, size: SceneSize, seed: number) {
+export function createMappingScene(canvas: HTMLCanvasElement, size: SceneSize, seed: number, cameraMatrix: readonly number[]) {
   const context = canvas.getContext("2d");
   if (!context) return null;
   const ctx = context;
@@ -256,7 +247,7 @@ export function createMappingScene(canvas: HTMLCanvasElement, size: SceneSize, s
   canvas.width = Math.round(width * dpr);
   canvas.height = Math.round(height * dpr);
   const city = generate(seed, compact ? 26 : 52);
-  const { toScreen: project, scale } = projection(width, band, compact);
+  const { toScreen: project, scale } = projection(width, band, compact, cameraMatrix);
   const screen = (p: Ground, height = 0) => project(p.x, height, p.z);
   const buildingShapes = city.buildings.map((b) => ({
     ...b,

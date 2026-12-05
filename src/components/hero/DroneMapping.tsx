@@ -7,7 +7,7 @@ const LEGEND = ["PERCEIVE", "MAP", "PLAN", "ACT"];
 const POSTER_COUNTS = { desktop: 83, mobile: 88 };
 const staticStatus = (mapped: number) => `WP 4/4 · MAPPED ${mapped}% · TRACKS 1`;
 
-export function DroneMapping() {
+export function DroneMapping({ cameraMatrix }: { cameraMatrix: readonly number[] }) {
   const scene = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const hud = useRef<HTMLDivElement>(null);
@@ -62,7 +62,7 @@ export function DroneMapping() {
           width: bounds.width,
           height: bounds.height,
           band: { top: clearTop + 17, bottom: bounds.height - 62 },
-        }, seed);
+        }, seed, cameraMatrix);
         resized = false;
       }
 
@@ -136,7 +136,7 @@ export function DroneMapping() {
       reduce.removeEventListener("change", sync);
       document.removeEventListener("visibilitychange", sync);
     };
-  }, []);
+  }, [cameraMatrix]);
 
   return (
     <>
