@@ -62,12 +62,6 @@
   margin-right: 0.55rem;
 }
 
-.status {
-  display: inline-block;
-  min-width: 46ch;
-  max-width: 100%;
-}
-
 .hud[data-phase="0"] [data-step="0"],
 .hud[data-phase="1"] [data-step="1"],
 .hud[data-phase="2"] [data-step="2"],
@@ -93,9 +87,4 @@
   }
 
   .legend span + span::before { margin-right: 0.35rem; }
-
-  .status {
-    /* The mobile HUD shows a single frozen frame, so there's nothing to jump. */
-    min-width: 0;
-  }
 }
