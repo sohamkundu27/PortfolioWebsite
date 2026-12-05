@@ -1,35 +1,27 @@
 import Image from "next/image";
 import { Github, Linkedin, Mail, FileText } from "lucide-react";
 import { person, socialLinks, heroDetection } from "@/content/site";
-import { PerceptionField } from "@/components/ui/perception-field";
+import { DroneMapping } from "@/components/hero/DroneMapping";
 import { LiveClock } from "@/components/ui/live-clock";
-import { FrameCounter } from "@/components/ui/frame-counter";
 
 const ICONS = { github: Github, linkedin: Linkedin, email: Mail, external: FileText };
 
 export function Hero() {
   return (
-    <section id="top" className="relative min-h-screen w-full overflow-hidden flex items-center pt-16">
-      <PerceptionField />
-
-      <div className="absolute inset-0 bg-gradient-to-r from-bg/80 via-bg/20 to-transparent" aria-hidden="true" />
-      <div className="absolute inset-0 bg-gradient-to-t from-bg via-transparent to-bg/40" aria-hidden="true" />
+    <section id="top" className="relative min-h-screen w-full overflow-hidden flex items-center pt-16 pb-[11.25rem] md:min-h-[max(100vh,46rem)] md:pb-0">
+      <DroneMapping />
 
       {/* HUD corner marks */}
-      <div className="hidden sm:block absolute left-5 right-5 top-24 bottom-5 pointer-events-none font-mono text-[11px] tracking-[0.1em] text-muted">
+      <div className="hidden sm:block absolute left-5 right-5 top-24 pointer-events-none font-mono text-[11px] tracking-[0.1em] text-muted">
         <div className="absolute top-0 left-0">[ {person.coordinates} ]</div>
         <div className="absolute top-0 right-0 flex gap-3">
           <LiveClock />
           <span className="text-accent-text">TRK 001</span>
         </div>
-        <div className="absolute bottom-0 left-0">
-          <FrameCounter />
-        </div>
-        <div className="absolute bottom-0 right-0">SYS NOMINAL</div>
       </div>
 
       <div className="relative z-10 max-w-content w-full mx-auto px-5 sm:px-8 grid md:grid-cols-[1.3fr_0.7fr] gap-12 items-center">
-        <div>
+        <div data-hero-foreground="intro">
           <p className="font-mono text-xs tracking-[0.18em] text-accent-text mb-5">[ SOHAM KUNDU · COMPUTER VISION &amp; ROBOTICS ]</p>
           <h1 className="font-headline text-[15vw] sm:text-7xl lg:text-8xl leading-[0.92] text-[var(--text)]">
             Soham
@@ -62,7 +54,7 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="relative mx-auto w-full max-w-[280px]">
+        <div className="relative mx-auto w-full max-w-[280px]" data-hero-foreground="headshot">
           <div className="corner-frame is-active relative aspect-[4/5] w-full border border-hairline bg-surface">
             <div className="absolute inset-0 overflow-hidden">
               <Image
