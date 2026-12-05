@@ -320,16 +320,6 @@ export interface AwardItem {
 
 export const awards: AwardItem[] = [
   {
-    id: "maddata25",
-    place: "1ST",
-    event: "MadData25 Hackathon",
-    summary: "24-hr hackathon — 1st place + best presentation",
-    detail: "24-hr hackathon, 30+ teams, 120+ competitors — 1st place + best presentation (ClaimReady)",
-    project: "ClaimReady",
-    link: "https://devpost.com/sohamkundu2704",
-    image: "/awards/maddata25.webp",
-  },
-  {
     id: "university-madness",
     place: "TOP 3",
     event: "University Madness Startup Pitch (DePaul)",
@@ -338,6 +328,16 @@ export const awards: AwardItem[] = [
     project: "ClaimReady",
     link: "https://business.wisc.edu/centers/weinert/blog/uw-madisons-claimready-takes-home-audience-favorite-award-and-third-place-at-depaul-universitys-pitch-madness-competition/",
     image: "/awards/university-madness.webp",
+  },
+  {
+    id: "maddata25",
+    place: "1ST",
+    event: "MadData25 Hackathon",
+    summary: "24-hr hackathon — 1st place + best presentation",
+    detail: "24-hr hackathon, 30+ teams, 120+ competitors — 1st place + best presentation (ClaimReady)",
+    project: "ClaimReady",
+    link: "https://devpost.com/sohamkundu2704",
+    image: "/awards/maddata25.webp",
   },
   {
     id: "cal-hacks",
