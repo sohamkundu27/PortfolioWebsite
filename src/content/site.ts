@@ -368,6 +368,16 @@ export const awards: AwardItem[] = [
     link: "https://www.linkedin.com/posts/activity-7318765475201458177-FNon?utm_source=share&utm_medium=member_desktop&rcm=ACoAAEtjxmYBxAK3A_LeiJUpVyZJVtaqUvacUvA",
   },
   {
+    id: "fetch-defeat-the-odds",
+    place: "FINALIST",
+    event: "Fetch Defeat the Odds Pitch Competition",
+    summary: "One of 5 finalists in a nationwide student pitch competition",
+    detail: "Selected as one of five finalists in Fetch's 2025 nationwide pitch competition for college entrepreneurs. Pitched ClaimReady at the UMass Club in Boston on September 19, 2025.",
+    project: "ClaimReady",
+    link: "https://business.fetch.com/newsroom/meet-the-2025-defeat-the-odds-pitch-competition-finalists-2",
+    image: "/awards/fetch-defeat-the-odds.webp",
+  },
+  {
     id: "startingblock",
     place: "SELECTED",
     event: "StartingBlock Level Set Accelerator",
@@ -394,6 +404,7 @@ export const awards: AwardItem[] = [
     detail: "Top 5 at Cal Hacks, UC Berkeley's hackathon — June 2025 (Voice-Controlled Robot Arm)",
     project: "Robot Arm",
     link: "https://www.youtube.com/watch?v=ek3yyC_W1UA",
+    image: "/awards/cal-hacks.webp",
   },
 ];
 
