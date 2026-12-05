@@ -8,7 +8,7 @@ export function Contact() {
       <div className="max-w-content mx-auto px-5 sm:px-8">
         <SectionLabel index="04" label="Contact" />
 
-        <div className="mt-10 flex flex-wrap gap-4 font-mono text-sm">
+        <div className="flex flex-wrap gap-4 font-mono text-sm">
           <a
             href={`mailto:${person.email}`}
             className="focus-ring corner-frame relative inline-flex items-center gap-2 px-5 py-3 border border-hairline hover:border-accent hover:text-accent-text transition-colors"

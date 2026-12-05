@@ -59,7 +59,7 @@ function ProjectTile({ project }: { project: (typeof projects)[number] }) {
           />
         )}
         {project.category === "robotics-cv" && (
-          <div className="absolute top-2 left-2 font-mono text-[10px] tracking-wide text-accent-text bg-bg/70 px-1.5 py-0.5">
+          <div className="category-label absolute top-2 left-2 max-w-[calc(100%-1rem)] break-words bg-bg px-1.5 py-0.5">
             CV OUTPUT
           </div>
         )}
@@ -107,16 +107,16 @@ export function Projects() {
   return (
     <section id="projects" className="py-24 sm:py-28 border-t border-hairline">
       <div className="max-w-content mx-auto px-5 sm:px-8">
-        <SectionLabel index="02" label="Projects" className="mb-8" />
+        <SectionLabel index="02" label="Projects" />
 
-        <p className="font-mono text-xs tracking-[0.14em] text-muted mb-4">ROBOTICS / COMPUTER VISION</p>
+        <p className="category-label">ROBOTICS / COMPUTER VISION</p>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           {roboticsCv.map((project) => (
             <ProjectTile key={project.id} project={project} />
           ))}
         </div>
 
-        <p className="font-mono text-xs tracking-[0.14em] text-muted mt-14 mb-4">OTHER</p>
+        <p className="category-label mt-14">OTHER</p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {other.map((project) => (
             <ProjectTile key={project.id} project={project} />
