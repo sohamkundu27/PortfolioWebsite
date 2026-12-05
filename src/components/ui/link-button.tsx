@@ -1,6 +1,11 @@
-import { ArrowUpRight, FileText, Github, Globe, Linkedin, Mail, Play, Presentation } from "lucide-react";
+"use client";
+
+import { useState } from "react";
+import { ArrowUpRight, Check, FileText, Github, Globe, Linkedin, Mail, Play, Presentation } from "lucide-react";
 import { siteUrl } from "@/content/site";
 import styles from "./link-button.module.css";
+
+const COPIED_MS = 1800;
 
 function iconFor(url: URL) {
   const host = url.hostname;
@@ -25,6 +30,28 @@ export function LinkButton({ href, label, iconOnly = false }: {
   const url = new URL(href, siteUrl);
   const Icon = iconFor(url);
   const newTab = url.protocol === "https:" || url.protocol === "http:";
+  const [copied, setCopied] = useState(false);
+
+  if (url.protocol === "mailto:") {
+    const email = url.pathname;
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          navigator.clipboard.writeText(email);
+          setCopied(true);
+          setTimeout(() => setCopied(false), COPIED_MS);
+        }}
+        aria-label={copied ? `Copied ${email} to clipboard` : `Copy email address ${email}`}
+        className={`focus-ring corner-frame ${styles.link}`}
+      >
+        {copied ? <Check size={14} aria-hidden="true" /> : <Icon size={14} aria-hidden="true" />}
+        {!iconOnly && <span>{copied ? "COPIED" : label}</span>}
+        <span className="corner-bl" aria-hidden="true" />
+        <span className="corner-br" aria-hidden="true" />
+      </button>
+    );
+  }
 
   return (
     <a
