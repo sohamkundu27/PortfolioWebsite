@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Github, Linkedin, Mail, FileText } from "lucide-react";
 import { person, socialLinks, heroDetection } from "@/content/site";
-import { HeroCanvasLoader } from "@/components/three/HeroCanvasLoader";
+import { PerceptionField } from "@/components/ui/perception-field";
 import { LiveClock } from "@/components/ui/live-clock";
 import { FrameCounter } from "@/components/ui/frame-counter";
 
@@ -10,19 +10,10 @@ const ICONS = { github: Github, linkedin: Linkedin, email: Mail, external: FileT
 export function Hero() {
   return (
     <section id="top" className="relative min-h-screen w-full overflow-hidden flex items-center pt-16">
-      {/* Static poster, always rendered server-side — the real fallback for mobile / reduced motion */}
-      <Image
-        src="/images/graded/slam-trajectory.jpg"
-        alt=""
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover opacity-70"
-        aria-hidden="true"
-      />
-      <HeroCanvasLoader />
+      <PerceptionField />
 
-      <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/40 to-bg/70" aria-hidden="true" />
+      <div className="absolute inset-0 bg-gradient-to-r from-bg/80 via-bg/20 to-transparent" aria-hidden="true" />
+      <div className="absolute inset-0 bg-gradient-to-t from-bg via-transparent to-bg/40" aria-hidden="true" />
 
       {/* HUD corner marks */}
       <div className="hidden sm:block absolute left-5 right-5 top-24 bottom-5 pointer-events-none font-mono text-[11px] tracking-[0.1em] text-muted">

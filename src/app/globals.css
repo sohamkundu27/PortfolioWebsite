@@ -151,8 +151,32 @@ body {
   animation: blink 2.2s ease-in-out infinite;
 }
 
+@keyframes perception-scan {
+  from {
+    transform: translateY(110px);
+    opacity: 0;
+  }
+  15%, 80% {
+    opacity: 0.55;
+  }
+  to {
+    transform: translateY(720px);
+    opacity: 0;
+  }
+}
+
+.perception-scan {
+  animation: perception-scan 10s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .status-dot {
     animation: none;
+  }
+
+  .perception-scan {
+    animation: none;
+    transform: translateY(390px);
+    opacity: 0.25;
   }
 }
