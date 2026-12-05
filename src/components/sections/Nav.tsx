@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
-import { LogoMark } from "@/components/ui/logo-mark";
 
 const NAV_ITEMS = [
   { id: "experience", label: "Experience" },
@@ -33,15 +32,7 @@ export function Nav() {
         scrolled ? "bg-bg/85 backdrop-blur-md border-b border-hairline" : "bg-transparent"
       }`}
     >
-      <nav className="max-w-content mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
-        <button
-          onClick={() => scrollTo("top")}
-          className="focus-ring"
-          aria-label="SOKU — back to top"
-        >
-          <LogoMark className="h-6 w-auto" />
-        </button>
-
+      <nav className="max-w-content mx-auto px-5 sm:px-8 h-16 flex items-center justify-end">
         <div className="hidden md:flex items-center gap-8 font-mono text-xs tracking-[0.14em] uppercase">
           {NAV_ITEMS.map((item) => (
             <button

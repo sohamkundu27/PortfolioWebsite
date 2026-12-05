@@ -14,7 +14,6 @@ export const person = {
   affiliation: "CE + CS @ UW–Madison",
   gradDate: "May 2028",
   location: "Madison, Wisconsin",
-  coordinates: "43.0731°N 89.4012°W",
   email: "sohamkundu2704@gmail.com",
   headshot: "/assets/sohamheadshot.jpeg",
 };
