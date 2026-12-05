@@ -1,0 +1,99 @@
+.returnLink {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.7rem 1.15rem 0.7rem 0.75rem;
+  border: 1px solid #28445b;
+  background: linear-gradient(115deg, #101f2c, #0a1016 72%);
+  color: #9ed2ff;
+  text-decoration: none;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.returnLink:is(:hover, :focus-visible) {
+  border-color: #75b6f0;
+  box-shadow: 0 0 1.4rem #3d8bff24, inset 0 0 1rem #3d8bff15;
+}
+
+.radar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 1px solid #5694bd;
+  border-radius: 50%;
+  background: radial-gradient(circle, #142d42 38%, #4c84ac 40% 42%, transparent 44%);
+}
+
+.radar::before,
+.radar::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
+  pointer-events: none;
+}
+
+.radar::before {
+  background: conic-gradient(from 0deg, transparent 75%, #74c5ff60);
+  opacity: 0;
+}
+
+.radar::after {
+  border: 1px solid #98d4ff;
+  opacity: 0;
+}
+
+.arrow {
+  position: relative;
+}
+
+.label {
+  display: grid;
+  gap: 0.16rem;
+  text-transform: uppercase;
+}
+
+.label strong {
+  color: #d1eaff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.label > span {
+  color: #8ba5b9;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .returnLink:is(:hover, :focus-visible) .radar::before {
+    animation: sweep 900ms ease-out both;
+  }
+
+  .returnLink:is(:hover, :focus-visible) .radar::after {
+    animation: signal 760ms 120ms ease-out both;
+  }
+
+  .returnLink:is(:hover, :focus-visible) .arrow {
+    animation: lift 500ms 160ms ease-out both;
+  }
+}
+
+@keyframes sweep {
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(1turn); }
+}
+
+@keyframes signal {
+  20% { opacity: 0.75; }
+  100% { opacity: 0; transform: scale(1.4); }
+}
+
+@keyframes lift {
+  42% { transform: translateY(-4px); }
+}
