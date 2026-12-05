@@ -69,7 +69,7 @@ export function Hero() {
               }}
               aria-hidden="true"
             >
-              <span className="absolute -top-5 left-0 font-mono text-[10px] tracking-wide text-accent-text bg-bg/80 px-1 whitespace-nowrap">
+              <span className="absolute bottom-full left-0 whitespace-nowrap bg-bg px-2 py-1 font-mono text-xs font-semibold text-[var(--text)]">
                 {heroDetection.classLabel} {heroDetection.confidence.toFixed(2)} · ID {heroDetection.trackId}
               </span>
             </div>
