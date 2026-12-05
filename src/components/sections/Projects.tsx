@@ -36,9 +36,7 @@ function ProjectTile({ project }: { project: (typeof projects)[number] }) {
   return (
     <CornerFrame
       as="article"
-      className={`group relative border border-hairline bg-surface flex flex-col ${
-        project.size === "lg" ? "md:col-span-2" : ""
-      }`}
+      className="group relative min-w-0 border border-hairline bg-surface flex flex-col"
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-hairline">
         {isExternalImage ? (
@@ -54,7 +52,9 @@ function ProjectTile({ project }: { project: (typeof projects)[number] }) {
             src={project.image}
             alt={project.imageAlt}
             fill
-            sizes={project.size === "lg" ? "(min-width: 768px) 66vw, 100vw" : "(min-width: 768px) 33vw, 100vw"}
+            sizes={project.category === "robotics-cv"
+              ? "(min-width: 1400px) 432px, (min-width: 1024px) 33vw, 100vw"
+              : "(min-width: 1400px) 658px, (min-width: 768px) 50vw, 100vw"}
             className="object-cover transition-transform duration-500 ease-signal group-hover:scale-[1.03]"
           />
         )}
@@ -111,7 +111,7 @@ export function Projects() {
         <h2 className="font-headline text-4xl sm:text-5xl mt-3 mb-10">Field Notes</h2>
 
         <p className="font-mono text-xs tracking-[0.14em] text-muted mb-4">ROBOTICS / COMPUTER VISION</p>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           {roboticsCv.map((project) => (
             <ProjectTile key={project.id} project={project} />
           ))}

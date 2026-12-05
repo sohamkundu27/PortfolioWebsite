@@ -233,7 +233,6 @@ export interface ProjectStat {
 export interface ProjectItem {
   id: string;
   title: string;
-  size: "lg" | "md";
   category: "robotics-cv" | "other";
   description: string;
   tags: string[];
@@ -247,7 +246,6 @@ export const projects: ProjectItem[] = [
   {
     id: "slam",
     title: "Monocular Visual SLAM & Localization",
-    size: "lg",
     category: "robotics-cv",
     description:
       "Monocular SLAM pipeline with ORB feature tracking, bag-of-words loop closure, and GTSAM pose-graph optimization. Benchmarked on KITTI odometry sequence 00 using ground-truth-scaled evaluation.",
@@ -267,7 +265,6 @@ export const projects: ProjectItem[] = [
   {
     id: "claimready",
     title: "ClaimReady",
-    size: "md",
     category: "other",
     description: "Insurance AI app using YOLO11 and the Gemini API cut home-inventory valuation to 2 minutes for 1,000+ users.",
     tags: ["YOLO11", "Gemini API", "Supabase", "Docker", "AWS EC2"],
@@ -281,7 +278,6 @@ export const projects: ProjectItem[] = [
   {
     id: "robot-arm",
     title: "Voice-Controlled Robot Arm",
-    size: "md",
     category: "robotics-cv",
     description: "Voice-controlled robot arm driven by an LLM over MCP, achieving sub-200 ms command response.",
     tags: ["LLM", "MCP", "Voice Recognition", "Python", "Real-time Systems"],
@@ -295,7 +291,6 @@ export const projects: ProjectItem[] = [
   {
     id: "drone-ekf",
     title: "Monocular Drone Detection & Range EKF",
-    size: "md",
     category: "robotics-cv",
     description:
       "YOLO26s drone detector (vs. bird/airplane/helicopter hard negatives) feeding a hand-written 13-state iterated EKF that fuses bearing and apparent-size cues into 3D position, velocity and range. 0.98 mAP50 in-domain; 4.0% RMS range error at 95% 2σ coverage with a tight size prior, 200-run Monte Carlo simulation. Documents its own failure modes — cross-dataset recall drops to 0.29, and the filter is overconfident with a non-manoeuvring camera.",
@@ -315,7 +310,6 @@ export const projects: ProjectItem[] = [
   {
     id: "greenhouse",
     title: "Greenhouse IoT Monitoring System",
-    size: "md",
     category: "other",
     description: "Greenhouse IoT monitor on Raspberry Pi and Azure IoT Hub streamed 10,000+ daily sensor datapoints.",
     tags: ["Raspberry Pi", "Python", "Azure IoT Hub", "Django", "React", "Docker"],
