@@ -9,13 +9,15 @@ export interface SocialLink {
 
 export const person = {
   name: "Soham Kundu",
-  tagline: "Computer vision and robotics.",
   affiliation: "CE + CS @ UW–Madison",
   gradDate: "May 2028",
   location: "AUSTIN, TX",
   email: "sohamkundu2704@gmail.com",
   headshot: "/assets/sohamheadshot.jpeg",
 };
+
+export const heroLabel = "[ PERCEPTION · AUTONOMY · ENGINEER ]";
+export const heroTagline = "Teaching drones and cars to see.";
 
 export const socialLinks: SocialLink[] = [
   { label: "GitHub", href: "https://github.com/sohamkundu27" },

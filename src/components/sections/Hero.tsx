@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { OrthographicCamera } from "three/src/cameras/OrthographicCamera.js";
-import { person, socialLinks, heroDetection } from "@/content/site";
+import { person, socialLinks, heroDetection, heroLabel, heroTagline } from "@/content/site";
 import { DroneMapping } from "@/components/hero/DroneMapping";
 import { LiveClock } from "@/components/ui/live-clock";
 import { LinkButton } from "@/components/ui/link-button";
@@ -33,15 +33,11 @@ export function Hero() {
             style={{ background: "radial-gradient(ellipse 88% 96% at 32% 42%, rgba(10,11,12,0.97) 0%, rgba(10,11,12,0.9) 45%, rgba(10,11,12,0.55) 68%, transparent 90%)" }}
             aria-hidden="true"
           />
-          <p className="section-label">
-            [ SOHAM KUNDU · <span className="inline-block">COMPUTER VISION &amp; ROBOTICS ]</span>
-          </p>
-          <h1 className="font-headline text-[15vw] sm:text-7xl lg:text-8xl leading-[0.92] text-[var(--text)]">
-            Soham
-            <br />
-            Kundu
+          <p className="section-label">{heroLabel}</p>
+          <h1 className="font-headline whitespace-nowrap text-[clamp(2.5rem,9vw,6.5rem)] leading-[0.92] text-[var(--text)]">
+            {person.name}
           </h1>
-          <p className="mt-6 text-lg sm:text-xl text-[var(--text)] max-w-lg">{person.tagline}</p>
+          <p className="mt-6 text-lg sm:text-xl text-[var(--text)] max-w-lg">{heroTagline}</p>
           <p className="mt-2 font-mono text-sm text-muted">
             {person.affiliation} · {person.gradDate}
           </p>
@@ -51,14 +47,14 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="relative ml-auto w-full max-w-[230px]" data-hero-foreground="headshot">
+        <div className="relative ml-auto w-full max-w-[300px]" data-hero-foreground="headshot">
           <div className="corner-frame is-active relative aspect-[4/5] w-full border border-hairline bg-surface">
             <div className="absolute inset-0 overflow-hidden">
               <Image
                 src={person.headshot}
                 alt="Soham Kundu"
                 fill
-                sizes="230px"
+                sizes="300px"
                 className="object-cover grayscale-[0.15]"
                 priority
               />
