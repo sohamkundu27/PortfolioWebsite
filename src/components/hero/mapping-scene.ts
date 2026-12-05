@@ -27,7 +27,16 @@ type Screen = { x: number; y: number };
 type Route = Ground[];
 type Building = Ground & { w: number; d: number; h: number; dots: number[][]; mappedAt: number };
 type Car = { route: Route; pace: number; offset: number; label: string };
-type Status = { phase: number; waypoint: number; mapped: number; tracks: number; complete: boolean };
+// The caption's exact wording lives in DroneMapping.tsx; this only carries
+// the step and the live numbers it needs to fill in the sentence.
+export type Step =
+  | { kind: "perceive"; cars: number }
+  | { kind: "map"; mapped: number }
+  | { kind: "plan"; destination: number | null }
+  | { kind: "act"; destination: number }
+  | { kind: "return" }
+  | { kind: "reset" };
+type Status = { phase: number; step: Step };
 export type Rect = { left: number; top: number; right: number; bottom: number };
 type View = { phase: number; waypoint: number; progress: number; ground: Ground; altitude: number; complete: boolean };
 type Footprint = { center: Ground; halfX: number; halfZ: number; rotation: number };
@@ -178,6 +187,20 @@ function stateAt(time: number, city: ReturnType<typeof generate>): View {
   return { phase: 3, waypoint, progress, ground: along(city.legs[waypoint], smooth(progress)), altitude: FLIGHT_HEIGHT, complete: false };
 }
 
+// The caption's step: launch and the final return-to-pad leg are both
+// phase 3 (ACT) but read very differently from a normal inter-stop flight.
+function stepFor(view: View, time: number, cars: number, mapped: number): Step {
+  if (view.complete) return { kind: "reset" };
+  if (view.phase === 3) {
+    if (view.waypoint === POINTS - 1) return { kind: "return" };
+    const destination = time < DURATION.launch ? 1 : view.waypoint + 2;
+    return { kind: "act", destination };
+  }
+  if (view.phase === 0) return { kind: "perceive", cars };
+  if (view.phase === 1) return { kind: "map", mapped };
+  return { kind: "plan", destination: view.waypoint === POINTS - 1 ? null : view.waypoint + 2 };
+}
+
 function footprintAt(view: View): Footprint {
   const rotation = view.phase === 0 ? view.progress * TAU : 0;
   const half = view.phase === 3 ? FOOT_MOVING : FOOT;
@@ -311,6 +334,14 @@ function trackAt(car: Car, time: number, view: View, city: ReturnType<typeof gen
     }
   }
   return 0;
+}
+
+function carsInFootprint(city: ReturnType<typeof generate>, time: number, footprint: Footprint) {
+  let count = 0;
+  for (const car of city.cars) {
+    if (inFootprint(carPosition(car, time), footprint.center, footprint.halfX, footprint.halfZ, footprint.rotation)) count++;
+  }
+  return count;
 }
 
 interface SceneSize { width: number; height: number; exclude?: Rect[]; compact?: boolean }
@@ -568,7 +599,9 @@ export function createMappingScene(canvas: HTMLCanvasElement, size: SceneSize, s
       }
     }
     ctx.restore();
-    return { phase: view.phase, waypoint: view.waypoint + 1, mapped: Math.round(100 * mapped / buildingShapes.length), tracks, complete: view.complete };
+    const mappedPct = Math.round(100 * mapped / buildingShapes.length);
+    const cars = carsInFootprint(city, time, footprint);
+    return { phase: view.phase, step: stepFor(view, time, cars, mappedPct) };
   }
 
   return { render };
