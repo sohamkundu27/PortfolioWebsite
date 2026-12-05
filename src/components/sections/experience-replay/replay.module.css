@@ -765,13 +765,46 @@
   font-weight: 500;
 }
 
+@media (min-width: 768px) and (max-width: 1279px) {
+  .section { --lane-height: 104px; }
+
+  .roleBar {
+    --bar-gap: 0.25rem;
+    --bar-padding: 0.3rem;
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    grid-template-rows: auto 32px;
+    align-content: center;
+  }
+
+  [data-label-end="true"] > .roleBar { grid-template-columns: minmax(0, 1fr) 32px; }
+  [data-scheduled="true"] > .roleBar { padding-bottom: 16px; }
+  .barText { display: contents; }
+
+  .barCompany,
+  .barRole {
+    z-index: 2;
+    background: linear-gradient(var(--label-direction), var(--bar-fill) var(--label-edge), var(--lane-fill) 0);
+  }
+
+  .barCompany {
+    --label-edge: calc(var(--bar-width) - var(--bar-padding));
+    grid-area: 1 / 1 / 2 / -1;
+    font-size: 18px;
+  }
+
+  .barRole { grid-area: 2 / 2; font-size: 10px; }
+  .roleBar .logo { grid-area: 2 / 1; }
+  [data-label-end="true"] > .roleBar .barRole { grid-column: 1; }
+  [data-label-end="true"] > .roleBar .logo { grid-column: 2; }
+  .scheduled { bottom: 3px; }
+}
+
 @media (min-width: 768px) and (max-width: 1023px) {
-  .section { --inspector-height: 24rem; }
-  .details { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .section { --lane-height: 116px; }
+  .details { grid-template-columns: minmax(0, 1fr); }
   .timelineBody { grid-template-columns: 6rem minmax(0, 1fr); }
-  .roleBar { --bar-gap: 0.25rem; --bar-padding: 0.3rem; }
-  .barCompany { font-size: 18px; }
-  .barRole { font-size: 10px; }
+  .barCompany { font-size: 16px; }
 }
 
 @media (max-width: 767px) {
