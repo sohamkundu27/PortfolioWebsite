@@ -41,7 +41,7 @@ function Message({ role }: { role: ReplayRole }) {
     <dl className={styles.message}>
       <Field name="header">
         <dl className={styles.messageHeader}>
-          <Field name="stamp"><span aria-label={`${role.start} to ${role.end}`}>{roleDates(role)}</span></Field>
+          <Field name="stamp"><span aria-label={roleDates(role).replace(" → ", " to ")}>{roleDates(role)}</span></Field>
           <Field name="frame_id"><Quoted>{identifier(company)}</Quoted></Field>
         </dl>
       </Field>

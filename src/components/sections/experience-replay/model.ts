@@ -39,9 +39,14 @@ export function currentMonth(timestamp: number) {
   return year * 12 + month - 1 + (day - 1) / days;
 }
 
-export function dateLabel(month: number) {
+const monthYear = {
+  long: new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" }),
+  short: new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" }),
+};
+
+export function dateLabel(month: number, style: keyof typeof monthYear = "long") {
   const whole = Math.floor(month);
-  return `${Math.floor(whole / 12)}.${String(whole % 12 + 1).padStart(2, "0")}`;
+  return monthYear[style].format(Date.UTC(Math.floor(whole / 12), whole % 12));
 }
 
 export function identifier(text: string) {

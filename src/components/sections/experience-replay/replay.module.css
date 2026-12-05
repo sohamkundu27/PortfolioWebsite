@@ -225,6 +225,7 @@
 }
 
 .plot {
+  --playhead-width: 7rem;
   position: relative;
   min-width: 0;
   isolation: isolate;
@@ -244,7 +245,7 @@
   color: var(--muted);
   font-size: 0.625rem;
   line-height: 1.15;
-  white-space: nowrap;
+  white-space: pre;
 }
 
 .tickLabel:last-child {
@@ -455,7 +456,7 @@
 }
 
 .playheadFlag {
-  width: 58px;
+  width: var(--playhead-width);
   height: 20px;
   border-color: var(--accent-text);
   background: var(--replay-blue);

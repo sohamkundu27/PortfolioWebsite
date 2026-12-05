@@ -100,7 +100,7 @@ export function Timeline({ replay, cursor, active, onSelect, onSeek, onPause }: 
           <div className={styles.axis} aria-hidden="true">
             {replay.quarters.map((tick) => (
               <span className={styles.tickLabel} key={tick} style={{ left: `${positionInTimeline(replay, tick)}%` }}>
-                {dateLabel(tick)}
+                {dateLabel(tick, "short").replace(" ", "\n")}
               </span>
             ))}
           </div>
@@ -166,7 +166,7 @@ export function Timeline({ replay, cursor, active, onSelect, onSeek, onPause }: 
           <button
             type="button"
             className={`${styles.playheadFlag} focus-ring`}
-            style={{ left: `clamp(0px, ${playhead}%, 100% - 58px)` }}
+            style={{ left: `clamp(0px, ${playhead}%, 100% - var(--playhead-width))` }}
             aria-label={`Playhead at ${dateLabel(cursor)}. Drag to scrub or use the arrow keys.`}
             onPointerDown={(event) => startDrag(event, false)}
             onClick={onPause}
