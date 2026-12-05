@@ -10,8 +10,8 @@
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); font-family: ui-monospace, Menlo, monospace; }
   a { color: inherit; }
-  a:hover, summary:hover { color: var(--accent); }
-  a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  a:hover { color: var(--accent); }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   header { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--line); background: var(--bg); }
   h1 { margin: 0; font-size: 0.8rem; font-weight: 500; letter-spacing: 0.06em; }
   header span { color: var(--muted); font-size: 0.7rem; white-space: nowrap; }
@@ -21,24 +21,18 @@
   .slide-image { display: block; }
   /* Display the native export intact: no cropping, filters, overlays or HTML text on the image. */
   .slide-image img { display: block; width: 100%; height: auto; }
-  figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-top: 0.85rem; color: var(--muted); font-size: 0.75rem; line-height: 1.6; }
-  figcaption span { min-width: 0; }
-  figcaption a { flex-shrink: 0; text-underline-offset: 3px; }
-  details { margin-top: 0.75rem; color: var(--muted); font-size: 0.75rem; }
-  summary { width: fit-content; cursor: pointer; padding: 0.25rem 0; }
-  .transcript { max-width: 80ch; padding: 0.5rem 0; color: var(--text); line-height: 1.7; }
-  .transcript p { margin: 0.5rem 0; }
+  figcaption { padding-top: 0.85rem; color: var(--muted); font-size: 0.75rem; line-height: 1.6; }
   footer { border-top: 1px solid var(--line); padding: 2rem 1.25rem; text-align: center; font-size: 0.75rem; }
   @media (max-width: 600px) {
     header { padding: 0.9rem 1rem; }
     h1 { width: 100%; }
     main { width: calc(100% - 1rem); margin-top: 1rem; }
-    figcaption, details { margin-left: 0.5rem; margin-right: 0.5rem; }
+    figcaption { margin-left: 0.5rem; margin-right: 0.5rem; }
     .slide { scroll-margin-top: 8rem; margin-bottom: 2rem; }
   }
   @media print {
     @page { size: landscape; margin: 0; }
-    header, footer, figcaption, details { display: none; }
+    header, footer, figcaption { display: none; }
     body { background: white; }
     main { width: 100%; max-width: none; margin: 0; }
     .slide { margin: 0; break-inside: avoid; break-after: page; }
@@ -55,276 +49,237 @@
 <main>
 <figure class="slide" id="slide-1">
   <a class="slide-image" href="slides/slide-01.png" target="_blank" rel="noopener" aria-label="Open slide 1 at full size: Drone range from one moving camera">
-    <img src="slides/slide-01.png" width="3200" height="1800" alt="Slide 1 of 39: Drone range from one moving camera" loading="eager" fetchpriority="high" decoding="async" />
+    <img src="slides/slide-01.png" width="3200" height="1800" alt="Slide 1: Drone range from one moving camera" loading="eager" fetchpriority="high" decoding="async" />
   </a>
-  <figcaption><span>01 / 39 &nbsp; Drone range from one moving camera</span><a href="slides/slide-01.png" target="_blank" rel="noopener" aria-label="Open slide 1 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>Drone range from one moving camera</p><p>Perseus Defense take-home assignment · ~1 week</p><p>Soham Kundu</p><p>Tuesday, November 24, 2026</p><p>1</p></div></details>
+  <figcaption><span>01 / 39 &nbsp; Drone range from one moving camera</span></figcaption>
 </figure>
 <figure class="slide" id="slide-2">
   <a class="slide-image" href="slides/slide-02.png" target="_blank" rel="noopener" aria-label="Open slide 2 at full size: What this presentation covers">
-    <img src="slides/slide-02.png" width="3200" height="1800" alt="Slide 2 of 39: What this presentation covers" loading="lazy" decoding="async" />
+    <img src="slides/slide-02.png" width="3200" height="1800" alt="Slide 2: What this presentation covers" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>02 / 39 &nbsp; What this presentation covers</span><a href="slides/slide-02.png" target="_blank" rel="noopener" aria-label="Open slide 2 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>ROADMAP</p><p>What this presentation covers</p><p>Problem, approach and assumptions</p><p>Detector: training and validation</p><p>The EKF and its math</p><p>Geometry</p><p>Results (simulation only)</p><p>What failed, and what I would do next</p><p>2</p></div></details>
+  <figcaption><span>02 / 39 &nbsp; What this presentation covers</span></figcaption>
 </figure>
 <figure class="slide" id="slide-3">
   <a class="slide-image" href="slides/slide-03.png" target="_blank" rel="noopener" aria-label="Open slide 3 at full size: Why not just measure the distance?">
-    <img src="slides/slide-03.png" width="3200" height="1800" alt="Slide 3 of 39: Why not just measure the distance?" loading="lazy" decoding="async" />
+    <img src="slides/slide-03.png" width="3200" height="1800" alt="Slide 3: Why not just measure the distance?" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>03 / 39 &nbsp; Why not just measure the distance?</span><a href="slides/slide-03.png" target="_blank" rel="noopener" aria-label="Open slide 3 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 1 · PROBLEM AND APPROACH</p><p>Why not just measure the distance?</p><p>Stereo camera</p><p>The two views barely differ</p><p>Tiny gap between cameras on a small platform</p><p>Depth camera</p><p>Built for indoors</p><p>Short range, washed out by sunlight</p><p>LiDAR</p><p>Too heavy and sparse</p><p>Too compute heavy, and not many points would land on the drones</p><p>3</p></div></details>
+  <figcaption><span>03 / 39 &nbsp; Why not just measure the distance?</span></figcaption>
 </figure>
 <figure class="slide" id="slide-4">
   <a class="slide-image" href="slides/slide-04.png" target="_blank" rel="noopener" aria-label="Open slide 4 at full size: One camera">
-    <img src="slides/slide-04.png" width="3200" height="1800" alt="Slide 4 of 39: One camera" loading="lazy" decoding="async" />
+    <img src="slides/slide-04.png" width="3200" height="1800" alt="Slide 4: One camera" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>04 / 39 &nbsp; One camera</span><a href="slides/slide-04.png" target="_blank" rel="noopener" aria-label="Open slide 4 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 1 · PROBLEM AND APPROACH</p><p>One camera</p><p>What we get</p><p>Cheap and light</p><p>Sunlight is fine</p><p>Works at any range the detector can see</p><p>Trade off</p><p>No direct distance measurement</p><p>Distance has to be worked out from the drone&#x27;s size and the camera&#x27;s motion</p><p>4</p></div></details>
+  <figcaption><span>04 / 39 &nbsp; One camera</span></figcaption>
 </figure>
 <figure class="slide" id="slide-5">
   <a class="slide-image" href="slides/slide-05.png" target="_blank" rel="noopener" aria-label="Open slide 5 at full size: Scale ambiguity">
-    <img src="slides/slide-05.png" width="3200" height="1800" alt="Slide 5 of 39: Scale ambiguity" loading="lazy" decoding="async" />
+    <img src="slides/slide-05.png" width="3200" height="1800" alt="Slide 5: Scale ambiguity" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>05 / 39 &nbsp; Scale ambiguity</span><a href="slides/slide-05.png" target="_blank" rel="noopener" aria-label="Open slide 5 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 1 · PROBLEM AND APPROACH</p><p>Scale ambiguity</p><p>Z = fx × S ÷ w</p><p>w: box width in pixels, measured</p><p>fx: given from the camera</p><p>S: drone size, GUESSED ~0.35 m</p><p>Z: Depth</p><p>5</p></div></details>
+  <figcaption><span>05 / 39 &nbsp; Scale ambiguity</span></figcaption>
 </figure>
 <figure class="slide" id="slide-6">
   <a class="slide-image" href="slides/slide-06.png" target="_blank" rel="noopener" aria-label="Open slide 6 at full size: Tracking another drone with one camera">
-    <img src="slides/slide-06.png" width="3200" height="1800" alt="Slide 6 of 39: Tracking another drone with one camera" loading="lazy" decoding="async" />
+    <img src="slides/slide-06.png" width="3200" height="1800" alt="Slide 6: Tracking another drone with one camera" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>06 / 39 &nbsp; Tracking another drone with one camera</span><a href="slides/slide-06.png" target="_blank" rel="noopener" aria-label="Open slide 6 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 1 · PROBLEM AND APPROACH</p><p>Tracking another drone with one camera</p><p>My drone has one gimbal camera on the other drone, plus GPS/INS. One camera only gives a direction, so it sweeps side to side to triangulate range.</p><p>Where is it?</p><p>3D position</p><p>How fast is it moving?</p><p>3D velocity</p><p>How far away is it?</p><p>Range, with an uncertainty</p><p>6</p></div></details>
+  <figcaption><span>06 / 39 &nbsp; Tracking another drone with one camera</span></figcaption>
 </figure>
 <figure class="slide" id="slide-7">
   <a class="slide-image" href="slides/slide-07.png" target="_blank" rel="noopener" aria-label="Open slide 7 at full size: Inspiration">
-    <img src="slides/slide-07.png" width="3200" height="1800" alt="Slide 7 of 39: Inspiration" loading="lazy" decoding="async" />
+    <img src="slides/slide-07.png" width="3200" height="1800" alt="Slide 7: Inspiration" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>07 / 39 &nbsp; Inspiration</span><a href="slides/slide-07.png" target="_blank" rel="noopener" aria-label="Open slide 7 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 1 · PROBLEM AND APPROACH</p><p>Inspiration</p><p>The paper, IEEE T-RO 2023</p><p>Goal: one drone follows another using one camera and only the direction to it.</p><p>Problem: direction alone can&#x27;t give range unless the follower maneuvers.</p><p>Idea: move across the line of sight. Their best path is a circle or ellipse around the target, flown as a helix.</p><p>Tested: 30+ real flights on two quadrotors, with GPS-derived directions, not a camera detector.</p><p>What I take from it, and what I add</p><p>I take the sweep. I add box width, a size prior, an EKF, a measured detector, and range error by distance.</p><p>&quot;Three-Dimensional Bearing-Only Target Following via Observability-Enhanced Helical Guidance,&quot; IEEE T-RO 39(2), 2023. Li Ning He Lee Zhao</p><p>7</p></div></details>
+  <figcaption><span>07 / 39 &nbsp; Inspiration</span></figcaption>
 </figure>
 <figure class="slide" id="slide-8">
   <a class="slide-image" href="slides/slide-08.png" target="_blank" rel="noopener" aria-label="Open slide 8 at full size: End to end pipeline">
-    <img src="slides/slide-08.png" width="3200" height="1800" alt="Slide 8 of 39: End to end pipeline" loading="lazy" decoding="async" />
+    <img src="slides/slide-08.png" width="3200" height="1800" alt="Slide 8: End to end pipeline" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>08 / 39 &nbsp; End to end pipeline</span><a href="slides/slide-08.png" target="_blank" rel="noopener" aria-label="Open slide 8 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 1 · PROBLEM AND APPROACH</p><p>End to end pipeline</p><p>Camera frame</p><p>1920×1080 from a moving platform</p><p>YOLO26s detector</p><p>box center (u, v) and width w</p><p>13-state iterated EKF</p><p>drone-pos(3) velocity(3) size(1)</p><p>GPS/INS errors: (3) pos, (3) attitude</p><p>Output</p><p>3D position, velocity, range ± σ</p><p>GPS/INS camera pose</p><p>simulated, with slow drift</p><p>8</p></div></details>
+  <figcaption><span>08 / 39 &nbsp; End to end pipeline</span></figcaption>
 </figure>
 <figure class="slide" id="slide-9">
   <a class="slide-image" href="slides/slide-09.png" target="_blank" rel="noopener" aria-label="Open slide 9 at full size: Assumptions">
-    <img src="slides/slide-09.png" width="3200" height="1800" alt="Slide 9 of 39: Assumptions" loading="lazy" decoding="async" />
+    <img src="slides/slide-09.png" width="3200" height="1800" alt="Slide 9: Assumptions" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>09 / 39 &nbsp; Assumptions</span><a href="slides/slide-09.png" target="_blank" rel="noopener" aria-label="Open slide 9 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 1 · PROBLEM AND APPROACH</p><p>Assumptions</p><p>My drone knows where it is (GPS/INS). Its position and angle drift slowly (1.5 m, 0.5°), plus jitter. I chose these values. No lens distortion or timing errors.</p><p>My drone sweeps side to side in one area. The sweep gives range. Positions are measured from the centre of the sweep, (0, 0).</p><p>The other drone is a typical quadcopter. The filter starts from that guess and corrects it with parallax. Width ignores which way it faces.</p><p>The other drone can move. The filter assumes steady velocity. I test six behaviors, from steady flight to a sidestep (jink), which breaks it.</p><p>An onboard tracker keeps the gimbal on the other drone. A tracking model with memory over time, like SAM 2, runs on my drone and steers the camera. In the sim the gimbal just points at the true position. The tracker, gimbal error, lag and a fixed camera are not tested.</p><p>One target, no clutter, 10 to 200 m. No false drones reach the filter.</p><p>Daylight and good lighting. No night, fog, rain or glare. The detector and the simulated noise are not tested outside that.</p><p>9</p></div></details>
+  <figcaption><span>09 / 39 &nbsp; Assumptions</span></figcaption>
 </figure>
 <figure class="slide" id="slide-10">
   <a class="slide-image" href="slides/slide-10.png" target="_blank" rel="noopener" aria-label="Open slide 10 at full size: Train, validation, test">
-    <img src="slides/slide-10.png" width="3200" height="1800" alt="Slide 10 of 39: Train, validation, test" loading="lazy" decoding="async" />
+    <img src="slides/slide-10.png" width="3200" height="1800" alt="Slide 10: Train, validation, test" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>10 / 39 &nbsp; Train, validation, test</span><a href="slides/slide-10.png" target="_blank" rel="noopener" aria-label="Open slide 10 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 2 · DETECTOR</p><p>Train, validation, test</p><p>Train</p><p>The images the model learns from. Its weights get updated on these.</p><p>Validation</p><p>Checked while it trains, never used to update the weights. Used to pick the best epoch (92).</p><p>Test</p><p>Final score, never used for training or for picking the epoch.</p><p>10</p></div></details>
+  <figcaption><span>10 / 39 &nbsp; Train, validation, test</span></figcaption>
 </figure>
 <figure class="slide" id="slide-11">
   <a class="slide-image" href="slides/slide-11.png" target="_blank" rel="noopener" aria-label="Open slide 11 at full size: Datasets and splits">
-    <img src="slides/slide-11.png" width="3200" height="1800" alt="Slide 11 of 39: Datasets and splits" loading="lazy" decoding="async" />
+    <img src="slides/slide-11.png" width="3200" height="1800" alt="Slide 11: Datasets and splits" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>11 / 39 &nbsp; Datasets and splits</span><a href="slides/slide-11.png" target="_blank" rel="noopener" aria-label="Open slide 11 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 2 · DETECTOR</p><p>Datasets and splits</p><p>Dataset</p><p>Train (58% drones)</p><p>Validation</p><p>images · boxes</p><p>Test</p><p>images · boxes</p><p>DUT Anti-UAVDrone photos, mostly 1920×1080, mostly against sky</p><p>5,200 drones</p><p>2,600 · 2,620 drones</p><p>2,200 · 2,245 drones</p><p>COCOEveryday-object dataset; only bird and airplane images</p><p>1,253 bird</p><p>906 airplane</p><p>604 · 673 birds, 505 airplanes</p><p>209 · 233 birds, 143 airplanes</p><p>Open Images V7Google&#x27;s labeled images; helicopter, bird, airplane</p><p>747 bird · 894 airplane</p><p>1,200 helicopter</p><p>1,112 · 824 birds, 611 airplanes, 134 helicopters</p><p>1,325 · 783 birds, 592 airplanes, 391 helicopters</p><p>Det-FlyDrones filmed from another drone, 4K</p><p>1,808 drones</p><p>(sequence 010, early part)</p><p>377 · 377 drones</p><p>1,590 · 1,590 (010, end part)</p><p>6,912 · 6,911 (020)</p><p>Total</p><p>12,008 images</p><p>(58% drone)</p><p>4,693 images</p><p>3,734 images + 8,502 Det-Fly</p><p>11</p></div></details>
+  <figcaption><span>11 / 39 &nbsp; Datasets and splits</span></figcaption>
 </figure>
 <figure class="slide" id="slide-12">
   <a class="slide-image" href="slides/slide-12.png" target="_blank" rel="noopener" aria-label="Open slide 12 at full size: Model size: nano vs small vs medium">
-    <img src="slides/slide-12.png" width="3200" height="1800" alt="Slide 12 of 39: Model size: nano vs small vs medium" loading="lazy" decoding="async" />
+    <img src="slides/slide-12.png" width="3200" height="1800" alt="Slide 12: Model size: nano vs small vs medium" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>12 / 39 &nbsp; Model size: nano vs small vs medium</span><a href="slides/slide-12.png" target="_blank" rel="noopener" aria-label="Open slide 12 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 2 · DETECTOR</p><p>Model size: nano vs small vs medium</p><p>Size</p><p>Params</p><p>GFLOPs</p><p>Latency (RTX 3080)</p><p>Overall mAP50–95</p><p>old → new</p><p>Drone recall, all test</p><p>old → new</p><p>Drone precision, all test</p><p>old → new</p><p>nano</p><p>2.5 M</p><p>23</p><p>4.5 ms</p><p>0.646 → 0.645</p><p>0.593 → 0.755</p><p>0.784 → 0.903</p><p>small</p><p>10.0 M</p><p>86</p><p>5.3 ms</p><p>0.660 → 0.662</p><p>0.586 → 0.773</p><p>0.831 → 0.916</p><p>medium</p><p>21.8 M</p><p>275</p><p>8.8 ms</p><p>0.652 → 0.663</p><p>0.612 → 0.790</p><p>0.872 → 0.929</p><p>old = trained on DUT + negatives only. No Det-Fly.</p><p>new = same, plus 1,808 Det-Fly frames mixed in with the DUT data, because the old model&#x27;s Det-Fly recall was bad.</p><p>12</p></div></details>
+  <figcaption><span>12 / 39 &nbsp; Model size: nano vs small vs medium</span></figcaption>
 </figure>
 <figure class="slide" id="slide-13">
   <a class="slide-image" href="slides/slide-13.png" target="_blank" rel="noopener" aria-label="Open slide 13 at full size: Drone data">
-    <img src="slides/slide-13.png" width="3200" height="1800" alt="Slide 13 of 39: Drone data" loading="lazy" decoding="async" />
+    <img src="slides/slide-13.png" width="3200" height="1800" alt="Slide 13: Drone data" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>13 / 39 &nbsp; Drone data</span><a href="slides/slide-13.png" target="_blank" rel="noopener" aria-label="Open slide 13 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 2 · DETECTOR</p><p>Drone data</p><p>DUT Anti-UAV (test)</p><p>A small drone against sky, trees and buildings.</p><p>Det-Fly (example frame)</p><p>A drone seen from above over farmland. Miss before retraining</p><p>13</p></div></details>
+  <figcaption><span>13 / 39 &nbsp; Drone data</span></figcaption>
 </figure>
 <figure class="slide" id="slide-14">
   <a class="slide-image" href="slides/slide-14.png" target="_blank" rel="noopener" aria-label="Open slide 14 at full size: Det-Fly: the failure, then the retrain">
-    <img src="slides/slide-14.png" width="3200" height="1800" alt="Slide 14 of 39: Det-Fly: the failure, then the retrain" loading="lazy" decoding="async" />
+    <img src="slides/slide-14.png" width="3200" height="1800" alt="Slide 14: Det-Fly: the failure, then the retrain" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>14 / 39 &nbsp; Det-Fly: the failure, then the retrain</span><a href="slides/slide-14.png" target="_blank" rel="noopener" aria-label="Open slide 14 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 2 · DETECTOR</p><p>Det-Fly: the failure, then the retrain</p><p>Still missed after retraining: tiny drone, Det-Fly 020</p><p>Still missed after retraining: dusk, Det-Fly 020</p><p>R 0.44 → 0.71</p><p>Det-Fly 020, old → retrained</p><p>mAP50 0.50 → 0.75</p><p>14</p></div></details>
+  <figcaption><span>14 / 39 &nbsp; Det-Fly: the failure, then the retrain</span></figcaption>
 </figure>
 <figure class="slide" id="slide-15">
   <a class="slide-image" href="slides/slide-15.png" target="_blank" rel="noopener" aria-label="Open slide 15 at full size: What the detector sees">
-    <img src="slides/slide-15.png" width="3200" height="1800" alt="Slide 15 of 39: What the detector sees" loading="lazy" decoding="async" />
+    <img src="slides/slide-15.png" width="3200" height="1800" alt="Slide 15: What the detector sees" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>15 / 39 &nbsp; What the detector sees</span><a href="slides/slide-15.png" target="_blank" rel="noopener" aria-label="Open slide 15 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 2 · DETECTOR</p><p>What the detector sees</p><p>Small</p><p>Medium</p><p>Large</p><p>Selected good detections from the DUT Anti-UAV test set, not a random sample.</p><p>15</p></div></details>
+  <figcaption><span>15 / 39 &nbsp; What the detector sees</span></figcaption>
 </figure>
 <figure class="slide" id="slide-16">
   <a class="slide-image" href="slides/slide-16.png" target="_blank" rel="noopener" aria-label="Open slide 16 at full size: The negatives: birds, airplanes, helicopters">
-    <img src="slides/slide-16.png" width="3200" height="1800" alt="Slide 16 of 39: The negatives: birds, airplanes, helicopters" loading="lazy" decoding="async" />
+    <img src="slides/slide-16.png" width="3200" height="1800" alt="Slide 16: The negatives: birds, airplanes, helicopters" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>16 / 39 &nbsp; The negatives: birds, airplanes, helicopters</span><a href="slides/slide-16.png" target="_blank" rel="noopener" aria-label="Open slide 16 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 2 · DETECTOR</p><p>The negatives: birds, airplanes, helicopters</p><p>COCO (test)</p><p>COCO (test)</p><p>Open Images V7 (test)</p><p>16</p></div></details>
+  <figcaption><span>16 / 39 &nbsp; The negatives: birds, airplanes, helicopters</span></figcaption>
 </figure>
 <figure class="slide" id="slide-17">
   <a class="slide-image" href="slides/slide-17.png" target="_blank" rel="noopener" aria-label="Open slide 17 at full size: Training: YOLO26s at 1280 px">
-    <img src="slides/slide-17.png" width="3200" height="1800" alt="Slide 17 of 39: Training: YOLO26s at 1280 px" loading="lazy" decoding="async" />
+    <img src="slides/slide-17.png" width="3200" height="1800" alt="Slide 17: Training: YOLO26s at 1280 px" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>17 / 39 &nbsp; Training: YOLO26s at 1280 px</span><a href="slides/slide-17.png" target="_blank" rel="noopener" aria-label="Open slide 17 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 2 · DETECTOR</p><p>Training: YOLO26s at 1280 px</p><p>Setting</p><p>Value</p><p>Model</p><p>YOLO26s, 4 classes</p><p>Image size</p><p>1280</p><p>Batch</p><p>8</p><p>Gradient accumulation</p><p>Weights update once per 64 images (every 8 batches)</p><p>Time budget</p><p>7 hours</p><p>Early stopping</p><p>patience 30</p><p>Data</p><p>DUT + negatives + 1,808 Det-Fly frames</p><p>Outcome</p><p>106 epochs, best epoch 92, 7.0 h (hit the time cap)</p><p>17</p></div></details>
+  <figcaption><span>17 / 39 &nbsp; Training: YOLO26s at 1280 px</span></figcaption>
 </figure>
 <figure class="slide" id="slide-18">
   <a class="slide-image" href="slides/slide-18.png" target="_blank" rel="noopener" aria-label="Open slide 18 at full size: Training settings: all Ultralytics defaults">
-    <img src="slides/slide-18.png" width="3200" height="1800" alt="Slide 18 of 39: Training settings: all Ultralytics defaults" loading="lazy" decoding="async" />
+    <img src="slides/slide-18.png" width="3200" height="1800" alt="Slide 18: Training settings: all Ultralytics defaults" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>18 / 39 &nbsp; Training settings: all Ultralytics defaults</span><a href="slides/slide-18.png" target="_blank" rel="noopener" aria-label="Open slide 18 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 2 · DETECTOR</p><p>Training settings: all Ultralytics defaults</p><p>Setting</p><p>Value</p><p>Optimizer</p><p>MuSGD (auto-picked), weight decay 0.0005</p><p>Learning rate</p><p>0.01, linear decay, 3-epoch warmup</p><p>Augmentation</p><p>mosaic, flip 0.5, scale 0.5, color jitter, RandAugment</p><p>Start from</p><p>COCO-pretrained YOLO26s weights</p><p>Precision</p><p>mixed precision (AMP)</p><p>Class head</p><p>swapped from 80 COCO classes to my 4 (bird and airplane rows copied over)</p><p>18</p></div></details>
+  <figcaption><span>18 / 39 &nbsp; Training settings: all Ultralytics defaults</span></figcaption>
 </figure>
 <figure class="slide" id="slide-19">
   <a class="slide-image" href="slides/slide-19.png" target="_blank" rel="noopener" aria-label="Open slide 19 at full size: Augmentation: mosaic">
-    <img src="slides/slide-19.png" width="3200" height="1800" alt="Slide 19 of 39: Augmentation: mosaic" loading="lazy" decoding="async" />
+    <img src="slides/slide-19.png" width="3200" height="1800" alt="Slide 19: Augmentation: mosaic" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>19 / 39 &nbsp; Augmentation: mosaic</span><a href="slides/slide-19.png" target="_blank" rel="noopener" aria-label="Open slide 19 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 2 · DETECTOR</p><p>Augmentation: mosaic</p><p>What it does</p><p>Each training sample is 4 images stitched into a 2×2 grid, randomly scaled and cropped. The boxes come along. Ultralytics default, used on every image. Batch 8 means 8 mosaics (about 32 source images).</p><p>Why it helps</p><p>Objects at many scales and positions</p><p>Many backgrounds in one image</p><p>Harder to overfit</p><p>Tradeoff</p><p>Each image shrinks to about a quarter of the frame and is sometimes cropped.</p><p>19</p></div></details>
+  <figcaption><span>19 / 39 &nbsp; Augmentation: mosaic</span></figcaption>
 </figure>
 <figure class="slide" id="slide-20">
   <a class="slide-image" href="slides/slide-20.png" target="_blank" rel="noopener" aria-label="Open slide 20 at full size: Training curves: where it stopped">
-    <img src="slides/slide-20.png" width="3200" height="1800" alt="Slide 20 of 39: Training curves: where it stopped" loading="lazy" decoding="async" />
+    <img src="slides/slide-20.png" width="3200" height="1800" alt="Slide 20: Training curves: where it stopped" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>20 / 39 &nbsp; Training curves: where it stopped</span><a href="slides/slide-20.png" target="_blank" rel="noopener" aria-label="Open slide 20 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 2 · DETECTOR</p><p>Training curves: where it stopped</p><p>20</p></div></details>
+  <figcaption><span>20 / 39 &nbsp; Training curves: where it stopped</span></figcaption>
 </figure>
 <figure class="slide" id="slide-21">
   <a class="slide-image" href="slides/slide-21.png" target="_blank" rel="noopener" aria-label="Open slide 21 at full size: Accuracy on held-out test sets">
-    <img src="slides/slide-21.png" width="3200" height="1800" alt="Slide 21 of 39: Accuracy on held-out test sets" loading="lazy" decoding="async" />
+    <img src="slides/slide-21.png" width="3200" height="1800" alt="Slide 21: Accuracy on held-out test sets" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>21 / 39 &nbsp; Accuracy on held-out test sets</span><a href="slides/slide-21.png" target="_blank" rel="noopener" aria-label="Open slide 21 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 2 · DETECTOR</p><p>Accuracy on held-out test sets</p><p>Test set, class</p><p>P</p><p>R</p><p>mAP50</p><p>DUT drone</p><p>0.985</p><p>0.973</p><p>0.980</p><p>Det-Fly</p><p>0.894</p><p>0.721</p><p>0.738</p><p>Negatives (bird, airplane, helicopter)</p><p>8 of 1,534 images get a false drone box (0.5%)</p><p>Retrained model. Test split (DUT, Det-Fly, COCO, Open Images), conf 0.25, IoU 0.5</p><p>21</p></div></details>
+  <figcaption><span>21 / 39 &nbsp; Accuracy on held-out test sets</span></figcaption>
 </figure>
 <figure class="slide" id="slide-22">
   <a class="slide-image" href="slides/slide-22.png" target="_blank" rel="noopener" aria-label="Open slide 22 at full size: State: 13 numbers">
-    <img src="slides/slide-22.png" width="3200" height="1800" alt="Slide 22 of 39: State: 13 numbers" loading="lazy" decoding="async" />
+    <img src="slides/slide-22.png" width="3200" height="1800" alt="Slide 22: State: 13 numbers" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>22 / 39 &nbsp; State: 13 numbers</span><a href="slides/slide-22.png" target="_blank" rel="noopener" aria-label="Open slide 22 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 3 · THE EKF</p><p>State: 13 numbers</p><p>p</p><p>Position (3)</p><p>other drone, local frame</p><p>v</p><p>Velocity (3)</p><p>other drone, local frame</p><p>S</p><p>Size (1)</p><p>other drone&#x27;s width</p><p>b</p><p>GPS/INS drift (6)</p><p>my drone&#x27;s position (3) and angle (3) error</p><p>22</p></div></details>
+  <figcaption><span>22 / 39 &nbsp; State: 13 numbers</span></figcaption>
 </figure>
 <figure class="slide" id="slide-23">
   <a class="slide-image" href="slides/slide-23.png" target="_blank" rel="noopener" aria-label="Open slide 23 at full size: Pinhole Formulas">
-    <img src="slides/slide-23.png" width="3200" height="1800" alt="Slide 23 of 39: Pinhole Formulas" loading="lazy" decoding="async" />
+    <img src="slides/slide-23.png" width="3200" height="1800" alt="Slide 23: Pinhole Formulas" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>23 / 39 &nbsp; Pinhole Formulas</span><a href="slides/slide-23.png" target="_blank" rel="noopener" aria-label="Open slide 23 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 3 · THE EKF</p><p>Pinhole Formulas</p><p>Real world → image</p><p>Image → real world (a direction only, no distance)</p><p>fx = fy = 2500 px</p><p>About a 42° horizontal field of view on a 1920×1080 camera.</p><p>From depth Z to range</p><p>Range = Z × the length of the ray, which is the same as</p><p>0.5° ≈ 22 px</p><p>Camera angle INS (attitude) error is far bigger than the ~1 px detector error.</p><p>23</p></div></details>
+  <figcaption><span>23 / 39 &nbsp; Pinhole Formulas</span></figcaption>
 </figure>
 <figure class="slide" id="slide-24">
   <a class="slide-image" href="slides/slide-24.png" target="_blank" rel="noopener" aria-label="Open slide 24 at full size: Range from size, and the size prior">
-    <img src="slides/slide-24.png" width="3200" height="1800" alt="Slide 24 of 39: Range from size, and the size prior" loading="lazy" decoding="async" />
+    <img src="slides/slide-24.png" width="3200" height="1800" alt="Slide 24: Range from size, and the size prior" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>24 / 39 &nbsp; Range from size, and the size prior</span><a href="slides/slide-24.png" target="_blank" rel="noopener" aria-label="Open slide 24 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 3 · THE EKF</p><p>Range from size, and the size prior</p><p>Z = fx · S / w</p><p>w from detector (the box width in pixels)</p><p>S size prior (my guess of the drone&#x27;s size)</p><p>fx  focal length in pixels (known)</p><p>Size prior: S ~ N(0.35 m, 0.15²). Picked by judgment from typical drones</p><p>The cost of guessing: a size guess that is 20% off makes the depth 20% off.</p><p>Range error ≈ √(size error² + width error²)</p><p>Drone (manufacturer specs)</p><p>Largest, m</p><p>vs prior</p><p>DJI Avata 2</p><p>0.21</p><p>−0.9σ</p><p>Parrot ANAFI</p><p>0.24</p><p>−0.7σ</p><p>DJI Mavic 2 Pro</p><p>0.32</p><p>−0.2σ</p><p>DJI Air 3</p><p>0.33</p><p>−0.1σ</p><p>DJI Mavic 3 Classic</p><p>0.35</p><p>0.0σ</p><p>DJI Mini 4 Pro</p><p>0.37</p><p>+0.1σ</p><p>DJI Inspire 3 (diagonal)</p><p>0.70</p><p>+2.3σ</p><p>DJI Matrice 350 RTK</p><p>0.81</p><p>+3.1σ</p><p>24</p></div></details>
+  <figcaption><span>24 / 39 &nbsp; Range from size, and the size prior</span></figcaption>
 </figure>
 <figure class="slide" id="slide-25">
   <a class="slide-image" href="slides/slide-25.png" target="_blank" rel="noopener" aria-label="Open slide 25 at full size: Two models: how it moves and what it sees">
-    <img src="slides/slide-25.png" width="3200" height="1800" alt="Slide 25 of 39: Two models: how it moves and what it sees" loading="lazy" decoding="async" />
+    <img src="slides/slide-25.png" width="3200" height="1800" alt="Slide 25: Two models: how it moves and what it sees" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>25 / 39 &nbsp; Two models: how it moves and what it sees</span><a href="slides/slide-25.png" target="_blank" rel="noopener" aria-label="Open slide 25 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 3 · THE EKF</p><p>Two models: how it moves and what it sees</p><p>Motion model</p><p>How my guess changes between frames</p><p>Drone: keeps flying at a constant velocity</p><p>Size: does not change between frames, but my estimate of it improves as I see more</p><p>GPS/INS drift: grows slowly</p><p>Measurement model</p><p>What the image should show if my guess is right</p><p>Where the box should be: its center (u, v)</p><p>How wide it should be, as a log</p><p>Camera pose: the GPS/INS reading, with my estimate of its drift taken off</p><p>25</p></div></details>
+  <figcaption><span>25 / 39 &nbsp; Two models: how it moves and what it sees</span></figcaption>
 </figure>
 <figure class="slide" id="slide-26">
   <a class="slide-image" href="slides/slide-26.png" target="_blank" rel="noopener" aria-label="Open slide 26 at full size: Predict and update, step by step">
-    <img src="slides/slide-26.png" width="3200" height="1800" alt="Slide 26 of 39: Predict and update, step by step" loading="lazy" decoding="async" />
+    <img src="slides/slide-26.png" width="3200" height="1800" alt="Slide 26: Predict and update, step by step" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>26 / 39 &nbsp; Predict and update, step by step</span><a href="slides/slide-26.png" target="_blank" rel="noopener" aria-label="Open slide 26 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 3 · THE EKF</p><p>Predict and update, step by step</p><p>Predict</p><p>Innovation</p><p>Kalman gain</p><p>Update</p><p>Iterated</p><p>Q, how much the drone can change</p><p>q = 0.1  A setting I chose. It lets the drone&#x27;s speed drift about 0.3 m/s in 1 s.</p><p>R, how much I trust the detector</p><p>A setting I chose, like q. I assumed about 1 px of error in the box centre and 5–9% in its width.</p><p>EKF- guess where the drone is, check the guess against what the camera sees, then fix the guess by how much you trust each one. Repeat every frame.</p><p>26</p></div></details>
+  <figcaption><span>26 / 39 &nbsp; Predict and update, step by step</span></figcaption>
 </figure>
 <figure class="slide" id="slide-27">
   <a class="slide-image" href="slides/slide-27.png" target="_blank" rel="noopener" aria-label="Open slide 27 at full size: Detector box to EKF, and where H fits">
-    <img src="slides/slide-27.png" width="3200" height="1800" alt="Slide 27 of 39: Detector box to EKF, and where H fits" loading="lazy" decoding="async" />
+    <img src="slides/slide-27.png" width="3200" height="1800" alt="Slide 27: Detector box to EKF, and where H fits" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>27 / 39 &nbsp; Detector box to EKF, and where H fits</span><a href="slides/slide-27.png" target="_blank" rel="noopener" aria-label="Open slide 27 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 3 · THE EKF</p><p>Detector box to EKF, and where H fits</p><p>Each frame, in simulation</p><p>1</p><p>Work out the perfect box from the true drone and camera: center (u, v) and width w.</p><p>2</p><p>Add fake detector error, based on how wrong the real detector is at that box size. Sometimes drop the detection.</p><p>3</p><p>Take the log of the width, so a 10% error counts the same on a big box and a small one.</p><p>4</p><p>Hand the EKF z = [u, v, log w]. It never sees an image or the truth.</p><p>Where the Jacobian(H) comes in</p><p>The detector gives 3 numbers, my guess has 13. H, the Jacobian, is the exchange rate between meters in my guess and pixels in the image, so it tells me how much to change each one.</p><p>Example: box is 25 px off</p><p>≈ 1 m</p><p>at 100 m depth</p><p>≈ 2 m</p><p>at 200 m depth</p><p>27</p></div></details>
+  <figcaption><span>27 / 39 &nbsp; Detector box to EKF, and where H fits</span></figcaption>
 </figure>
 <figure class="slide" id="slide-28">
   <a class="slide-image" href="slides/slide-28.png" target="_blank" rel="noopener" aria-label="Open slide 28 at full size: Why my drone sweeps side to side">
-    <img src="slides/slide-28.png" width="3200" height="1800" alt="Slide 28 of 39: Why my drone sweeps side to side" loading="lazy" decoding="async" />
+    <img src="slides/slide-28.png" width="3200" height="1800" alt="Slide 28: Why my drone sweeps side to side" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>28 / 39 &nbsp; Why my drone sweeps side to side</span><a href="slides/slide-28.png" target="_blank" rel="noopener" aria-label="Open slide 28 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 4 · GEOMETRY</p><p>Why my drone sweeps side to side</p><p>Parallax gives distance</p><p>Move sideways and near things shift more than far ones.</p><p>Move 4 m: a drone at 100 m shifts 100 px, at 200 m only 50 px.</p><p>But the other drone moves too</p><p>Part of the shift is its own motion.</p><p>At constant velocity, twice as far and twice as fast looks the same, so range stays stuck at the size guess.</p><p>So my drone has to accelerate</p><p>A drone at steady velocity cannot copy my curve.</p><p>Only the true range explains the shift. Range plus box width then fixes the size guess.</p><p>Related work: Li et al., IEEE T-RO 2023. I add box width and a size prior.</p><p>28</p></div></details>
+  <figcaption><span>28 / 39 &nbsp; Why my drone sweeps side to side</span></figcaption>
 </figure>
 <figure class="slide" id="slide-29">
   <a class="slide-image" href="slides/slide-29.png" target="_blank" rel="noopener" aria-label="Open slide 29 at full size: Experiment design">
-    <img src="slides/slide-29.png" width="3200" height="1800" alt="Slide 29 of 39: Experiment design" loading="lazy" decoding="async" />
+    <img src="slides/slide-29.png" width="3200" height="1800" alt="Slide 29: Experiment design" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>29 / 39 &nbsp; Experiment design</span><a href="slides/slide-29.png" target="_blank" rel="noopener" aria-label="Open slide 29 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 4 · GEOMETRY</p><p>Experiment design</p><p>My drone: sweep</p><p>Side to side in one area: ±15 m, 12 s per cycle, peak 4.1 m/s²</p><p>Widths tested: ±5, ±10, ±15, ±30 m</p><p>Control: hover</p><p>Same drone, not moving. It should fail: no parallax</p><p>Shows the sweep is what gives range</p><p>Five variants of size (each run on all six behaviors)</p><p>True size drawn each run from 0.35 ± 0.15 m: bearing only (box width not used) · broad prior (guess 0.35 ± 0.15 m)</p><p>True size drawn each run from 0.35 ± 0.03 m: tight prior (guess 0.35 ± 0.03 m)</p><p>True size fixed at 0.60 m, guess wrong: wrong prior (guess 0.35 ± 0.15 m) · wrong and tight (guess 0.35 ± 0.03 m)</p><p>8,000 runs</p><p>40 configurations × 200 seeded Monte Carlo runs. Simulation only</p><p>29</p></div></details>
+  <figcaption><span>29 / 39 &nbsp; Experiment design</span></figcaption>
 </figure>
 <figure class="slide" id="slide-30">
   <a class="slide-image" href="slides/slide-30.png" target="_blank" rel="noopener" aria-label="Open slide 30 at full size: Six behaviors for the other drone">
-    <img src="slides/slide-30.png" width="3200" height="1800" alt="Slide 30 of 39: Six behaviors for the other drone" loading="lazy" decoding="async" />
+    <img src="slides/slide-30.png" width="3200" height="1800" alt="Slide 30: Six behaviors for the other drone" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>30 / 39 &nbsp; Six behaviors for the other drone</span><a href="slides/slide-30.png" target="_blank" rel="noopener" aria-label="Open slide 30 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 4 · GEOMETRY</p><p>Six behaviors for the other drone</p><p>30</p></div></details>
+  <figcaption><span>30 / 39 &nbsp; Six behaviors for the other drone</span></figcaption>
 </figure>
 <figure class="slide" id="slide-31">
   <a class="slide-image" href="slides/slide-31.png" target="_blank" rel="noopener" aria-label="Open slide 31 at full size: Judging range error">
-    <img src="slides/slide-31.png" width="3200" height="1800" alt="Slide 31 of 39: Judging range error" loading="lazy" decoding="async" />
+    <img src="slides/slide-31.png" width="3200" height="1800" alt="Slide 31: Judging range error" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>31 / 39 &nbsp; Judging range error</span><a href="slides/slide-31.png" target="_blank" rel="noopener" aria-label="Open slide 31 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 5 · RESULTS</p><p>Judging range error</p><p>RMSE</p><p>How big is the typical range error, as a % of the true range?</p><p>2σ coverage</p><p>Does the filter know how wrong its range is? How often the true range lands inside the ±2σ band it claims. Ideal: 95%.</p><p>31</p></div></details>
+  <figcaption><span>31 / 39 &nbsp; Judging range error</span></figcaption>
 </figure>
 <figure class="slide" id="slide-32">
   <a class="slide-image" href="slides/slide-32.png" target="_blank" rel="noopener" aria-label="Open slide 32 at full size: Every size variant on every behavior">
-    <img src="slides/slide-32.png" width="3200" height="1800" alt="Slide 32 of 39: Every size variant on every behavior" loading="lazy" decoding="async" />
+    <img src="slides/slide-32.png" width="3200" height="1800" alt="Slide 32: Every size variant on every behavior" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>32 / 39 &nbsp; Every size variant on every behavior</span><a href="slides/slide-32.png" target="_blank" rel="noopener" aria-label="Open slide 32 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 5 · RESULTS</p><p>Every size variant on every behavior</p><p>32</p></div></details>
+  <figcaption><span>32 / 39 &nbsp; Every size variant on every behavior</span></figcaption>
 </figure>
 <figure class="slide" id="slide-33">
   <a class="slide-image" href="slides/slide-33.png" target="_blank" rel="noopener" aria-label="Open slide 33 at full size: Claimed versus actual range error">
-    <img src="slides/slide-33.png" width="3200" height="1800" alt="Slide 33 of 39: Claimed versus actual range error" loading="lazy" decoding="async" />
+    <img src="slides/slide-33.png" width="3200" height="1800" alt="Slide 33: Claimed versus actual range error" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>33 / 39 &nbsp; Claimed versus actual range error</span><a href="slides/slide-33.png" target="_blank" rel="noopener" aria-label="Open slide 33 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 5 · RESULTS</p><p>Claimed versus actual range error</p><p>Top: the guess is right on average</p><p>Shaded band = what the filter claims. Dashed = what actually happened. Dashed is wider, so overconfident. 2σ coverage 77.8% (ideal 95%).</p><p>Bottom: the size guess is wrong</p><p>True size 0.60 m in every run. Errors sit below the band for about 20 s. Confident and wrong. Coverage 40.5%.</p><p>33</p></div></details>
+  <figcaption><span>33 / 39 &nbsp; Claimed versus actual range error</span></figcaption>
 </figure>
 <figure class="slide" id="slide-34">
   <a class="slide-image" href="slides/slide-34.png" target="_blank" rel="noopener" aria-label="Open slide 34 at full size: Measuring detector mistakes in sim">
-    <img src="slides/slide-34.png" width="3200" height="1800" alt="Slide 34 of 39: Measuring detector mistakes in sim" loading="lazy" decoding="async" />
+    <img src="slides/slide-34.png" width="3200" height="1800" alt="Slide 34: Measuring detector mistakes in sim" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>34 / 39 &nbsp; Measuring detector mistakes in sim</span><a href="slides/slide-34.png" target="_blank" rel="noopener" aria-label="Open slide 34 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 5 · RESULTS</p><p>Measuring detector mistakes in sim</p><p>34</p></div></details>
+  <figcaption><span>34 / 39 &nbsp; Measuring detector mistakes in sim</span></figcaption>
 </figure>
 <figure class="slide" id="slide-35">
   <a class="slide-image" href="slides/slide-35.png" target="_blank" rel="noopener" aria-label="Open slide 35 at full size: Accuracy falls with range">
-    <img src="slides/slide-35.png" width="3200" height="1800" alt="Slide 35 of 39: Accuracy falls with range" loading="lazy" decoding="async" />
+    <img src="slides/slide-35.png" width="3200" height="1800" alt="Slide 35: Accuracy falls with range" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>35 / 39 &nbsp; Accuracy falls with range</span><a href="slides/slide-35.png" target="_blank" rel="noopener" aria-label="Open slide 35 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 5 · RESULTS</p><p>Accuracy falls with range</p><p>35</p></div></details>
+  <figcaption><span>35 / 39 &nbsp; Accuracy falls with range</span></figcaption>
 </figure>
 <figure class="slide" id="slide-36">
   <a class="slide-image" href="slides/slide-36.png" target="_blank" rel="noopener" aria-label="Open slide 36 at full size: How wide does the sweep need to be?">
-    <img src="slides/slide-36.png" width="3200" height="1800" alt="Slide 36 of 39: How wide does the sweep need to be?" loading="lazy" decoding="async" />
+    <img src="slides/slide-36.png" width="3200" height="1800" alt="Slide 36: How wide does the sweep need to be?" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>36 / 39 &nbsp; How wide does the sweep need to be?</span><a href="slides/slide-36.png" target="_blank" rel="noopener" aria-label="Open slide 36 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 5 · RESULTS</p><p>How wide does the sweep need to be?</p><p>36</p></div></details>
+  <figcaption><span>36 / 39 &nbsp; How wide does the sweep need to be?</span></figcaption>
 </figure>
 <figure class="slide" id="slide-37">
   <a class="slide-image" href="slides/slide-37.png" target="_blank" rel="noopener" aria-label="Open slide 37 at full size: What failed">
-    <img src="slides/slide-37.png" width="3200" height="1800" alt="Slide 37 of 39: What failed" loading="lazy" decoding="async" />
+    <img src="slides/slide-37.png" width="3200" height="1800" alt="Slide 37: What failed" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>37 / 39 &nbsp; What failed</span><a href="slides/slide-37.png" target="_blank" rel="noopener" aria-label="Open slide 37 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 6 · LIMITATIONS</p><p>What failed</p><p>The other drone sidesteps</p><p>Jink: 47% RMS error. The filter claims ±4%, coverage 5%.</p><p>Wrong size prior</p><p>Drone is 0.60 m, not 0.35 m. Range ends about 8% short while the filter claims ±3%. Coverage 41%.</p><p>Overconfident everywhere</p><p>Dash, crossing, turn, orbit: 9 to 19% error but only 50 to 76% coverage.</p><p>Detector</p><p>Det-Fly recall 0.72, same site.</p><p>37</p></div></details>
+  <figcaption><span>37 / 39 &nbsp; What failed</span></figcaption>
 </figure>
 <figure class="slide" id="slide-38">
   <a class="slide-image" href="slides/slide-38.png" target="_blank" rel="noopener" aria-label="Open slide 38 at full size: What I would do next">
-    <img src="slides/slide-38.png" width="3200" height="1800" alt="Slide 38 of 39: What I would do next" loading="lazy" decoding="async" />
+    <img src="slides/slide-38.png" width="3200" height="1800" alt="Slide 38: What I would do next" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>38 / 39 &nbsp; What I would do next</span><a href="slides/slide-38.png" target="_blank" rel="noopener" aria-label="Open slide 38 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>PART 6 · LIMITATIONS</p><p>What I would do next</p><p>1</p><p>Test range on real flights, with a real camera on a real drone.</p><p>2</p><p>Measure real GPS/INS, gimbal error, detector error, and use it to set q and R better (look into adaptive and robust EKFs). The drift values here are my choice and the gimbal is ideal.</p><p>3</p><p>Handle a drone that sidesteps. The jink gives 47% error, and a higher process noise does not fix it.</p><p>4</p><p>Train and test the detector on data from a different site.</p><p>5</p><p>Let the other drone be anywhere. A first test on random paths: 27% error, coverage 21%. Steady velocity breaks when it keeps accelerating.</p><p>6</p><p>Account for the other drone&#x27;s orientation. It looks different from the side, the front and above, so its box width changes with the angle it faces.</p><p>38</p></div></details>
+  <figcaption><span>38 / 39 &nbsp; What I would do next</span></figcaption>
 </figure>
 <figure class="slide" id="slide-39">
   <a class="slide-image" href="slides/slide-39.png" target="_blank" rel="noopener" aria-label="Open slide 39 at full size: Questions">
-    <img src="slides/slide-39.png" width="3200" height="1800" alt="Slide 39 of 39: Questions" loading="lazy" decoding="async" />
+    <img src="slides/slide-39.png" width="3200" height="1800" alt="Slide 39: Questions" loading="lazy" decoding="async" />
   </a>
-  <figcaption><span>39 / 39 &nbsp; Questions</span><a href="slides/slide-39.png" target="_blank" rel="noopener" aria-label="Open slide 39 at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript"><p>Questions</p><p>39</p></div></details>
+  <figcaption><span>39 / 39 &nbsp; Questions</span></figcaption>
 </figure>
 </main>
 <footer><a href="/#projects">← Back to projects</a></footer>

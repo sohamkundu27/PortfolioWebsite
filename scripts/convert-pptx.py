@@ -47,12 +47,6 @@ def read_deck(source):
             target = targets[slide_id.get(f"{{{NS['r']}}}id")]
             name = posixpath.normpath(posixpath.join("ppt", target)).lstrip("/")
             slide = ET.fromstring(package.read(name))
-            # DrawingML paragraphs contain run properties as well as text.
-            paragraphs = [
-                "".join(t.text or "" for t in p.findall(".//a:t", NS)).strip()
-                for p in slide.findall(".//a:p", NS)
-            ]
-            paragraphs = [p for p in paragraphs if p]
             title_candidates = []
             for shape in slide.findall(".//p:sp", NS):
                 text = " ".join(t.text or "" for t in shape.findall(".//a:t", NS)).strip()
@@ -62,7 +56,7 @@ def read_deck(source):
                 if text:
                     title_candidates.append((is_title, max(sizes, default=0), text))
             title = max(title_candidates, key=lambda item: item[:2])[2] if title_candidates else f"Slide {len(slides) + 1}"
-            slides.append({"title": title, "text": paragraphs})
+            slides.append({"title": title})
         return int(size.get("cx")), int(size.get("cy")), slides
 
 
@@ -76,13 +70,11 @@ def render_slide(slide, number, total):
     title = html.escape(slide["title"])
     src = html.escape(slide["file"], quote=True)
     loading = 'loading="eager" fetchpriority="high"' if number == 1 else 'loading="lazy"'
-    paragraphs = "".join(f"<p>{html.escape(text)}</p>" for text in slide["text"])
     return f'''<figure class="slide" id="slide-{number}">
   <a class="slide-image" href="{src}" target="_blank" rel="noopener" aria-label="Open slide {number} at full size: {title}">
-    <img src="{src}" width="{slide['width']}" height="{slide['height']}" alt="Slide {number} of {total}: {title}" {loading} decoding="async" />
+    <img src="{src}" width="{slide['width']}" height="{slide['height']}" alt="Slide {number}: {title}" {loading} decoding="async" />
   </a>
-  <figcaption><span>{number:02d} / {total:02d} &nbsp; {title}</span><a href="{src}" target="_blank" rel="noopener" aria-label="Open slide {number} at full size">Full size ↗</a></figcaption>
-  <details><summary>Slide text</summary><div class="transcript">{paragraphs}</div></details>
+  <figcaption><span>{number:02d} / {total:02d} &nbsp; {title}</span></figcaption>
 </figure>'''
 
 
