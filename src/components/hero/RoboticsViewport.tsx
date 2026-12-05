@@ -123,7 +123,7 @@ export function RoboticsViewport() {
       const distance = bounds.height - window.innerHeight;
       // On desktop the hero is pinned briefly. On shorter screens, progress
       // through the same phases as the viewport moves up the page.
-      const pinned = !compact.matches && window.innerHeight >= 650 && !reduced.matches;
+      const pinned = !compact.matches && window.innerHeight >= 688 && !reduced.matches;
       const progress = pinned
         ? -bounds.top / Math.max(1, distance)
         : -bounds.top / Math.max(1, viewport!.clientHeight);
@@ -172,6 +172,11 @@ export function RoboticsViewport() {
     function onPointerMove(event: PointerEvent) {
       if (event.pointerType !== "mouse" || paused.current) return;
       const bounds = viewport!.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right ||
+          event.clientY < bounds.top || event.clientY > bounds.bottom) {
+        releasePointer();
+        return;
+      }
       engine?.point((event.clientX - bounds.left) / bounds.width * 2 - 1, 1 - (event.clientY - bounds.top) / bounds.height * 2);
     }
 
@@ -200,8 +205,8 @@ export function RoboticsViewport() {
     window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("visibilitychange", sync);
     reduced.addEventListener("change", onMotionPreference);
-    viewport.addEventListener("pointermove", onPointerMove);
-    viewport.addEventListener("pointerleave", releasePointer);
+    hero.addEventListener("pointermove", onPointerMove);
+    hero.addEventListener("pointerleave", releasePointer);
     canvas.addEventListener("webglcontextlost", onContextLost);
     canvas.addEventListener("webglcontextrestored", onContextRestored);
     updateScroll();
@@ -216,8 +221,8 @@ export function RoboticsViewport() {
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("visibilitychange", sync);
       reduced.removeEventListener("change", onMotionPreference);
-      viewport.removeEventListener("pointermove", onPointerMove);
-      viewport.removeEventListener("pointerleave", releasePointer);
+      hero.removeEventListener("pointermove", onPointerMove);
+      hero.removeEventListener("pointerleave", releasePointer);
       canvas.removeEventListener("webglcontextlost", onContextLost);
       canvas.removeEventListener("webglcontextrestored", onContextRestored);
       setPlayback.current = () => {};
@@ -234,20 +239,6 @@ export function RoboticsViewport() {
   const active = PHASES[phase];
   return (
     <div className={styles.instrument} data-phase={active.id}>
-      <div className={styles.instrumentHeader}>
-        <span>Autonomy sequence</span>
-        <button
-          type="button"
-          className={`${styles.playback} focus-ring`}
-          onClick={togglePause}
-          aria-label={isPaused ? "Play particle animation" : "Pause particle animation"}
-          hidden={!ready}
-        >
-          {isPaused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}
-          {isPaused ? "Play" : "Pause"}
-        </button>
-      </div>
-
       <div className={styles.viewport} ref={stage} data-renderer={ready ? "webgl" : "poster"}>
         <div className={styles.visual} aria-hidden="true">
           {!ready && (
@@ -255,33 +246,44 @@ export function RoboticsViewport() {
               src={`/images/robotics/${active.id}.webp`}
               alt=""
               fill
-              sizes="(min-width: 1100px) 840px, (min-width: 768px) 60vw, 100vw"
+              sizes="(min-width: 1200px) 960px, 100vw"
               className={styles.poster}
               priority={phase === 0}
             />
           )}
           <canvas className={styles.canvas} ref={surface} />
         </div>
-        <div className={styles.reticle} aria-hidden="true"><i /><i /><i /><i /></div>
-        <div className={styles.readout}>
-          <span className={styles.form}>{active.form}</span>
-          <span className={styles.telemetry}>{active.telemetry}</span>
-        </div>
       </div>
 
-      <div className={styles.phases} role="group" aria-label="Autonomy phase">
-        {PHASES.map(({ id, label }, index) => (
+      <div className={styles.controls}>
+        <div className={styles.readout}>
+          <span className={styles.telemetry}>{active.form} · {active.telemetry}</span>
           <button
-            key={id}
             type="button"
-            className={`${styles.phase} focus-ring`}
-            aria-pressed={index === phase}
-            onClick={() => select(index)}
+            className={`${styles.playback} focus-ring`}
+            onClick={togglePause}
+            aria-label={isPaused ? "Play particle animation" : "Pause particle animation"}
+            hidden={!ready}
           >
-            <span aria-hidden="true">0{index + 1}</span>
-            {label}
+            {isPaused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}
+            {isPaused ? "Play" : "Pause"}
           </button>
-        ))}
+        </div>
+
+        <div className={styles.phases} role="group" aria-label="Autonomy phase">
+          {PHASES.map(({ id, label }, index) => (
+            <button
+              key={id}
+              type="button"
+              className={`${styles.phase} focus-ring`}
+              aria-pressed={index === phase}
+              onClick={() => select(index)}
+            >
+              <span aria-hidden="true">0{index + 1}</span>
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );
