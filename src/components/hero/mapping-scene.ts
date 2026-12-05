@@ -231,8 +231,11 @@ function projection(width: number, height: number, compact: boolean, m: readonly
   const widthFrac = compact ? 0.92 : 0.80;
   const heightFrac = compact ? 0.72 : 0.82;
   const scale = Math.min((width * widthFrac) / (maxX - minX), (height * heightFrac) / (maxY - minY));
+  // Biased left of true center so the city and drone clear the headshot
+  // column on the right without needing to shrink the scene.
+  const centerXFrac = compact ? 0.5 : 0.44;
   const center = {
-    x: width / 2 - scale * (minX + maxX) / 2,
+    x: width * centerXFrac - scale * (minX + maxX) / 2,
     y: height / 2 + scale * (minY + maxY) / 2,
   };
   return {

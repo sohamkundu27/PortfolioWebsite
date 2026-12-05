@@ -47,14 +47,14 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="relative ml-auto w-full max-w-[300px]" data-hero-foreground="headshot">
+        <div className="relative ml-auto w-full max-w-[340px]" data-hero-foreground="headshot">
           <div className="corner-frame is-active relative aspect-[4/5] w-full border border-hairline bg-surface">
             <div className="absolute inset-0 overflow-hidden">
               <Image
                 src={person.headshot}
                 alt="Soham Kundu"
                 fill
-                sizes="300px"
+                sizes="340px"
                 className="object-cover grayscale-[0.15]"
                 priority
               />
