@@ -36,7 +36,7 @@ export type Step =
   | { kind: "act"; destination: number }
   | { kind: "return" }
   | { kind: "reset" };
-type Status = { phase: number; step: Step };
+type Status = { phase: number; step: Step; drone: Screen };
 export type Rect = { left: number; top: number; right: number; bottom: number };
 type View = { phase: number; waypoint: number; progress: number; ground: Ground; altitude: number; complete: boolean };
 type Footprint = { center: Ground; halfX: number; halfZ: number; rotation: number };
@@ -604,7 +604,7 @@ export function createMappingScene(canvas: HTMLCanvasElement, size: SceneSize, s
     ctx.restore();
     const mappedPct = Math.round(100 * mapped / buildingShapes.length);
     const cars = carsInFootprint(city, time, footprint);
-    return { phase: view.phase, step: stepFor(view, time, cars, mappedPct) };
+    return { phase: view.phase, step: stepFor(view, time, cars, mappedPct), drone };
   }
 
   return { render };

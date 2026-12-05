@@ -66,6 +66,8 @@ export function DroneMapping({ cameraMatrix }: { cameraMatrix: readonly number[]
         const result = renderer.render(elapsed);
         if (layer!.dataset.live !== "true") layer!.dataset.live = "true";
         if (legend!.dataset.phase !== String(result.phase)) legend!.dataset.phase = String(result.phase);
+        legend!.style.setProperty("--drone-x", `${result.drone.x}px`);
+        legend!.style.setProperty("--drone-y", `${result.drone.y}px`);
         frame = requestAnimationFrame(tick);
       }
     }
@@ -85,6 +87,8 @@ export function DroneMapping({ cameraMatrix }: { cameraMatrix: readonly number[]
         if (!desktop.matches || reduce.matches) {
           layer!.dataset.live = "false";
           legend!.dataset.phase = "2";
+          legend!.style.removeProperty("--drone-x");
+          legend!.style.removeProperty("--drone-y");
           resized = true;
         }
         return;
@@ -146,6 +150,7 @@ export function DroneMapping({ cameraMatrix }: { cameraMatrix: readonly number[]
       <div className={styles.fade} aria-hidden="true" />
       <div className={styles.hud} ref={hud} data-phase="2" aria-hidden="true">
         <div className={styles.legend}>
+          <span>DRONE</span>
           {LEGEND.map((label, index) => <span key={label} data-step={index}>0{index + 1} {label}</span>)}
         </div>
       </div>
