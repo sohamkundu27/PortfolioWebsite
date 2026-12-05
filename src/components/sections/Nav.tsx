@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
+import styles from "./nav.module.css";
 
 const NAV_ITEMS = [
   { id: "experience", label: "Experience" },
@@ -33,12 +34,12 @@ export function Nav() {
       }`}
     >
       <nav className="max-w-content mx-auto px-5 sm:px-8 h-16 flex items-center justify-end">
-        <div className="hidden md:flex items-center gap-8 font-mono text-xs tracking-[0.14em] uppercase">
+        <div className="hidden md:flex items-center gap-3 font-mono text-xs tracking-[0.14em] uppercase">
           {NAV_ITEMS.map((item) => (
             <button
               key={item.id}
               onClick={() => scrollTo(item.id)}
-              className="focus-ring text-muted hover:text-accent-text transition-colors duration-200"
+              className={`focus-ring ${styles.item}`}
             >
               {item.label}
             </button>
@@ -46,7 +47,7 @@ export function Nav() {
         </div>
 
         <button
-          className="md:hidden focus-ring text-[var(--text)]"
+          className="md:hidden focus-ring text-accent-text"
           onClick={() => setOpen((o) => !o)}
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
@@ -61,7 +62,7 @@ export function Nav() {
             <button
               key={item.id}
               onClick={() => scrollTo(item.id)}
-              className="focus-ring block w-full text-left px-5 py-4 border-b border-hairline text-muted hover:text-accent-text"
+              className={`focus-ring block ${styles.item} ${styles.mobileItem}`}
             >
               {item.label}
             </button>

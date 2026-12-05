@@ -1,0 +1,67 @@
+.item {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 0.55rem 0.7rem;
+  color: #79b5ff;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+
+.item::before,
+.item::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+}
+
+.item::before {
+  z-index: -1;
+  background: linear-gradient(90deg, transparent 20%, #3d8bff22 64%, #94d8ff 68%, transparent 70%);
+  opacity: 0;
+  transform: translateX(-100%);
+}
+
+.item::after {
+  inset: 4px;
+  border-inline: 1px solid #69adff;
+  background: linear-gradient(#69adff, #69adff) left top / 6px 1px no-repeat,
+    linear-gradient(#69adff, #69adff) left bottom / 6px 1px no-repeat,
+    linear-gradient(#69adff, #69adff) right top / 6px 1px no-repeat,
+    linear-gradient(#69adff, #69adff) right bottom / 6px 1px no-repeat;
+  opacity: 0;
+  transform: scaleX(1.08);
+  transition: opacity 160ms ease, transform 220ms ease;
+}
+
+.item:is(:hover, :focus-visible, :active) {
+  background-color: #3d8bff12;
+  color: #d3ebff;
+}
+
+.item:is(:hover, :focus-visible, :active)::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .item:is(:hover, :focus-visible)::before {
+    animation: scan 460ms ease-out both;
+  }
+}
+
+@keyframes scan {
+  25% { opacity: 0.7; }
+  100% { opacity: 0; transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item, .item::after { transition: none; }
+}
+
+.mobileItem {
+  width: 100%;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--hairline);
+  text-align: left;
+}
