@@ -7,6 +7,9 @@ import styles from "./replay.module.css";
 const WIDTH = 640;
 const HEIGHT = 310;
 const GRAPH_Y = [205, 148, 168, 97, 143, 89, 117];
+const LABEL_WIDTH = 192;
+const LABEL_HEIGHT = 54;
+const LABEL_GAP = 19;
 type Point = { x: number; y: number };
 
 function controlPoints(points: Point[], index: number) {
@@ -86,11 +89,12 @@ export function PoseGraph({ replay, cursor, active, onSelect }: {
                 data-hovered={index === hoveredEdge}
                 onPointerEnter={() => setHoveredEdge(index)}
                 onPointerLeave={() => setHoveredEdge(null)}
-              ><title>{`${left.shortName} ↔ ${right.shortName}: ${tags.join(", ")}`}</title></path>
+              ><title>{`${left.company} ↔ ${right.company}: ${tags.join(", ")}`}</title></path>
             ))}
             {replay.roles.map((role, index) => {
               const { x, y } = points[index];
               const selected = active?.id === role.id;
+              const above = index % 2 === 1;
               return (
                 <g key={role.id} className={styles.node} data-active={selected} data-scheduled={role.scheduled}>
                   <path d={`M${x} 266v5`} className={styles.graphAxis} />
@@ -98,7 +102,16 @@ export function PoseGraph({ replay, cursor, active, onSelect }: {
                   <ellipse cx={x} cy={y} rx="23" ry="13" transform={`rotate(-21 ${x} ${y})`} className={styles.uncertainty} />
                   {selected && <circle cx={x} cy={y} r="13" className={styles.nodePulse} />}
                   <circle cx={x} cy={y} r="5" className={styles.nodeCenter} />
-                  <text x={x} y={y + 32} textAnchor="middle" className={styles.nodeLabel}>{role.shortName}</text>
+                  <foreignObject
+                    x={Math.max(0, Math.min(x - LABEL_WIDTH / 2, WIDTH - LABEL_WIDTH))}
+                    y={above ? y - LABEL_GAP - LABEL_HEIGHT : y + LABEL_GAP}
+                    width={LABEL_WIDTH}
+                    height={LABEL_HEIGHT}
+                  >
+                    <div className={styles.nodeLabelSlot} data-above={above}>
+                      <span className={styles.nodeLabel}>{role.company}</span>
+                    </div>
+                  </foreignObject>
                 </g>
               );
             })}
@@ -120,14 +133,14 @@ export function PoseGraph({ replay, cursor, active, onSelect }: {
             />
           ))}
           {edge && <div className={styles.edgeTooltip}>
-            <strong>{edge.left.shortName} ↔ {edge.right.shortName}</strong>
+            <strong>{edge.left.company} ↔ {edge.right.company}</strong>
             <span>{edge.tags.join(" · ")}</span>
           </div>}
         </div>
         <details className={styles.edgeList}>
           <summary className="focus-ring"><span aria-hidden="true" />View shared tags</summary>
           <ul>{replay.edges.map(({ left, right, tags }) => (
-            <li key={`${left.id}-${right.id}`}><strong>{left.shortName} ↔ {right.shortName}</strong> · {tags.join(", ")}</li>
+            <li key={`${left.id}-${right.id}`}><strong>{left.company} ↔ {right.company}</strong> · {tags.join(", ")}</li>
           ))}</ul>
         </details>
       </div>

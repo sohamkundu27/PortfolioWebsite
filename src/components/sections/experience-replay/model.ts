@@ -9,18 +9,7 @@ export const TOPICS = ["/research", "/industry", "/founder"] as const;
 export type Topic = (typeof TOPICS)[number];
 
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
-const SHORT_NAMES: Record<string, string> = {
-  "wisc-auto": "Wisconsin Auto.",
-  compoptics: "Comp. Optics",
-  bcbs: "BCBS",
-  fipet: "FiPet",
-  honeywell: "Honeywell",
-  wision: "WISION Lab",
-  perseus: "Perseus",
-};
-
 export interface ReplayRole extends ExperienceItem {
-  shortName: string;
   ordinal: number;
   from: number;
   until: number;
@@ -78,7 +67,7 @@ export function buildReplay(now: number) {
       const row = availableRow === -1 ? laneEnds.length : availableRow;
       laneEnds[row] = until;
 
-      return { ...item, shortName: SHORT_NAMES[item.id] ?? item.company, ordinal, from, until, topic, row, scheduled: from > now };
+      return { ...item, ordinal, from, until, topic, row, scheduled: from > now };
     });
 
   const first = roles[0].from;

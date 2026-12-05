@@ -2,7 +2,7 @@
   --replay-line: color-mix(in srgb, var(--muted) 24%, var(--hairline));
   --replay-blue: color-mix(in srgb, var(--accent) 13%, var(--surface));
   --axis-height: 46px;
-  --lane-height: 42px;
+  --lane-height: 84px;
   --inspector-height: 22rem;
   padding: 4.5rem 0;
   scroll-margin-top: 3.75rem;
@@ -225,6 +225,7 @@
 .plot {
   position: relative;
   min-width: 0;
+  container-type: inline-size;
   isolation: isolate;
   background: var(--bg);
 }
@@ -264,11 +265,13 @@
 }
 
 .lane {
+  --lane-fill: var(--bg);
   position: relative;
   border-bottom: 1px solid var(--hairline);
 }
 
 .lane:nth-of-type(even) {
+  --lane-fill: color-mix(in srgb, var(--surface) 48%, var(--bg));
   background: color-mix(in srgb, var(--surface) 48%, transparent);
 }
 
@@ -276,7 +279,6 @@
   position: absolute;
   top: calc(var(--bar-row) * var(--lane-height) + 4px);
   height: calc(var(--lane-height) - 8px);
-  padding-right: 1px;
 }
 
 .barPosition:focus-within,
@@ -285,33 +287,73 @@
 }
 
 .roleBar {
+  --bar-fill: var(--surface);
+  --bar-border: var(--replay-line);
+  --bar-padding: 0.5rem;
+  --bar-gap: 0.5rem;
+  --label-edge: calc(var(--bar-width) - var(--bar-padding) - var(--bar-gap) - 32px);
+  --label-direction: to right;
+  position: absolute;
+  left: 0;
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  width: 100%;
+  gap: var(--bar-gap);
+  width: max-content;
+  min-width: 100%;
+  max-width: calc(100% + var(--label-space) - 6px);
   height: 100%;
-  padding: 0 0.32rem;
-  border: 1px solid var(--replay-line);
-  background: var(--surface);
+  padding: 0 var(--bar-padding);
   text-align: left;
 }
 
+.roleBar::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--bar-width);
+  border: 1px solid var(--bar-border);
+  background: var(--bar-fill);
+  content: "";
+}
+
+/* Only visible when the label uses space beyond the dated rectangle. */
+.roleBar::after {
+  position: absolute;
+  inset: auto 0 5px var(--bar-width);
+  height: 1px;
+  background: var(--replay-line);
+  content: "";
+}
+
+[data-label-end="true"] > .roleBar {
+  --label-direction: to left;
+  right: 0;
+  left: auto;
+  flex-direction: row-reverse;
+}
+
+[data-label-end="true"] > .roleBar::before { right: 0; left: auto; }
+[data-label-end="true"] > .roleBar::after { right: var(--bar-width); left: 0; }
+
 .roleBar:hover {
-  border-color: var(--muted);
+  --bar-border: var(--muted);
 }
 
 .barText {
+  position: relative;
   min-width: 0;
-  font-size: 0.65rem;
-  line-height: 1.07;
-}
-
-.barText > span {
-  display: block;
+  display: grid;
+  gap: 2px;
+  z-index: 2;
+  /* Keep the text clear of the playhead while matching the surfaces below it. */
+  background: linear-gradient(var(--label-direction), var(--bar-fill) var(--label-edge), var(--lane-fill) 0);
+  line-height: 1;
 }
 
 .scheduled {
-  margin-top: 0.2rem;
+  position: absolute;
+  right: var(--bar-padding);
+  bottom: 6px;
+  z-index: 2;
   color: var(--accent-text);
   font-size: 0.55rem;
   letter-spacing: 0.045em;
@@ -320,32 +362,44 @@
 .logo {
   position: relative;
   display: block;
-  width: 22px;
-  height: 22px;
+  width: 32px;
+  height: 32px;
   flex: 0 0 auto;
   overflow: hidden;
   border: 1px solid var(--hairline);
-  filter: grayscale(100%);
-  opacity: 0.78;
 }
 
 .logoCard {
   background: #f6f4ef;
 }
 
-[data-active="true"] > .roleBar,
+.roleBar .logo { z-index: 2; }
+
+.barCompany,
+.nodeLabel,
+.mobileRoleText strong {
+  color: var(--text);
+  font-family: var(--font-headline);
+  font-weight: 600;
+  text-transform: uppercase;
+  text-wrap: balance;
+  letter-spacing: 0.02em;
+}
+
+.barCompany { font-size: 20px; }
+.barRole { color: var(--muted); font-size: 12px; }
+
+[data-active="true"] > .roleBar {
+  --bar-fill: var(--replay-blue);
+  --bar-border: var(--accent-text);
+}
+
 [data-active="true"] > .miniBar {
   border-color: var(--accent-text);
   background: var(--replay-blue);
 }
 
-[data-active="true"] > .roleBar .logo,
-[data-active="true"] > .mobileRole .logo {
-  filter: none;
-  opacity: 1;
-}
-
-[data-scheduled="true"] > .roleBar,
+[data-scheduled="true"] > .roleBar::before,
 [data-scheduled="true"] > .miniBar {
   border-style: dashed;
 }
@@ -392,15 +446,16 @@
 .nowLine,
 .playheadLine {
   top: 0;
-  z-index: 2;
   pointer-events: none;
 }
 
 .nowLine {
+  z-index: -1;
   border-left: 1px dashed var(--muted);
 }
 
 .playheadLine {
+  z-index: 1;
   border-left: 1px solid var(--accent-text);
   box-shadow: 0 0 7px rgba(var(--accent-rgb), 0.65);
 }
@@ -548,7 +603,7 @@
 
 .graphPlot {
   position: relative;
-  max-width: 36.9rem;
+  max-width: 40rem;
   margin: 0 auto;
 }
 
@@ -627,14 +682,30 @@
   to { opacity: 0; transform: scale(1.6); }
 }
 
-.nodeLabel,
 .graphTick {
   fill: var(--muted);
   font-size: 12px;
 }
 
+.nodeLabelSlot {
+  display: flex;
+  height: 100%;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.nodeLabelSlot[data-above="true"] { align-items: flex-end; }
+
+.nodeLabel {
+  padding: 3px 5px;
+  background: var(--bg);
+  font-size: 15px;
+  line-height: 1.05;
+  text-align: center;
+}
+
 .node[data-active="true"] .nodeLabel {
-  fill: var(--accent-text);
+  color: var(--accent-text);
 }
 
 .robot {
@@ -698,21 +769,9 @@
   .section { --inspector-height: 24rem; }
   .details { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .timelineBody { grid-template-columns: 6rem minmax(0, 1fr); }
-  .barText { font-size: 0.59rem; }
-  .roleBar { gap: 0.2rem; padding-inline: 0.2rem; }
-  .roleBar .logo { width: 17px; height: 17px; }
-  .scheduled { font-size: 0.5rem; }
-}
-
-@media (min-width: 961px) and (max-width: 1179px) {
-  .roleBar { gap: 0.25rem; padding-inline: 0.25rem; }
-  .roleBar .logo { width: 18px; height: 18px; }
-}
-
-@media (min-width: 768px) and (max-width: 960px) {
-  .roleBar { flex-direction: column; justify-content: center; gap: 0.1rem; text-align: center; }
-  .roleBar .logo { width: 11px; height: 11px; }
-  .scheduled { margin-top: 0.08rem; }
+  .roleBar { --bar-gap: 0.25rem; --bar-padding: 0.3rem; }
+  .barCompany { font-size: 18px; }
+  .barRole { font-size: 10px; }
 }
 
 @media (max-width: 767px) {
@@ -750,6 +809,7 @@
   .miniBar {
     display: block;
     height: 100%;
+    margin-right: 1px;
     border: 1px solid var(--replay-line);
     background: var(--surface);
   }
@@ -820,7 +880,6 @@
     text-align: left;
   }
 
-  .mobileRole .logo { width: 28px; height: 28px; }
   .mobileRoleText {
     display: grid;
     flex: 1;
@@ -832,9 +891,7 @@
   }
 
   .mobileRoleText strong {
-    color: var(--text);
-    font-size: 0.68rem;
-    font-weight: 600;
+    font-size: 18px;
   }
 
   .mobileDates { color: var(--accent-text); }
