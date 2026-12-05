@@ -1,377 +1,146 @@
 #!/usr/bin/env python3
-"""Convert docs/drone-range-ekf-presentation.pptx into a static, scrollable HTML
-viewer at public/presentations/drone-range-ekf/index.html.
+"""Build the drone EKF HTML viewer from unchanged PowerPoint PNG exports.
 
-Reads absolute shape geometry (EMU) from the pptx and re-expresses it as
-percentages of slide width/height, so the deck can be rendered as a stack of
-aspect-ratio-locked <section> elements that scale fluidly with the viewport
-(no canvas, no screenshots, no LibreOffice dependency).
+In Microsoft PowerPoint, open PDpresentation.pptx, then File > Export:
+PNG, Save Every Slide, Width 3200, Height 1800.
 
-Two things that aren't obvious if you're re-deriving this:
-- The deck's only two fonts are Inter (body) and Space Grotesk (headings/
-  labels). Forcing everything into one page-wide font (e.g. a mono font to
-  match the site) makes headings wrap to an extra line and visually collide
-  with whatever shape sits below them, since sibling shapes are positioned
-  independently at their original pptx coordinates. Per-run font-family must
-  match the source run's typeface.
-- GraphicFrame table shapes are NOT text frames (shape.has_text_frame is
-  False for them) and were silently skipped by an earlier version of this
-  script, which produced slides whose table was simply missing. Check
-  shape.has_table explicitly.
+Import that export (no third-party Python packages required):
+    npm run convert-pptx -- --images /path/to/exported-slides
 
-Rerun after replacing the source .pptx:
-    python3 scripts/convert-pptx.py
+Without --images, rebuild HTML from the checked-in images and manifest.
+The source deck and every PNG must still match the recorded SHA-256 hashes.
+This deliberately never attempts to reconstruct PowerPoint geometry in HTML.
 """
+import argparse
+import hashlib
 import html
-import os
-from pptx import Presentation
-from pptx.enum.shapes import MSO_SHAPE_TYPE
+import json
+from pathlib import Path
+import posixpath
+import re
+import struct
+import xml.etree.ElementTree as ET
+from zipfile import ZipFile
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "docs", "drone-range-ekf-presentation.pptx")
-OUT_DIR = os.path.join(ROOT, "public", "presentations", "drone-range-ekf")
-MEDIA_DIR = os.path.join(OUT_DIR, "media")
-
-os.makedirs(MEDIA_DIR, exist_ok=True)
-
-prs = Presentation(SRC)
-SLIDE_W = prs.slide_width
-SLIDE_H = prs.slide_height
-
-FONT_CSS = {
-    "Space Grotesk": "'Space Grotesk', sans-serif",
-    "Inter": "'Inter', sans-serif",
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "public/presentations/drone-range-ekf"
+NS = {
+    "a": "http://schemas.openxmlformats.org/drawingml/2006/main",
+    "p": "http://schemas.openxmlformats.org/presentationml/2006/main",
+    "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
 }
-DEFAULT_FONT = FONT_CSS["Inter"]
 
 
-def pct(value, total):
-    return round(value / total * 100, 3)
+def sha256(data):
+    return hashlib.sha256(data).hexdigest()
 
 
-def emu_to_pt(value):
-    return value / 12700.0
+def read_deck(source):
+    """Read presentation order and accessible text, never slide geometry."""
+    with ZipFile(source) as package:
+        presentation = ET.fromstring(package.read("ppt/presentation.xml"))
+        size = presentation.find("p:sldSz", NS)
+        relationships = ET.fromstring(package.read("ppt/_rels/presentation.xml.rels"))
+        targets = {rel.get("Id"): rel.get("Target") for rel in relationships}
+        slides = []
+        for slide_id in presentation.findall("p:sldIdLst/p:sldId", NS):
+            target = targets[slide_id.get(f"{{{NS['r']}}}id")]
+            name = posixpath.normpath(posixpath.join("ppt", target)).lstrip("/")
+            slide = ET.fromstring(package.read(name))
+            # DrawingML paragraphs contain run properties as well as text.
+            paragraphs = [
+                "".join(t.text or "" for t in p.findall(".//a:t", NS)).strip()
+                for p in slide.findall(".//a:p", NS)
+            ]
+            paragraphs = [p for p in paragraphs if p]
+            title_candidates = []
+            for shape in slide.findall(".//p:sp", NS):
+                text = " ".join(t.text or "" for t in shape.findall(".//a:t", NS)).strip()
+                sizes = [int(node.get("sz")) for node in shape.iter() if node.get("sz")]
+                placeholder = shape.find("p:nvSpPr/p:nvPr/p:ph", NS)
+                is_title = placeholder is not None and placeholder.get("type") in ("title", "ctrTitle")
+                if text:
+                    title_candidates.append((is_title, max(sizes, default=0), text))
+            title = max(title_candidates, key=lambda item: item[:2])[2] if title_candidates else f"Slide {len(slides) + 1}"
+            slides.append({"title": title, "text": paragraphs})
+        return int(size.get("cx")), int(size.get("cy")), slides
 
 
-def color_css(color_format):
-    try:
-        if color_format.type is not None and color_format.rgb is not None:
-            return f"#{color_format.rgb}"
-    except (AttributeError, TypeError, KeyError):
-        pass
-    return None
+def png_size(data):
+    if data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR":
+        raise ValueError("Expected an original PNG export from PowerPoint")
+    return struct.unpack(">II", data[16:24])
 
 
-def para_bullet_prefix(para):
-    pPr = para._pPr
-    if pPr is None:
-        return ""
-    bu_char = pPr.find("{http://schemas.openxmlformats.org/drawingml/2006/main}buChar")
-    if bu_char is not None:
-        return (bu_char.get("char") or "•") + " "
-    return ""
+def render_slide(slide, number, total):
+    title = html.escape(slide["title"])
+    src = html.escape(slide["file"], quote=True)
+    loading = 'loading="eager" fetchpriority="high"' if number == 1 else 'loading="lazy"'
+    paragraphs = "".join(f"<p>{html.escape(text)}</p>" for text in slide["text"])
+    return f'''<figure class="slide" id="slide-{number}">
+  <a class="slide-image" href="{src}" target="_blank" rel="noopener" aria-label="Open slide {number} at full size: {title}">
+    <img src="{src}" width="{slide['width']}" height="{slide['height']}" alt="Slide {number} of {total}: {title}" {loading} decoding="async" />
+  </a>
+  <figcaption><span>{number:02d} / {total:02d} &nbsp; {title}</span><a href="{src}" target="_blank" rel="noopener" aria-label="Open slide {number} at full size">Full size ↗</a></figcaption>
+  <details><summary>Slide text</summary><div class="transcript">{paragraphs}</div></details>
+</figure>'''
 
 
-def render_text_frame(tf):
-    parts = []
-    for para in tf.paragraphs:
-        align = {1: "center", 2: "right", 3: "justify"}.get(int(para.alignment) if para.alignment else 0, "left")
-        prefix = para_bullet_prefix(para)
-        runs_html = []
-        if prefix:
-            runs_html.append(f"<span>{prefix}</span>")
-        for run in para.runs:
-            text = html.escape(run.text).replace("\n", "<br/>")
-            if not text:
-                continue
-            styles = []
-            size = run.font.size
-            if size:
-                cqw = round(emu_to_pt(size.emu if hasattr(size, "emu") else size) * (96 / 72) / 1280 * 100, 4)
-                styles.append(f"font-size:calc({cqw} * 1cqw)")
-            if run.font.bold:
-                styles.append("font-weight:700")
-            if run.font.italic:
-                styles.append("font-style:italic")
-            typeface = None
-            try:
-                typeface = run.font.name
-            except Exception:
-                pass
-            styles.append(f"font-family:{FONT_CSS.get(typeface, DEFAULT_FONT)}")
-            col = color_css(run.font.color) if run.font.color else None
-            if col:
-                styles.append(f"color:{col}")
-            style_attr = f' style="{";".join(styles)}"' if styles else ""
-            runs_html.append(f"<span{style_attr}>{text}</span>")
-        if runs_html:
-            parts.append(f'<p style="text-align:{align}">{"".join(runs_html)}</p>')
-    return "\n".join(parts)
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--images", type=Path, help="Folder containing PowerPoint's Slide1.png, Slide2.png, etc.")
+    parser.add_argument("--source", type=Path, default=ROOT / "PDpresentation.pptx" if (ROOT / "PDpresentation.pptx").exists() else ROOT / "docs/drone-range-ekf-presentation.pptx")
+    args = parser.parse_args()
+    source_hash = sha256(args.source.read_bytes())
+    slide_width, slide_height, metadata = read_deck(args.source)
+    manifest_file = OUT / "manifest.json"
+
+    if args.images:
+        exports = {}
+        for file in args.images.iterdir():
+            match = re.fullmatch(r"slide\s*(\d+)\.png", file.name, re.IGNORECASE)
+            if match:
+                number = int(match.group(1))
+                if number in exports:
+                    raise ValueError(f"Duplicate slide export: {number}")
+                exports[number] = file
+        expected = set(range(1, len(metadata) + 1))
+        if set(exports) != expected:
+            raise ValueError(f"Expected exactly slides 1–{len(metadata)}; missing {sorted(expected - set(exports))}, unexpected {sorted(set(exports) - expected)}")
+
+        # Validate the entire export before changing the published assets.
+        prepared = []
+        for number, slide in enumerate(metadata, start=1):
+            data = exports[number].read_bytes()
+            width, height = png_size(data)
+            if width < 1920 or abs(width / height - slide_width / slide_height) > 0.001:
+                raise ValueError(f"Slide {number}: export at full slide aspect ratio, at least 1920 pixels wide")
+            prepared.append((data, {**slide, "file": f"slides/slide-{number:02d}.png", "width": width, "height": height, "sha256": sha256(data)}))
+        (OUT / "slides").mkdir(parents=True, exist_ok=True)
+        for data, slide in prepared:
+            (OUT / slide["file"]).write_bytes(data)
+        manifest = {"source_sha256": source_hash, "renderer": "Microsoft PowerPoint native PNG export", "slides": [slide for _, slide in prepared]}
+        manifest_file.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    else:
+        if not manifest_file.exists():
+            parser.error("Export slides from PowerPoint first, then pass --images /path/to/export")
+        manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+        if manifest["source_sha256"] != source_hash:
+            parser.error("The PowerPoint changed. Export it again and import the new PNGs with --images.")
+
+    slides = manifest["slides"]
+    if len(slides) != len(metadata):
+        raise ValueError("The image count does not match the presentation")
+    for slide in slides:
+        data = (OUT / slide["file"]).read_bytes()
+        if sha256(data) != slide["sha256"] or png_size(data) != (slide["width"], slide["height"]):
+            raise ValueError(f"Slide image changed after export: {slide['file']}")
+    template = (ROOT / "scripts/presentation-viewer.html").read_text(encoding="utf-8")
+    markup = "\n".join(render_slide(slide, number, len(slides)) for number, slide in enumerate(slides, start=1))
+    page = template.replace("__SLIDE_COUNT__", str(len(slides))).replace("__SLIDES__", markup)
+    (OUT / "index.html").write_text(page, encoding="utf-8")
+    print(f"Wrote {len(slides)} slides. Every PNG is byte-for-byte identical to its PowerPoint export.")
 
 
-def shape_fill_css(shape):
-    try:
-        fill = shape.fill
-        if fill.type == 1:  # solid
-            rgb = fill.fore_color.rgb
-            return f"#{rgb}"
-    except Exception:
-        pass
-    return None
-
-
-def render_table(shape):
-    table = shape.table
-    col_widths = [col.width for col in table.columns]
-    total_w = sum(col_widths) or 1
-    colgroup = "".join(f'<col style="width:{pct(w, total_w)}%" />' for w in col_widths)
-
-    rows_html = []
-    for row in table.rows:
-        cells_html = []
-        for cell in row.cells:
-            fill = None
-            try:
-                if cell.fill.type == 1:
-                    fill = f"#{cell.fill.fore_color.rgb}"
-            except Exception:
-                pass
-            cell_style = f"background:{fill};" if fill else ""
-            cells_html.append(f'<td style="{cell_style}">{render_text_frame(cell.text_frame)}</td>')
-        rows_html.append(f"<tr>{''.join(cells_html)}</tr>")
-
-    return (
-        f'<table><colgroup>{colgroup}</colgroup><tbody>{"".join(rows_html)}</tbody></table>'
-    )
-
-
-def background_css(slide):
-    """Resolve the effective background fill: slide, else layout, else master."""
-    for source in (slide, slide.slide_layout, slide.slide_layout.slide_master):
-        try:
-            fill = source.background.fill
-            if fill.type == 1:  # solid
-                return f"#{fill.fore_color.rgb}"
-        except Exception:
-            continue
-    return "#FFFFFF"
-
-
-def contrasting_text_color(bg_hex):
-    """Pick near-black or near-white default text so runs without an explicit
-    color (theme-color references python-pptx can't resolve to RGB) stay legible."""
-    hex_str = bg_hex.lstrip("#")
-    r, g, b = (int(hex_str[i : i + 2], 16) for i in (0, 2, 4))
-    luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
-    return "#111111" if luminance > 140 else "#F6F4EF"
-
-
-slides_html = []
-media_counter = 0
-
-for idx, slide in enumerate(prs.slides, start=1):
-    slide_num = idx
-    shape_divs = []
-    for shape in slide.shapes:
-        left = shape.left if shape.left is not None else 0
-        top = shape.top if shape.top is not None else 0
-        width = shape.width if shape.width is not None else 0
-        height = shape.height if shape.height is not None else 0
-        box_style = (
-            f"left:{pct(left, SLIDE_W)}%;top:{pct(top, SLIDE_H)}%;"
-            f"width:{pct(width, SLIDE_W)}%;height:{pct(height, SLIDE_H)}%;"
-        )
-
-        if getattr(shape, "has_table", False):
-            shape_divs.append(f'<div class="shape tbl" style="{box_style}">{render_table(shape)}</div>')
-            continue
-
-        if shape.shape_type == MSO_SHAPE_TYPE.PICTURE:
-            media_counter += 1
-            try:
-                image = shape.image
-                ext = image.ext
-                fname = f"s{slide_num}_{media_counter}.{ext}"
-                with open(os.path.join(MEDIA_DIR, fname), "wb") as f:
-                    f.write(image.blob)
-                shape_divs.append(
-                    f'<img class="shape pic" style="{box_style}" src="/presentations/drone-range-ekf/media/{fname}" alt="" loading="lazy" />'
-                )
-            except Exception:
-                pass
-            continue
-
-        fill = shape_fill_css(shape)
-        text_content = render_text_frame(shape.text_frame) if getattr(shape, "has_text_frame", False) else ""
-        if not text_content and not fill:
-            continue
-        bg_style = f"background:{fill};" if fill else ""
-        box_class = "shape box" + (" txt" if text_content else "")
-        shape_divs.append(
-            f'<div class="{box_class}" style="{box_style}{bg_style}">{text_content}</div>'
-        )
-
-    bg = background_css(slide)
-    fg = contrasting_text_color(bg)
-    slides_html.append(
-        f'<section class="slide" id="slide-{slide_num}" aria-label="Slide {slide_num} of {len(prs.slides)}" style="background:{bg};color:{fg}">'
-        f'<div class="slide-inner">{"".join(shape_divs)}</div>'
-        f'<div class="slide-tag">[ {slide_num:02d} / {len(prs.slides):02d} ]</div>'
-        f"</section>"
-    )
-
-page = f"""<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Drone Range EKF — Presentation</title>
-<meta name="robots" content="noindex" />
-<style>
-  @font-face {{
-    font-family: 'Inter';
-    font-weight: 400;
-    src: url('./fonts/inter-400.woff2') format('woff2');
-    font-display: swap;
-  }}
-  @font-face {{
-    font-family: 'Inter';
-    font-weight: 700;
-    src: url('./fonts/inter-700.woff2') format('woff2');
-    font-display: swap;
-  }}
-  @font-face {{
-    font-family: 'Space Grotesk';
-    font-weight: 400;
-    src: url('./fonts/space-grotesk-400.woff2') format('woff2');
-    font-display: swap;
-  }}
-  @font-face {{
-    font-family: 'Space Grotesk';
-    font-weight: 500;
-    src: url('./fonts/space-grotesk-500.woff2') format('woff2');
-    font-display: swap;
-  }}
-  @font-face {{
-    font-family: 'Space Grotesk';
-    font-weight: 700;
-    src: url('./fonts/space-grotesk-700.woff2') format('woff2');
-    font-display: swap;
-  }}
-  :root {{
-    --bg: #0A0B0C;
-    --surface: #111315;
-    --hairline: #1F2327;
-    --text: #E8E6E1;
-    --muted: #8B9096;
-    --accent: #006EFE;
-  }}
-  * {{ box-sizing: border-box; }}
-  html, body {{ margin: 0; background: var(--bg); color: var(--text); }}
-  body {{
-    font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
-    padding-bottom: 6rem;
-  }}
-  header {{
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0.9rem 1.25rem;
-    background: rgba(10,11,12,0.88);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--hairline);
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }}
-  header a {{
-    color: var(--text);
-    text-decoration: none;
-    border: 1px solid var(--hairline);
-    padding: 0.4rem 0.75rem;
-  }}
-  header a:hover {{ border-color: var(--accent); color: var(--accent); }}
-  header span.title {{ color: var(--muted); }}
-  header span.title b {{ color: var(--accent); }}
-  main {{
-    max-width: 1100px;
-    margin: 2.5rem auto;
-    padding: 0 1.25rem;
-    display: flex;
-    flex-direction: column;
-    gap: 2.5rem;
-  }}
-  .slide {{
-    position: relative;
-    width: 100%;
-    aspect-ratio: {SLIDE_W} / {SLIDE_H};
-    background: #FFFFFF;
-    color: #111;
-    border: 1px solid var(--hairline);
-    overflow: hidden;
-    container-type: inline-size;
-  }}
-  .slide-inner {{ position: absolute; inset: 0; }}
-  .shape {{ position: absolute; font-family: 'Inter', sans-serif; }}
-  /* Text always wins a geometry overlap — a title box bottom edge slightly
-     inside an image/table's top edge (true of a few slides in the source
-     file) should never be visually clipped by that image/table. */
-  .shape.box.txt {{ z-index: 2; }}
-  .shape.pic, .shape.tbl {{ z-index: 1; }}
-  .shape.box p {{ margin: 0; }}
-  .shape.pic {{ object-fit: contain; width: 100%; height: 100%; }}
-  .shape.tbl {{ overflow: hidden; }}
-  .shape.tbl table {{
-    width: 100%;
-    height: 100%;
-    border-collapse: collapse;
-    table-layout: fixed;
-  }}
-  .shape.tbl td {{
-    border: 1px solid #D8D4C8;
-    padding: 0.35em 0.5em;
-    vertical-align: middle;
-    font-size: 0.72cqw;
-    line-height: 1.3;
-  }}
-  .shape.tbl td p {{ margin: 0; }}
-  .slide-tag {{
-    position: absolute;
-    bottom: 0.5rem;
-    right: 0.75rem;
-    font-size: 0.65rem;
-    color: #00000055;
-    background: #ffffffaa;
-    padding: 0.1rem 0.4rem;
-  }}
-  footer {{
-    text-align: center;
-    color: var(--muted);
-    font-size: 0.7rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    margin-top: 2rem;
-  }}
-</style>
-</head>
-<body>
-<header>
-  <span class="title">[ PRESENTATION ] <b>DRONE RANGE EKF</b></span>
-  <a href="/#projects">&larr; BACK TO SITE</a>
-</header>
-<main>
-{''.join(slides_html)}
-</main>
-<footer>SOURCE: docs/drone-range-ekf-presentation.pptx · {len(prs.slides)} SLIDES</footer>
-</body>
-</html>
-"""
-
-with open(os.path.join(OUT_DIR, "index.html"), "w") as f:
-    f.write(page)
-
-print(f"Wrote {len(prs.slides)} slides to {OUT_DIR}/index.html")
-print(f"Media files: {len(os.listdir(MEDIA_DIR))}")
+if __name__ == "__main__":
+    main()

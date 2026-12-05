@@ -69,6 +69,28 @@ src/
 - `npm run start` - Start production server
 - `npm run lint` - Run ESLint
 
+### Updating the drone EKF presentation
+
+The presentation viewer uses unchanged PNG exports from Microsoft PowerPoint so
+fonts, equations, tables, and image placement match the original slides.
+
+1. Open `PDpresentation.pptx` in the project root in Microsoft PowerPoint. Keep
+   `docs/drone-range-ekf-presentation.pptx` in sync as the versioned source.
+2. Choose **File → Export → PNG → Save Every Slide**, with width **3200** and
+   height **1800**.
+3. Import the exported folder:
+
+   ```bash
+   npm run convert-pptx -- --images /path/to/exported-slides
+   ```
+
+The converter copies the PNG bytes unchanged, extracts slide text for accessibility,
+and records SHA-256 hashes in the presentation manifest. Run `npm run convert-pptx`
+without arguments to verify those hashes and rebuild the HTML. It uses the root
+PowerPoint when present, otherwise the versioned copy in `docs/`. If the source deck
+changes, it requires a fresh native export. Commit the generated viewer, manifest,
+and `public/presentations/drone-range-ekf/slides/` together.
+
 ## 🎨 Customization
 
 ### Colors

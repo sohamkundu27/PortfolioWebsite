@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Drone Range EKF — Presentation</title>
+<meta name="robots" content="noindex" />
+<style>
+  :root { color-scheme: dark; --bg: #0a0b0c; --text: #e8e6e1; --muted: #9ca2a9; --line: #252a30; --accent: #3d8bff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: ui-monospace, Menlo, monospace; }
+  a { color: inherit; }
+  a:hover, summary:hover { color: var(--accent); }
+  a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  header { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--line); background: var(--bg); }
+  h1 { margin: 0; font-size: 0.8rem; font-weight: 500; letter-spacing: 0.06em; }
+  header span { color: var(--muted); font-size: 0.7rem; white-space: nowrap; }
+  header a { font-size: 0.75rem; text-underline-offset: 4px; }
+  main { width: calc(100% - 2.5rem); max-width: 1400px; margin: 2rem auto 4rem; }
+  .slide { margin: 0 0 3rem; scroll-margin-top: 6rem; }
+  .slide-image { display: block; }
+  /* Display the native export intact: no cropping, filters, overlays or HTML text on the image. */
+  .slide-image img { display: block; width: 100%; height: auto; }
+  figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-top: 0.85rem; color: var(--muted); font-size: 0.75rem; line-height: 1.6; }
+  figcaption span { min-width: 0; }
+  figcaption a { flex-shrink: 0; text-underline-offset: 3px; }
+  details { margin-top: 0.75rem; color: var(--muted); font-size: 0.75rem; }
+  summary { width: fit-content; cursor: pointer; padding: 0.25rem 0; }
+  .transcript { max-width: 80ch; padding: 0.5rem 0; color: var(--text); line-height: 1.7; }
+  .transcript p { margin: 0.5rem 0; }
+  footer { border-top: 1px solid var(--line); padding: 2rem 1.25rem; text-align: center; font-size: 0.75rem; }
+  @media (max-width: 600px) {
+    header { padding: 0.9rem 1rem; }
+    h1 { width: 100%; }
+    main { width: calc(100% - 1rem); margin-top: 1rem; }
+    figcaption, details { margin-left: 0.5rem; margin-right: 0.5rem; }
+    .slide { scroll-margin-top: 8rem; margin-bottom: 2rem; }
+  }
+  @media print {
+    @page { size: landscape; margin: 0; }
+    header, footer, figcaption, details { display: none; }
+    body { background: white; }
+    main { width: 100%; max-width: none; margin: 0; }
+    .slide { margin: 0; break-inside: avoid; break-after: page; }
+    .slide:last-child { break-after: auto; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>DRONE RANGE EKF</h1>
+  <span>__SLIDE_COUNT__ SLIDES</span>
+  <a href="/#projects">← Back to projects</a>
+</header>
+<main>
+__SLIDES__
+</main>
+<footer><a href="/#projects">← Back to projects</a></footer>
+</body>
+</html>
