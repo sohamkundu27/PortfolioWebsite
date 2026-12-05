@@ -107,8 +107,7 @@ export function Projects() {
   return (
     <section id="projects" className="py-24 sm:py-28 border-t border-hairline">
       <div className="max-w-content mx-auto px-5 sm:px-8">
-        <SectionLabel index="02" label="Projects" />
-        <h2 className="font-headline text-4xl sm:text-5xl mt-3 mb-10">Field Notes</h2>
+        <SectionLabel index="02" label="Projects" className="mb-8" />
 
         <p className="font-mono text-xs tracking-[0.14em] text-muted mb-4">ROBOTICS / COMPUTER VISION</p>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">

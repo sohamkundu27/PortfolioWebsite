@@ -79,8 +79,7 @@ export function Experience() {
   return (
     <section id="experience" className="py-24 sm:py-28">
       <div className="max-w-content mx-auto px-5 sm:px-8">
-        <SectionLabel index="01" label="Experience" />
-        <h2 className="font-headline text-4xl sm:text-5xl mt-3 mb-10">Mission Log</h2>
+        <SectionLabel index="01" label="Experience" className="mb-8" />
         <ul>
           {experience.map((item, i) => (
             <ExperienceRow key={item.id} item={item} index={i} />
