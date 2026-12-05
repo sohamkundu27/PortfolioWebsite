@@ -77,6 +77,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={`${headline.variable} ${mono.variable} ${body.variable}`}>
       <body className="antialiased bg-[var(--bg)] text-[var(--text)]">
+        {/* Without this, browsers restore the prior scroll position on
+            refresh, so a reload can land mid-page instead of at the top. */}
+        <script
+          dangerouslySetInnerHTML={{ __html: "if ('scrollRestoration' in history) history.scrollRestoration = 'manual';" }}
+        />
         <div className="grain-overlay" aria-hidden="true" />
         <div className="vignette-overlay" aria-hidden="true" />
         {children}
