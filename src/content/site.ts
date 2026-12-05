@@ -389,10 +389,10 @@ export const awards: AwardItem[] = [
   },
   {
     id: "transcend",
-    place: "FINALIST",
+    place: "TOP 5",
     event: "Transcend UW Pitch Competition",
-    summary: "Advanced to finals with FiPet",
-    detail: "Advanced to finals with FiPet",
+    summary: "Top 5 out of 70 teams with FiPet",
+    detail: "FiPet was selected as one of five finalists out of 70 teams.",
     project: "FiPet",
     image: "/awards/transcend.webp",
   },
