@@ -1,0 +1,93 @@
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.scene,
+.fade {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.scene {
+  /* Static ambient wash -- composited by the browser, not redrawn in JS. */
+  background: radial-gradient(ellipse 62% 62% at 52% 46%, rgba(61, 139, 255, 0.1), transparent 70%);
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 240ms ease-out;
+}
+
+.poster {
+  position: absolute;
+  inset: 0;
+  transition: opacity 240ms ease-out;
+}
+
+.poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.scene[data-live="true"] .canvas { opacity: 1; }
+.scene[data-live="true"] .poster { opacity: 0; }
+
+.fade {
+  background: linear-gradient(0deg, var(--bg) 0%, #0a0b0cc2 5%, transparent 16%);
+}
+
+.hud {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 1.25rem;
+  display: grid;
+  gap: 0.25rem;
+  pointer-events: none;
+  color: color-mix(in srgb, var(--muted) 76%, var(--text));
+  font: 0.71875rem/1.5 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas, .poster { transition: none; }
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.55rem;
+  letter-spacing: 0.04em;
+}
+
+.legend span + span::before {
+  content: "·";
+  color: var(--muted);
+  margin-right: 0.55rem;
+}
+
+.hud[data-phase="0"] [data-step="0"],
+.hud[data-phase="1"] [data-step="1"],
+.hud[data-phase="2"] [data-step="2"],
+.hud[data-phase="3"] [data-step="3"],
+.hud[data-phase="-1"] .status {
+  color: var(--accent-text);
+  text-shadow: 0 0 10px rgba(61, 139, 255, 0.55);
+}
+
+@media (max-width: 767px) {
+  /* The mobile hero stacks identity text directly above the portrait with
+     no clear gap for a decorative backdrop, and the live canvas never runs
+     below desktop widths anyway -- the hero's own ambient gradient carries
+     the mobile backdrop instead. */
+  .layer {
+    display: none;
+  }
+}

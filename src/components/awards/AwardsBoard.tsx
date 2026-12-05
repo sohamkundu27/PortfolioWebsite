@@ -6,8 +6,11 @@ import type { AwardItem } from "@/content/site";
 import { LinkButton } from "@/components/ui/link-button";
 import styles from "./awards-board.module.css";
 
-// Resting positions are percentages of the board. Cards share a fixed width.
+// Resting positions are percentages of the board. The top 3 (podium finishes)
+// run bigger than the second row so they fill more of the board's open space.
 const CARD_WIDTH = 222;
+const TOP_CARD_WIDTH = 248;
+const widthFor = (i: number) => (i < 3 ? TOP_CARD_WIDTH : CARD_WIDTH);
 const HOME = [
   { x: 50, y: 29, rot: -2, z: 50 },
   { x: 15, y: 26, rot: -6, z: 22 },
@@ -139,7 +142,7 @@ export function AwardsBoard({ awards }: { awards: AwardItem[] }) {
       const m = motion[i];
       const home = HOME[i];
       const rect = boardRect();
-      const halfW = CARD_WIDTH / 2;
+      const halfW = widthFor(i) / 2;
       const halfH = halfW * (4 / 3);
       const centerX = (home.x / 100) * rect.width;
       const centerY = (home.y / 100) * rect.height;
@@ -331,7 +334,7 @@ export function AwardsBoard({ awards }: { awards: AwardItem[] }) {
           <div
             key={award.id}
             className={styles.slot}
-            style={{ "--x": `${HOME[i].x}%`, "--y": `${HOME[i].y}%`, "--w": `${CARD_WIDTH}px` } as React.CSSProperties}
+            style={{ "--x": `${HOME[i].x}%`, "--y": `${HOME[i].y}%`, "--w": `${widthFor(i)}px` } as React.CSSProperties}
           >
             <div
               ref={(el) => { cardRefs.current[i] = el; }}

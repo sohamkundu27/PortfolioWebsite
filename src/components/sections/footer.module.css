@@ -52,22 +52,11 @@
 }
 
 .label {
-  display: grid;
-  gap: 0.16rem;
-  text-transform: uppercase;
-}
-
-.label strong {
   color: #d1eaff;
   font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.08em;
-}
-
-.label > span {
-  color: #8ba5b9;
-  font-size: 0.62rem;
-  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 @media (prefers-reduced-motion: no-preference) {
