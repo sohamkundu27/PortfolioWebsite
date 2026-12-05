@@ -17,7 +17,6 @@ export const person = {
 };
 
 export const heroLabel = "PERCEPTION · AUTONOMY · ENGINEER";
-export const heroTagline = "Teaching drones and cars to see.";
 
 export const socialLinks: SocialLink[] = [
   { label: "GitHub", href: "https://github.com/sohamkundu27" },

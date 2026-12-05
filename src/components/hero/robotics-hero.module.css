@@ -37,14 +37,6 @@
   letter-spacing: 0.11em;
 }
 
-.tagline {
-  max-width: 19ch;
-  margin-top: 1.25rem;
-  color: var(--text);
-  font-size: clamp(1.05rem, 1.55vw, 1.35rem);
-  line-height: 1.45;
-}
-
 .profile {
   display: flex;
   align-items: center;
@@ -232,7 +224,6 @@
   }
   .identity h1 { font-size: clamp(2.8rem, 12.5vw, 5.6rem); }
   .identity h1 span { display: inline; }
-  .tagline { max-width: none; margin-top: 0.6rem; }
   .profile, .links { margin-top: 0.9rem; }
   .portrait { width: 44px; height: 44px; }
   .instrumentHeader { min-height: 2.4rem; padding-inline: 0.75rem; }

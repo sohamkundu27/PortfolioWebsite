@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { person, socialLinks, heroLabel, heroTagline } from "@/content/site";
+import { person, socialLinks, heroLabel } from "@/content/site";
 import { RoboticsViewport } from "@/components/hero/RoboticsViewport";
 import styles from "@/components/hero/robotics-hero.module.css";
 import { LiveClock } from "@/components/ui/live-clock";
@@ -13,7 +13,6 @@ export function Hero() {
         <div className={styles.identity}>
           <p className={styles.eyebrow}>{heroLabel}</p>
           <h1><span>{firstName}</span>{" "}<span>{lastName}</span></h1>
-          <p className={styles.tagline}>{heroTagline}</p>
 
           <div className={styles.profile}>
             <div className={styles.portrait}>
