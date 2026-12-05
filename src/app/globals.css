@@ -14,7 +14,7 @@
      small mono labels/text instead; it's ~5.9:1. Lines, borders, large type
      and buttons keep using --accent directly. */
   --accent-text: #3d8bff;
-  --section-label-size: clamp(13px, 1.1vw, 16px);
+  --section-label-size: clamp(26px, 2.2vw, 32px);
   --category-label-size: clamp(30px, 2.375vw, 35px);
   --section-label-gap: 14px;
   --category-label-gap: 9px;
@@ -87,7 +87,8 @@ body {
 .section-label {
   margin-block-end: var(--section-label-gap);
   font-size: var(--section-label-size);
-  letter-spacing: 0.14em;
+  letter-spacing: clamp(0.045em, calc(1vw - 3px), 0.14em);
+  text-wrap: balance;
 }
 
 .category-label {
