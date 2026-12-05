@@ -96,6 +96,10 @@
   background: var(--bg);
 }
 
+.board .imageWrap {
+  flex-basis: 50%;
+}
+
 .imageWrap img {
   object-fit: cover;
 }

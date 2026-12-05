@@ -6,17 +6,16 @@ import type { AwardItem } from "@/content/site";
 import { LinkButton } from "@/components/ui/link-button";
 import styles from "./awards-board.module.css";
 
-// Loosely scattered like cards on a table. x/y are % of the board; w is a
-// fixed pixel width (not %) so cards read as physical objects at any
-// viewport. The 1st-place card is bigger and sits front-center (highest z).
+// Resting positions are percentages of the board. Cards share a fixed width.
+const CARD_WIDTH = 222;
 const HOME = [
-  { x: 50, y: 29, rot: -2, scale: 1.08, z: 50, w: 300 },
-  { x: 15, y: 26, rot: -6, scale: 0.95, z: 22, w: 270 },
-  { x: 85, y: 27, rot: 5, scale: 0.93, z: 25, w: 270 },
-  { x: 13, y: 76, rot: 4, scale: 0.96, z: 24, w: 222 },
-  { x: 38, y: 77, rot: -5, scale: 0.93, z: 15, w: 222 },
-  { x: 62, y: 76, rot: -4, scale: 0.94, z: 18, w: 222 },
-  { x: 87, y: 77, rot: 5, scale: 0.93, z: 16, w: 222 },
+  { x: 50, y: 29, rot: -2, z: 50 },
+  { x: 15, y: 26, rot: -6, z: 22 },
+  { x: 85, y: 27, rot: 5, z: 25 },
+  { x: 13, y: 76, rot: 4, z: 24 },
+  { x: 38, y: 77, rot: -5, z: 15 },
+  { x: 62, y: 76, rot: -4, z: 18 },
+  { x: 87, y: 77, rot: 5, z: 16 },
 ] as const;
 
 const MAX_TILT = 8;
@@ -140,7 +139,7 @@ export function AwardsBoard({ awards }: { awards: AwardItem[] }) {
       const m = motion[i];
       const home = HOME[i];
       const rect = boardRect();
-      const halfW = (home.w * home.scale) / 2;
+      const halfW = CARD_WIDTH / 2;
       const halfH = halfW * (4 / 3);
       const centerX = (home.x / 100) * rect.width;
       const centerY = (home.y / 100) * rect.height;
@@ -157,10 +156,9 @@ export function AwardsBoard({ awards }: { awards: AwardItem[] }) {
       const m = motion[i];
       const home = HOME[i];
       const rot = home.rot * (1 - m.liftAmt);
-      const scale = home.scale * (1 + 0.06 * m.liftAmt);
       const dx = m.dragX + m.parallaxX;
       const dy = m.dragY + m.parallaxY + m.bobY;
-      el.style.transform = `translate(-50%, -50%) translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(3)}) rotateX(${m.tiltX.toFixed(2)}deg) rotateY(${m.tiltY.toFixed(2)}deg)`;
+      el.style.transform = `translate(-50%, -50%) translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) rotate(${rot.toFixed(2)}deg) rotateX(${m.tiltX.toFixed(2)}deg) rotateY(${m.tiltY.toFixed(2)}deg)`;
       el.style.zIndex = String(m.hovered ? 100 : home.z);
       el.dataset.hovered = String(m.hovered);
     }
@@ -333,7 +331,7 @@ export function AwardsBoard({ awards }: { awards: AwardItem[] }) {
           <div
             key={award.id}
             className={styles.slot}
-            style={{ "--x": `${HOME[i].x}%`, "--y": `${HOME[i].y}%`, "--w": `${HOME[i].w}px` } as React.CSSProperties}
+            style={{ "--x": `${HOME[i].x}%`, "--y": `${HOME[i].y}%`, "--w": `${CARD_WIDTH}px` } as React.CSSProperties}
           >
             <div
               ref={(el) => { cardRefs.current[i] = el; }}
