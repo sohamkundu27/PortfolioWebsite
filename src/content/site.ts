@@ -139,10 +139,7 @@ export const experience: ExperienceItem[] = [
     description:
       "Mohit Gupta's WISION Lab — ML-based multi-sensor fusion (LiDAR, RGB, radar) for autonomous driving in fog.",
     tags: ["Machine Learning", "Sensor Fusion", "LiDAR", "Computer Vision"],
-    links: [
-      { label: "Lab site", href: "https://wisionlab.com/" },
-      { label: "Sensor fusion code", href: "https://github.com/sohamkundu27/sensor-fusion" },
-    ],
+    links: [{ label: "Lab site", href: "https://wisionlab.com/" }],
     logo: "/assets/uwmadisonlogo.png",
     logoTreatment: "card",
   },
