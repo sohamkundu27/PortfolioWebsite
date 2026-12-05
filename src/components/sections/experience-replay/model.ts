@@ -1,8 +1,11 @@
 import { experience, person } from "@/content/site";
 import type { ExperienceItem } from "@/content/site";
 
+const TRAVEL_MS = 1200;
+const DWELL_MS = 4500;
+const ROLE_MS = DWELL_MS + TRAVEL_MS;
+
 export const TOPICS = ["/research", "/industry", "/founder"] as const;
-export const BEAT_MS = 1500;
 export type Topic = (typeof TOPICS)[number];
 
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
@@ -105,10 +108,24 @@ export function segmentAt(samples: number[], cursor: number) {
   return next === undefined ? index : index + (cursor - samples[index]) / (next - samples[index]);
 }
 
-export function cursorAtBeat(beats: number[], beat: number) {
-  const index = Math.floor(beat);
-  if (index >= beats.length - 1) return beats[beats.length - 1];
-  return beats[index] + (beats[index + 1] - beats[index]) * (beat - index);
+export function playbackTimeAtCursor(beats: number[], cursor: number) {
+  const segment = segmentAt(beats, cursor);
+  const index = Math.floor(segment);
+  const progress = segment - index;
+  if (progress === 0) return index * ROLE_MS;
+
+  // Undo the travel easing so playback can start at the exact scrubbed date.
+  const travel = Math.acos(1 - 2 * progress) / Math.PI;
+  return index * ROLE_MS + DWELL_MS + travel * TRAVEL_MS;
+}
+
+export function samplePlayback(beats: number[], elapsed: number) {
+  const index = Math.floor(elapsed / ROLE_MS);
+  if (index >= beats.length - 1) return { cursor: beats[beats.length - 1], done: true };
+
+  const travel = Math.max(0, (elapsed % ROLE_MS - DWELL_MS) / TRAVEL_MS);
+  const eased = (1 - Math.cos(Math.PI * travel)) / 2;
+  return { cursor: beats[index] + (beats[index + 1] - beats[index]) * eased, done: false };
 }
 
 export function positionInTimeline(replay: Replay, cursor: number) {

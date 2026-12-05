@@ -7,7 +7,7 @@ import { SectionLabel } from "@/components/ui/section-label";
 import { Inspector } from "./Inspector";
 import { PoseGraph } from "./PoseGraph";
 import { Scrubber, Timeline } from "./Timeline";
-import { BAG_NAME, BEAT_MS, TOPICS, buildReplay, currentMonth, cursorAtBeat, dateLabel, segmentAt } from "./model";
+import { BAG_NAME, TOPICS, buildReplay, currentMonth, dateLabel, playbackTimeAtCursor, samplePlayback } from "./model";
 import type { ReplayRole } from "./model";
 import styles from "./replay.module.css";
 
@@ -23,6 +23,8 @@ export function ExperienceReplay({ initialNow }: { initialNow: number }) {
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1);
   const section = useRef<HTMLElement>(null);
   const cursorRef = useRef(cursor);
+  // The cursor stays still during a dwell, so store playback time separately.
+  const playbackTime = useRef<{ beats: number[]; elapsed: number } | null>(null);
   const hasStarted = useRef(false);
   const inView = useRef(false);
   const active = replay.roles.findLast((role) => role.from <= cursor);
@@ -41,6 +43,7 @@ export function ExperienceReplay({ initialNow }: { initialNow: number }) {
 
   const seek = useCallback((date: number) => {
     pause();
+    playbackTime.current = null;
     moveCursor(Math.max(replay.min, Math.min(replay.max - 0.001, date)));
   }, [moveCursor, pause, replay.max, replay.min]);
 
@@ -60,7 +63,10 @@ export function ExperienceReplay({ initialNow }: { initialNow: number }) {
     }
     hasStarted.current = true;
     if (replay.beats.length < 2) return;
-    if (cursorRef.current >= replay.now) moveCursor(replay.beats[0]);
+    if (cursorRef.current >= replay.now) {
+      playbackTime.current = null;
+      moveCursor(replay.beats[0]);
+    }
     setPlaying(true);
   }, [moveCursor, pause, playing, replay.beats, replay.now]);
 
@@ -103,25 +109,30 @@ export function ExperienceReplay({ initialNow }: { initialNow: number }) {
 
   useEffect(() => {
     if (!playing) return;
-    const initialBeat = segmentAt(replay.beats, cursorRef.current);
+    const beats = replay.beats;
+    const initialElapsed = playbackTime.current?.beats === beats
+      ? playbackTime.current.elapsed
+      : playbackTimeAtCursor(beats, cursorRef.current);
+    const position = { beats, elapsed: initialElapsed };
+    playbackTime.current = position;
     let started: number | undefined;
     let frame: number;
 
     function tick(time: number) {
       started ??= time;
-      const beat = initialBeat + (time - started) * speed / BEAT_MS;
-      if (beat >= replay.beats.length - 1) {
-        moveCursor(replay.now);
+      position.elapsed = initialElapsed + (time - started) * speed;
+      const { cursor: date, done } = samplePlayback(beats, position.elapsed);
+      if (date !== cursorRef.current) moveCursor(date);
+      if (done) {
         setPlaying(false);
         return;
       }
-      moveCursor(cursorAtBeat(replay.beats, beat));
       frame = requestAnimationFrame(tick);
     }
 
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [moveCursor, playing, replay.beats, replay.now, speed]);
+  }, [moveCursor, playing, replay.beats, speed]);
 
   const handlePlaybackKey = useCallback((event: Pick<KeyboardEvent, "key" | "altKey" | "ctrlKey" | "metaKey" | "preventDefault">) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
