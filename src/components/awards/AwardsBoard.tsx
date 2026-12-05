@@ -10,13 +10,13 @@ import styles from "./awards-board.module.css";
 // fixed pixel width (not %) so cards read as physical objects at any
 // viewport. The 1st-place card is bigger and sits front-center (highest z).
 const HOME = [
-  { x: 50, y: 20, rot: -2, scale: 1.08, z: 50, w: 300 },
-  { x: 15, y: 18, rot: -6, scale: 0.95, z: 22, w: 270 },
-  { x: 85, y: 18, rot: 5, scale: 0.93, z: 25, w: 270 },
-  { x: 28, y: 52, rot: 4, scale: 0.96, z: 24, w: 270 },
-  { x: 72, y: 52, rot: -5, scale: 0.93, z: 15, w: 270 },
-  { x: 24, y: 84, rot: -4, scale: 0.94, z: 18, w: 270 },
-  { x: 76, y: 84, rot: 5, scale: 0.93, z: 16, w: 270 },
+  { x: 50, y: 29, rot: -2, scale: 1.08, z: 50, w: 300 },
+  { x: 15, y: 26, rot: -6, scale: 0.95, z: 22, w: 270 },
+  { x: 85, y: 27, rot: 5, scale: 0.93, z: 25, w: 270 },
+  { x: 13, y: 76, rot: 4, scale: 0.96, z: 24, w: 222 },
+  { x: 38, y: 77, rot: -5, scale: 0.93, z: 15, w: 222 },
+  { x: 62, y: 76, rot: -4, scale: 0.94, z: 18, w: 222 },
+  { x: 87, y: 77, rot: 5, scale: 0.93, z: 16, w: 222 },
 ] as const;
 
 const MAX_TILT = 8;
