@@ -52,10 +52,6 @@ export function Nav() {
               {item.label}
             </button>
           ))}
-          <span className="flex items-center gap-2 pl-4 border-l border-hairline text-[var(--text)]">
-            <span className="status-dot h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-            STATUS: NOMINAL
-          </span>
         </div>
 
         <button

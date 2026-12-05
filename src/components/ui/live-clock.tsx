@@ -2,25 +2,27 @@
 
 import { useEffect, useState } from "react";
 
-function formatUtc(date: Date) {
-  const h = date.getUTCHours().toString().padStart(2, "0");
-  const m = date.getUTCMinutes().toString().padStart(2, "0");
-  const s = date.getUTCSeconds().toString().padStart(2, "0");
-  return `${h}:${m}:${s}Z`;
-}
-
-export function LiveClock({ className = "" }: { className?: string }) {
-  const [time, setTime] = useState<string | null>(null);
+export function LiveClock() {
+  const [time, setTime] = useState("");
 
   useEffect(() => {
-    setTime(formatUtc(new Date()));
-    const id = setInterval(() => setTime(formatUtc(new Date())), 1000);
+    const chicago = new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Chicago",
+      hourCycle: "h23",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      timeZoneName: "short",
+    });
+    const tick = () => setTime(chicago.format(new Date()));
+    tick();
+    const id = setInterval(tick, 1000);
     return () => clearInterval(id);
   }, []);
 
   return (
-    <span className={className} suppressHydrationWarning>
-      {time ?? "--:--:--Z"}
-    </span>
+    <time className="inline-block w-[calc(12ch+1.2em)] shrink-0 whitespace-nowrap text-right tabular-nums">
+      {time}
+    </time>
   );
 }

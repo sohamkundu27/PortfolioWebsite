@@ -157,7 +157,6 @@ export function DroneMapping({ cameraMatrix }: { cameraMatrix: readonly number[]
           {staticStatus(POSTER_COUNTS.desktop)}
         </span>
       </div>
-      <span className={styles.nominal}>SYS NOMINAL</span>
     </>
   );
 }

@@ -35,24 +35,20 @@
     linear-gradient(0deg, var(--bg) 0%, #0a0b0cdc 4%, transparent 15%);
 }
 
-.hud,
-.nominal {
+.hud {
   position: absolute;
   bottom: 1.25rem;
+  left: 1.25rem;
+  display: grid;
+  gap: 0.25rem;
   pointer-events: none;
   color: color-mix(in srgb, var(--muted) 76%, var(--text));
   font: 0.71875rem/1.5 var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .canvas, .poster { transition: none; }
-}
-
-.hud {
-  left: 1.25rem;
-  display: grid;
-  gap: 0.25rem;
-  font-variant-numeric: tabular-nums;
 }
 
 .legend {
@@ -76,11 +72,6 @@
   color: var(--accent-text);
 }
 
-.nominal {
-  right: 1.25rem;
-  letter-spacing: 0.08em;
-}
-
 @media (max-width: 767px) {
   .poster {
     height: clamp(9.5rem, 48vw, 13.5rem);
@@ -91,14 +82,11 @@
     background: linear-gradient(0deg, var(--bg), transparent 14%, transparent 83%, var(--bg));
   }
 
-  .hud, .nominal {
-    bottom: 0.7rem;
-    font-size: 0.625rem;
-  }
-
   .hud {
+    bottom: 0.7rem;
     left: 0.75rem;
     right: 0.75rem;
+    font-size: 0.625rem;
   }
 
   .legend {
@@ -107,5 +95,4 @@
   }
 
   .legend span + span::before { margin-right: 0.35rem; }
-  .nominal { right: 0.75rem; }
 }

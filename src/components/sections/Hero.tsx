@@ -19,12 +19,12 @@ function cityCameraMatrix() {
 
 export function Hero() {
   return (
-    <section id="top" className="relative min-h-screen w-full overflow-hidden flex items-center pt-16 pb-[11.25rem] md:min-h-[max(100vh,46rem)] md:pb-0">
+    <section id="top" className="relative min-h-screen w-full overflow-hidden flex items-center pt-24 pb-[11.25rem] sm:pt-16 md:min-h-[max(100vh,46rem)] md:pb-0">
       <DroneMapping cameraMatrix={cityCameraMatrix()} />
 
       {/* HUD corner marks */}
-      <div className="hidden sm:block absolute left-5 right-5 top-24 pointer-events-none font-mono text-[11px] tracking-[0.1em] text-muted">
-        <div className="absolute top-0 left-0">[ {person.coordinates} ]</div>
+      <div className="absolute left-5 right-5 top-[4.5rem] sm:top-24 pointer-events-none font-mono text-[11px] tracking-[0.1em] text-muted">
+        <div className="hidden sm:block absolute top-0 left-0">[ {person.coordinates} ]</div>
         <div className="absolute top-0 right-0 flex gap-3">
           <LiveClock />
           <span className="text-accent-text">TRK 001</span>
