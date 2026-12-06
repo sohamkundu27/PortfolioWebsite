@@ -196,6 +196,7 @@ export const experience: ExperienceItem[] = [
     description:
       "Built EKF-based sensor fusion (LiDAR, radar, camera) for real-time lane, cone, and boundary detection — Python, ROS 2.",
     tags: ["Python", "ROS 2", "Sensor Fusion", "Computer Vision"],
+    links: [{ label: "Company site", href: "https://wisconsinautonomous.com" }],
     logo: "/assets/WAlogo.jpeg",
     logoTreatment: "fill",
   },
