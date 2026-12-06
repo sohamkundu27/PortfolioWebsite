@@ -1,3 +1,52 @@
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  white-space: nowrap;
+}
+
+.monogram {
+  width: auto;
+  height: 2.5rem;
+  color: var(--accent-text);
+  flex-shrink: 0;
+}
+
+.brandDivider {
+  width: 1px;
+  height: 1rem;
+  background: var(--hairline);
+  flex-shrink: 0;
+}
+
+.brandDomain {
+  font: 500 0.74rem/1 var(--font-mono);
+  letter-spacing: 0.05em;
+  color: var(--text);
+}
+
+.brandTitle {
+  font: 500 0.68rem/1 var(--font-mono);
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+@media (max-width: 767px) {
+  .monogram { height: 2.125rem; }
+}
+
+@media (max-width: 420px), (min-width: 768px) and (max-width: 899px) {
+  .brandTitle, .brandDividerTitle { display: none; }
+}
+
+@media (max-width: 420px) {
+  .brand { gap: 0.45rem; }
+}
+
+@media (max-width: 365px) {
+  .brandDomain, .brandDivider { display: none; }
+}
+
 .item {
   position: relative;
   isolation: isolate;

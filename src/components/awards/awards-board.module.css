@@ -5,16 +5,22 @@
 }
 
 .slot {
+  /* A zero-size anchor point, not a box -- the card (below) is what's sized
+     and centered on it via transform. Giving the slot itself a left-edge
+     box sized to --w (the old approach) left an invisible, untransformed
+     element poking past the viewport at narrow widths even though nothing
+     visible overflowed, which is what caused the 1024px horizontal scroll. */
   position: absolute;
   left: var(--x);
   top: var(--y);
-  width: var(--w);
+  width: 0;
+  height: 0;
 }
 
 .card {
   position: relative;
   display: block;
-  width: 100%;
+  width: var(--w);
   aspect-ratio: 3 / 4;
   transform: translate(-50%, -50%);
   background: var(--surface);

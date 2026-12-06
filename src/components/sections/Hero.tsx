@@ -2,7 +2,6 @@ import Image from "next/image";
 import { OrthographicCamera } from "three/src/cameras/OrthographicCamera.js";
 import { person, socialLinks, heroLabel } from "@/content/site";
 import { DroneMapping } from "@/components/hero/DroneMapping";
-import { BrandMark } from "@/components/hero/BrandMark";
 import styles from "@/components/hero/robotics-hero.module.css";
 import { LiveClock } from "@/components/ui/live-clock";
 import { LinkButton } from "@/components/ui/link-button";
@@ -23,7 +22,6 @@ export function Hero() {
       <DroneMapping cameraMatrix={cityCameraMatrix()} />
 
       <div className={styles.shell}>
-        <BrandMark />
         <div className={styles.location}>
           <LiveClock />
           <span aria-hidden="true">·</span>

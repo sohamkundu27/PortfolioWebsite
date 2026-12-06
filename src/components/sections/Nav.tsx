@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
+import { BrandMark } from "./BrandMark";
 import styles from "./nav.module.css";
 
 const NAV_ITEMS = [
@@ -33,8 +34,9 @@ export function Nav() {
         scrolled ? "bg-bg/85 backdrop-blur-md border-b border-hairline" : "bg-transparent"
       }`}
     >
-      <nav className="max-w-content mx-auto px-5 sm:px-8 h-16 flex items-center justify-end">
-        <div className="hidden md:flex items-center gap-3 font-mono text-xs tracking-[0.14em] uppercase">
+      <nav className="flex h-16 w-full items-center justify-between gap-4 px-5">
+        <BrandMark />
+        <div className="hidden shrink-0 md:flex items-center gap-3 font-mono text-xs tracking-[0.14em] uppercase">
           {NAV_ITEMS.map((item) => (
             <button
               key={item.id}
@@ -48,7 +50,7 @@ export function Nav() {
         </div>
 
         <button
-          className="md:hidden focus-ring text-accent-text"
+          className="shrink-0 md:hidden focus-ring text-accent-text"
           onClick={() => setOpen((o) => !o)}
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
