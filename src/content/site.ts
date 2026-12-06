@@ -121,7 +121,7 @@ export const experience: ExperienceItem[] = [
     employmentType: "Part-time",
     location: "Madison, Wisconsin · On-site",
     description:
-      "Mohit Gupta's WISION Lab — ML-based multi-sensor fusion (LiDAR, RGB, radar) for autonomous driving in fog.",
+      "Mohit Gupta's WISION Lab — ML-based multi-sensor fusion (LiDAR, RGB, radar) for autonomous driving in fog, targeting CVPR 2027. Currently on leave.",
     tags: ["Machine Learning", "Sensor Fusion", "LiDAR", "Computer Vision"],
     links: [{ label: "Lab site", href: "https://wisionlab.com/" }],
     logo: "/assets/uwmadisonlogo.png",
