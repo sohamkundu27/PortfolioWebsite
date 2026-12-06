@@ -57,7 +57,14 @@ function FrontFace({ award, flipped }: { award: AwardItem; flipped: boolean }) {
     <div className={`${styles.face} ${styles.front}`} aria-hidden={flipped}>
       <div className={styles.imageWrap} data-fit={award.imageFit ?? "cover"}>
         {award.image ? (
-          <Image src={award.image} alt="" fill sizes="320px" className={award.imageFit === "contain" ? styles.contain : undefined} />
+          <Image
+            src={award.image}
+            alt=""
+            fill
+            sizes="320px"
+            className={award.imageFit === "contain" ? styles.contain : undefined}
+            style={award.imagePosition ? { objectPosition: award.imagePosition } : undefined}
+          />
         ) : (
           <CoverFace event={award.event} />
         )}

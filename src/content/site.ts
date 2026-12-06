@@ -301,6 +301,7 @@ export interface AwardItem {
   // "cover" (default) fills the frame, for photos. "contain" shows the whole
   // image on a light tile, for logos/wordmarks not meant to be cropped.
   imageFit?: "cover" | "contain";
+  imagePosition?: string;
 }
 
 export const awards: AwardItem[] = [
@@ -322,7 +323,8 @@ export const awards: AwardItem[] = [
     detail: "24-hr hackathon, 30+ teams, 120+ competitors, 1st place + best presentation (ClaimReady)",
     project: "ClaimReady",
     link: "https://devpost.com/sohamkundu2704",
-    image: "/awards/maddata25.webp",
+    image: "/awards/maddata25-first-place.webp",
+    imagePosition: "center top",
   },
   {
     id: "cal-hacks",
