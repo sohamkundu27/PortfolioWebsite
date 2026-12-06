@@ -208,6 +208,12 @@
   color: var(--accent-text);
 }
 
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 .backHeader {
   display: flex;
   align-items: baseline;

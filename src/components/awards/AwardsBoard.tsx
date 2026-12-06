@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import type { AwardItem } from "@/content/site";
-import { trackInteraction } from "@/lib/analytics";
+import { analyticsKey, trackInteraction } from "@/lib/analytics";
 import { LinkButton } from "@/components/ui/link-button";
 import styles from "./awards-board.module.css";
 
@@ -88,11 +88,19 @@ function BackFace({ award, flipped }: { award: AwardItem; flipped: boolean }) {
       </div>
       <p className={styles.detail}>{award.detail}</p>
       {award.project && <span className={styles.project}>{award.project.toUpperCase()}</span>}
-      {award.link && (
-        <div>
-          <LinkButton href={award.link} label="View" analyticsEvent={`award_${award.id}_link`} tabIndex={flipped ? undefined : -1} />
+      {award.links?.length ? (
+        <div className={styles.links}>
+          {award.links.map((link) => (
+            <LinkButton
+              key={link.href}
+              href={link.href}
+              label={link.label}
+              analyticsEvent={`award_${award.id}_link_${analyticsKey(link.label)}`}
+              tabIndex={flipped ? undefined : -1}
+            />
+          ))}
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

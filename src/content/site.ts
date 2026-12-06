@@ -286,6 +286,11 @@ export const projects: ProjectItem[] = [
   },
 ];
 
+export interface AwardLink {
+  label: string;
+  href: string;
+}
+
 export interface AwardItem {
   id: string;
   place: string;
@@ -293,7 +298,7 @@ export interface AwardItem {
   summary: string;
   detail: string;
   project?: "ClaimReady" | "FiPet" | "Robot Arm";
-  link?: string;
+  links?: AwardLink[];
   // Path to /public/awards/<id>.webp, fetched by scripts/fetch-award-images.mjs
   // or added manually. Absent means the card renders a generated typographic
   // cover instead.
@@ -312,7 +317,10 @@ export const awards: AwardItem[] = [
     summary: "Top 3 + Audience Favorite among 40 teams from 9 universities nationwide",
     detail: "ClaimReady placed third and won Audience Favorite in a nationwide pitch competition with 40 teams from 9 universities.",
     project: "ClaimReady",
-    link: "https://business.wisc.edu/centers/weinert/blog/uw-madisons-claimready-takes-home-audience-favorite-award-and-third-place-at-depaul-universitys-pitch-madness-competition/",
+    links: [
+      { label: "Article", href: "https://business.wisc.edu/centers/weinert/blog/uw-madisons-claimready-takes-home-audience-favorite-award-and-third-place-at-depaul-universitys-pitch-madness-competition/" },
+      { label: "Live site", href: "https://www.useclaimready.ai" },
+    ],
     image: "/awards/university-madness.webp",
   },
   {
@@ -322,7 +330,10 @@ export const awards: AwardItem[] = [
     summary: "24-hr hackathon, 1st place + best presentation",
     detail: "24-hr hackathon, 30+ teams, 120+ competitors, 1st place + best presentation (ClaimReady)",
     project: "ClaimReady",
-    link: "https://devpost.com/sohamkundu2704",
+    links: [
+      { label: "Article", href: "https://devpost.com/sohamkundu2704" },
+      { label: "Live site", href: "https://www.useclaimready.ai" },
+    ],
     image: "/awards/maddata25-first-place.webp",
     imagePosition: "center top",
   },
@@ -333,7 +344,7 @@ export const awards: AwardItem[] = [
     summary: "Top 5 with the voice-controlled robot arm",
     detail: "Top 5 at Cal Hacks, UC Berkeley's hackathon, June 2025 (Voice-Controlled Robot Arm)",
     project: "Robot Arm",
-    link: "https://www.youtube.com/watch?v=ek3yyC_W1UA",
+    links: [{ label: "Video", href: "https://www.youtube.com/watch?v=ek3yyC_W1UA" }],
     image: "/awards/cal-hacks.webp",
   },
   {
@@ -343,7 +354,10 @@ export const awards: AwardItem[] = [
     summary: "One of 5 finalists in a nationwide student pitch competition",
     detail: "Selected as one of five finalists in Fetch's 2025 nationwide pitch competition for college entrepreneurs. Pitched ClaimReady at the UMass Club in Boston on September 19, 2025.",
     project: "ClaimReady",
-    link: "https://business.fetch.com/newsroom/meet-the-2025-defeat-the-odds-pitch-competition-finalists-2",
+    links: [
+      { label: "Article", href: "https://business.fetch.com/newsroom/meet-the-2025-defeat-the-odds-pitch-competition-finalists-2" },
+      { label: "Live site", href: "https://www.useclaimready.ai" },
+    ],
     image: "/awards/fetch-defeat-the-odds.webp",
   },
   {
@@ -353,6 +367,7 @@ export const awards: AwardItem[] = [
     summary: "Accelerator for FiPet",
     detail: "6-week accelerator to validate and strengthen FiPet's business model",
     project: "FiPet",
+    links: [{ label: "Live site", href: "https://fipet.dev" }],
     image: "/awards/startingblock.webp",
     imageFit: "contain",
   },
@@ -363,16 +378,23 @@ export const awards: AwardItem[] = [
     summary: "Top 5 out of 70 teams with FiPet",
     detail: "FiPet was selected as one of five finalists out of 70 teams.",
     project: "FiPet",
+    links: [
+      { label: "Competition", href: "https://luma.com/vroi9646" },
+      { label: "Live site", href: "https://fipet.dev" },
+    ],
     image: "/awards/transcend.webp",
   },
   {
     id: "badger-launchpad",
     place: "TOP 3",
     event: "Badger Launchpad Startup Pitch",
-    summary: "Competed against 20+ UW–Madison teams",
-    detail: "Competed against 20+ UW–Madison teams (ClaimReady)",
+    summary: "Top 3 among 20+ UW–Madison teams",
+    detail: "ClaimReady placed in the top 3 among 20+ UW–Madison teams.",
     project: "ClaimReady",
-    link: "https://www.linkedin.com/posts/activity-7318765475201458177-FNon",
+    links: [
+      { label: "Article", href: "https://www.linkedin.com/posts/activity-7318765475201458177-FNon" },
+      { label: "Live site", href: "https://www.useclaimready.ai" },
+    ],
     image: "/assets/uwmadisonlogo.png",
     imageFit: "contain",
   },

@@ -38,7 +38,7 @@
     else if (pendingEvents.length < 32) pendingEvents.push(eventName);
   };
   // Use static action names and portfolio content IDs. Never emit DOM text or URLs.
-  const trackedClick = /^(?:nav_(?:experience|projects|awards|contact|back-to-top|menu_open|menu_close)|(?:contact|social)_(?:github|linkedin|email)|replay_(?:speed_[124]|jump_now_(?:transport|timeline))|(?:project|experience)_[a-z0-9_-]+|award_[a-z0-9-]+_link|slideshow_back_to_projects_(?:header|footer)|analytics_posthog_privacy_statement)$/;
+  const trackedClick = /^(?:nav_(?:experience|projects|awards|contact|back-to-top|menu_open|menu_close)|(?:contact|social)_(?:github|linkedin|email)|replay_(?:speed_[124]|jump_now_(?:transport|timeline))|(?:project|experience)_[a-z0-9_-]+|award_[a-z0-9-]+_link(?:_[a-z0-9_]+)?|slideshow_back_to_projects_(?:header|footer)|analytics_posthog_privacy_statement)$/;
   const trackedAction = /^(?:replay_(?:play|pause|restart|previous|next)|timeline_playhead_pause|award_[a-z0-9-]+_flip|slideshow_(?:arrow|keyboard)_(?:previous|next))$/;
   const scrubEvents = new Set(["replay_scrubber", "timeline_mini_scrub", "timeline_playhead_drag"]);
 
