@@ -73,11 +73,9 @@ function Quoted({ children }: { children: string }) {
 function Message({ role }: { role: ReplayRole }) {
   return (
     <dl className={styles.message}>
-      <Field name="header">
-        <dl className={styles.messageHeader}>
-          <Field name="stamp"><span aria-label={roleDates(role).replace(" → ", " to ")}>{roleDates(role)}</span></Field>
-        </dl>
-      </Field>
+      <dl className={styles.messageHeader}>
+        <Field name="stamp"><span aria-label={roleDates(role).replace(" → ", " to ")}>{roleDates(role)}</span></Field>
+      </dl>
       <Field name="org"><Quoted>{role.company}</Quoted></Field>
       <Field name="role"><Quoted>{role.position}</Quoted></Field>
       <Field name="summary">{role.description}</Field>
