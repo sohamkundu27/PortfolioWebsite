@@ -59,13 +59,16 @@ export function DroneMapping({ cameraMatrix }: { cameraMatrix: readonly number[]
       layer!.dataset.live = "false";
     }
 
-    function fail(error?: unknown) {
+    function fail(reason: string, error?: unknown) {
       failed = true;
       renderer = null;
       resized = true;
       pause();
       showPoster();
-      if (error) console.warn("Hero animation fell back to its static poster.", error);
+      // Always log something, even without a thrown error -- a render
+      // that merely returns false (e.g. a lost context) previously failed
+      // silently, making a frozen poster undiagnosable from the console.
+      console.warn(`Hero animation fell back to its static poster: ${reason}.`, error ?? "");
     }
 
     function samplePerformance(interval: number, drawTime: number) {
@@ -107,8 +110,12 @@ export function DroneMapping({ cameraMatrix }: { cameraMatrix: readonly number[]
 
         samplePerformance(interval, lastDrawTime);
         const start = performance.now();
-        if (!renderer?.render(elapsed)) {
-          fail();
+        if (!renderer) {
+          fail("createMappingScene returned null (missing Path2D or 2D context)");
+          return;
+        }
+        if (!renderer.render(elapsed)) {
+          fail("render() returned false (context lost mid-frame)");
           return;
         }
         lastDrawTime = performance.now() - start;
@@ -116,7 +123,7 @@ export function DroneMapping({ cameraMatrix }: { cameraMatrix: readonly number[]
         if (layer!.dataset.quality !== quality) layer!.dataset.quality = quality;
         frame = requestAnimationFrame(tick);
       } catch (error) {
-        fail(error);
+        fail("tick() threw", error);
       }
     }
 
@@ -142,7 +149,7 @@ export function DroneMapping({ cameraMatrix }: { cameraMatrix: readonly number[]
               engine = loaded;
               sync();
             }).catch((error) => {
-              if (!disposed) fail(error);
+              if (!disposed) fail("dynamic import of mapping-scene failed", error);
             }).finally(() => { pending = false; });
           });
         });
@@ -162,7 +169,7 @@ export function DroneMapping({ cameraMatrix }: { cameraMatrix: readonly number[]
 
     function onContextLost() {
       contextLost = true;
-      fail();
+      fail("contextlost event fired");
     }
 
     function onContextRestored() {
@@ -186,9 +193,40 @@ export function DroneMapping({ cameraMatrix }: { cameraMatrix: readonly number[]
     window.addEventListener("pageshow", onVisibility);
     sync();
 
+    // Backstop: IntersectionObserver is expected to report an element that's
+    // already on screen almost immediately, but if it never does (or fires
+    // late) the hero would otherwise never leave the poster. Re-check the
+    // geometry directly after a short delay and force visibility if the
+    // observer appears to have missed it.
+    const visibilityBackstop = window.setTimeout(() => {
+      if (disposed || visible) return;
+      const rect = hero!.getBoundingClientRect();
+      const geometricallyVisible = rect.bottom > 0 && rect.top < window.innerHeight;
+      if (geometricallyVisible) {
+        visible = true;
+        sync();
+      }
+    }, 800);
+
+    // Diagnostic: report exactly why the canvas never went live, instead of
+    // silently leaving a frozen poster with no way to tell reduced-motion,
+    // tab-visibility, viewport, or a render failure apart from the console.
+    const diagnosticTimer = window.setTimeout(() => {
+      if (disposed || layer!.dataset.live === "true") return;
+      console.warn("Hero animation is showing the static poster.", {
+        prefersReducedMotion: reduce.matches,
+        documentHidden: document.hidden,
+        detectedVisible: visible,
+        contextLost,
+        failed,
+      });
+    }, 3000);
+
     return () => {
       disposed = true;
       pause();
+      window.clearTimeout(visibilityBackstop);
+      window.clearTimeout(diagnosticTimer);
       unwatchViewport();
       resize?.disconnect();
       if (!resize) window.removeEventListener("resize", rebuild);
