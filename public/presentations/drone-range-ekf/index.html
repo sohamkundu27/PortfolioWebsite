@@ -18,9 +18,12 @@
   header a { font-size: 0.75rem; text-underline-offset: 4px; }
   main { width: calc(100% - 2.5rem); max-width: 1400px; margin: 2rem auto 4rem; }
   .slide { margin: 0 0 3rem; scroll-margin-top: 6rem; }
-  .slide-image { display: block; }
+  .slide-nav { display: flex; gap: 0.35rem; }
+  .slide-nav button { min-width: 44px; min-height: 44px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; cursor: pointer; }
+  .slide-nav button:hover { color: var(--accent); border-color: var(--accent); }
+  .slide-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   /* Display the native export intact: no cropping, filters, overlays or HTML text on the image. */
-  .slide-image img { display: block; width: 100%; height: auto; }
+  .slide-image { display: block; width: 100%; height: auto; }
   figcaption { padding-top: 0.85rem; color: var(--muted); font-size: 0.75rem; line-height: 1.6; }
   footer { border-top: 1px solid var(--line); padding: 2rem 1.25rem; text-align: center; font-size: 0.75rem; }
   @media (max-width: 600px) {
@@ -46,241 +49,167 @@
 <header>
   <h1>DRONE RANGE EKF</h1>
   <span>39 SLIDES</span>
+  <nav class="slide-nav" aria-label="Slide navigation">
+    <button type="button" data-slide-step="-1" aria-label="Previous slide">←</button>
+    <button type="button" data-slide-step="1" aria-label="Next slide">→</button>
+  </nav>
   <a href="/#projects">← Back to projects</a>
 </header>
 <main>
 <figure class="slide" id="slide-1">
-  <a class="slide-image" href="slides/slide-01.png" target="_blank" rel="noopener" aria-label="Open slide 1 at full size: Drone range from one moving camera">
-    <img src="slides/slide-01.png" width="3200" height="1800" alt="Slide 1: Drone range from one moving camera" loading="eager" fetchpriority="high" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-01.png" width="3200" height="1800" alt="Slide 1: Drone range from one moving camera" loading="eager" fetchpriority="high" decoding="async" />
   <figcaption><span>01 / 39 &nbsp; Drone range from one moving camera</span></figcaption>
 </figure>
 <figure class="slide" id="slide-2">
-  <a class="slide-image" href="slides/slide-02.png" target="_blank" rel="noopener" aria-label="Open slide 2 at full size: What this presentation covers">
-    <img src="slides/slide-02.png" width="3200" height="1800" alt="Slide 2: What this presentation covers" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-02.png" width="3200" height="1800" alt="Slide 2: What this presentation covers" loading="lazy" decoding="async" />
   <figcaption><span>02 / 39 &nbsp; What this presentation covers</span></figcaption>
 </figure>
 <figure class="slide" id="slide-3">
-  <a class="slide-image" href="slides/slide-03.png" target="_blank" rel="noopener" aria-label="Open slide 3 at full size: Why not just measure the distance?">
-    <img src="slides/slide-03.png" width="3200" height="1800" alt="Slide 3: Why not just measure the distance?" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-03.png" width="3200" height="1800" alt="Slide 3: Why not just measure the distance?" loading="lazy" decoding="async" />
   <figcaption><span>03 / 39 &nbsp; Why not just measure the distance?</span></figcaption>
 </figure>
 <figure class="slide" id="slide-4">
-  <a class="slide-image" href="slides/slide-04.png" target="_blank" rel="noopener" aria-label="Open slide 4 at full size: One camera">
-    <img src="slides/slide-04.png" width="3200" height="1800" alt="Slide 4: One camera" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-04.png" width="3200" height="1800" alt="Slide 4: One camera" loading="lazy" decoding="async" />
   <figcaption><span>04 / 39 &nbsp; One camera</span></figcaption>
 </figure>
 <figure class="slide" id="slide-5">
-  <a class="slide-image" href="slides/slide-05.png" target="_blank" rel="noopener" aria-label="Open slide 5 at full size: Scale ambiguity">
-    <img src="slides/slide-05.png" width="3200" height="1800" alt="Slide 5: Scale ambiguity" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-05.png" width="3200" height="1800" alt="Slide 5: Scale ambiguity" loading="lazy" decoding="async" />
   <figcaption><span>05 / 39 &nbsp; Scale ambiguity</span></figcaption>
 </figure>
 <figure class="slide" id="slide-6">
-  <a class="slide-image" href="slides/slide-06.png" target="_blank" rel="noopener" aria-label="Open slide 6 at full size: Tracking another drone with one camera">
-    <img src="slides/slide-06.png" width="3200" height="1800" alt="Slide 6: Tracking another drone with one camera" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-06.png" width="3200" height="1800" alt="Slide 6: Tracking another drone with one camera" loading="lazy" decoding="async" />
   <figcaption><span>06 / 39 &nbsp; Tracking another drone with one camera</span></figcaption>
 </figure>
 <figure class="slide" id="slide-7">
-  <a class="slide-image" href="slides/slide-07.png" target="_blank" rel="noopener" aria-label="Open slide 7 at full size: Inspiration">
-    <img src="slides/slide-07.png" width="3200" height="1800" alt="Slide 7: Inspiration" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-07.png" width="3200" height="1800" alt="Slide 7: Inspiration" loading="lazy" decoding="async" />
   <figcaption><span>07 / 39 &nbsp; Inspiration</span></figcaption>
 </figure>
 <figure class="slide" id="slide-8">
-  <a class="slide-image" href="slides/slide-08.png" target="_blank" rel="noopener" aria-label="Open slide 8 at full size: End to end pipeline">
-    <img src="slides/slide-08.png" width="3200" height="1800" alt="Slide 8: End to end pipeline" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-08.png" width="3200" height="1800" alt="Slide 8: End to end pipeline" loading="lazy" decoding="async" />
   <figcaption><span>08 / 39 &nbsp; End to end pipeline</span></figcaption>
 </figure>
 <figure class="slide" id="slide-9">
-  <a class="slide-image" href="slides/slide-09.png" target="_blank" rel="noopener" aria-label="Open slide 9 at full size: Assumptions">
-    <img src="slides/slide-09.png" width="3200" height="1800" alt="Slide 9: Assumptions" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-09.png" width="3200" height="1800" alt="Slide 9: Assumptions" loading="lazy" decoding="async" />
   <figcaption><span>09 / 39 &nbsp; Assumptions</span></figcaption>
 </figure>
 <figure class="slide" id="slide-10">
-  <a class="slide-image" href="slides/slide-10.png" target="_blank" rel="noopener" aria-label="Open slide 10 at full size: Train, validation, test">
-    <img src="slides/slide-10.png" width="3200" height="1800" alt="Slide 10: Train, validation, test" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-10.png" width="3200" height="1800" alt="Slide 10: Train, validation, test" loading="lazy" decoding="async" />
   <figcaption><span>10 / 39 &nbsp; Train, validation, test</span></figcaption>
 </figure>
 <figure class="slide" id="slide-11">
-  <a class="slide-image" href="slides/slide-11.png" target="_blank" rel="noopener" aria-label="Open slide 11 at full size: Datasets and splits">
-    <img src="slides/slide-11.png" width="3200" height="1800" alt="Slide 11: Datasets and splits" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-11.png" width="3200" height="1800" alt="Slide 11: Datasets and splits" loading="lazy" decoding="async" />
   <figcaption><span>11 / 39 &nbsp; Datasets and splits</span></figcaption>
 </figure>
 <figure class="slide" id="slide-12">
-  <a class="slide-image" href="slides/slide-12.png" target="_blank" rel="noopener" aria-label="Open slide 12 at full size: Model size: nano vs small vs medium">
-    <img src="slides/slide-12.png" width="3200" height="1800" alt="Slide 12: Model size: nano vs small vs medium" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-12.png" width="3200" height="1800" alt="Slide 12: Model size: nano vs small vs medium" loading="lazy" decoding="async" />
   <figcaption><span>12 / 39 &nbsp; Model size: nano vs small vs medium</span></figcaption>
 </figure>
 <figure class="slide" id="slide-13">
-  <a class="slide-image" href="slides/slide-13.png" target="_blank" rel="noopener" aria-label="Open slide 13 at full size: Drone data">
-    <img src="slides/slide-13.png" width="3200" height="1800" alt="Slide 13: Drone data" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-13.png" width="3200" height="1800" alt="Slide 13: Drone data" loading="lazy" decoding="async" />
   <figcaption><span>13 / 39 &nbsp; Drone data</span></figcaption>
 </figure>
 <figure class="slide" id="slide-14">
-  <a class="slide-image" href="slides/slide-14.png" target="_blank" rel="noopener" aria-label="Open slide 14 at full size: Det-Fly: the failure, then the retrain">
-    <img src="slides/slide-14.png" width="3200" height="1800" alt="Slide 14: Det-Fly: the failure, then the retrain" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-14.png" width="3200" height="1800" alt="Slide 14: Det-Fly: the failure, then the retrain" loading="lazy" decoding="async" />
   <figcaption><span>14 / 39 &nbsp; Det-Fly: the failure, then the retrain</span></figcaption>
 </figure>
 <figure class="slide" id="slide-15">
-  <a class="slide-image" href="slides/slide-15.png" target="_blank" rel="noopener" aria-label="Open slide 15 at full size: What the detector sees">
-    <img src="slides/slide-15.png" width="3200" height="1800" alt="Slide 15: What the detector sees" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-15.png" width="3200" height="1800" alt="Slide 15: What the detector sees" loading="lazy" decoding="async" />
   <figcaption><span>15 / 39 &nbsp; What the detector sees</span></figcaption>
 </figure>
 <figure class="slide" id="slide-16">
-  <a class="slide-image" href="slides/slide-16.png" target="_blank" rel="noopener" aria-label="Open slide 16 at full size: The negatives: birds, airplanes, helicopters">
-    <img src="slides/slide-16.png" width="3200" height="1800" alt="Slide 16: The negatives: birds, airplanes, helicopters" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-16.png" width="3200" height="1800" alt="Slide 16: The negatives: birds, airplanes, helicopters" loading="lazy" decoding="async" />
   <figcaption><span>16 / 39 &nbsp; The negatives: birds, airplanes, helicopters</span></figcaption>
 </figure>
 <figure class="slide" id="slide-17">
-  <a class="slide-image" href="slides/slide-17.png" target="_blank" rel="noopener" aria-label="Open slide 17 at full size: Training: YOLO26s at 1280 px">
-    <img src="slides/slide-17.png" width="3200" height="1800" alt="Slide 17: Training: YOLO26s at 1280 px" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-17.png" width="3200" height="1800" alt="Slide 17: Training: YOLO26s at 1280 px" loading="lazy" decoding="async" />
   <figcaption><span>17 / 39 &nbsp; Training: YOLO26s at 1280 px</span></figcaption>
 </figure>
 <figure class="slide" id="slide-18">
-  <a class="slide-image" href="slides/slide-18.png" target="_blank" rel="noopener" aria-label="Open slide 18 at full size: Training settings: all Ultralytics defaults">
-    <img src="slides/slide-18.png" width="3200" height="1800" alt="Slide 18: Training settings: all Ultralytics defaults" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-18.png" width="3200" height="1800" alt="Slide 18: Training settings: all Ultralytics defaults" loading="lazy" decoding="async" />
   <figcaption><span>18 / 39 &nbsp; Training settings: all Ultralytics defaults</span></figcaption>
 </figure>
 <figure class="slide" id="slide-19">
-  <a class="slide-image" href="slides/slide-19.png" target="_blank" rel="noopener" aria-label="Open slide 19 at full size: Augmentation: mosaic">
-    <img src="slides/slide-19.png" width="3200" height="1800" alt="Slide 19: Augmentation: mosaic" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-19.png" width="3200" height="1800" alt="Slide 19: Augmentation: mosaic" loading="lazy" decoding="async" />
   <figcaption><span>19 / 39 &nbsp; Augmentation: mosaic</span></figcaption>
 </figure>
 <figure class="slide" id="slide-20">
-  <a class="slide-image" href="slides/slide-20.png" target="_blank" rel="noopener" aria-label="Open slide 20 at full size: Training curves: where it stopped">
-    <img src="slides/slide-20.png" width="3200" height="1800" alt="Slide 20: Training curves: where it stopped" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-20.png" width="3200" height="1800" alt="Slide 20: Training curves: where it stopped" loading="lazy" decoding="async" />
   <figcaption><span>20 / 39 &nbsp; Training curves: where it stopped</span></figcaption>
 </figure>
 <figure class="slide" id="slide-21">
-  <a class="slide-image" href="slides/slide-21.png" target="_blank" rel="noopener" aria-label="Open slide 21 at full size: Accuracy on held-out test sets">
-    <img src="slides/slide-21.png" width="3200" height="1800" alt="Slide 21: Accuracy on held-out test sets" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-21.png" width="3200" height="1800" alt="Slide 21: Accuracy on held-out test sets" loading="lazy" decoding="async" />
   <figcaption><span>21 / 39 &nbsp; Accuracy on held-out test sets</span></figcaption>
 </figure>
 <figure class="slide" id="slide-22">
-  <a class="slide-image" href="slides/slide-22.png" target="_blank" rel="noopener" aria-label="Open slide 22 at full size: State: 13 numbers">
-    <img src="slides/slide-22.png" width="3200" height="1800" alt="Slide 22: State: 13 numbers" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-22.png" width="3200" height="1800" alt="Slide 22: State: 13 numbers" loading="lazy" decoding="async" />
   <figcaption><span>22 / 39 &nbsp; State: 13 numbers</span></figcaption>
 </figure>
 <figure class="slide" id="slide-23">
-  <a class="slide-image" href="slides/slide-23.png" target="_blank" rel="noopener" aria-label="Open slide 23 at full size: Pinhole Formulas">
-    <img src="slides/slide-23.png" width="3200" height="1800" alt="Slide 23: Pinhole Formulas" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-23.png" width="3200" height="1800" alt="Slide 23: Pinhole Formulas" loading="lazy" decoding="async" />
   <figcaption><span>23 / 39 &nbsp; Pinhole Formulas</span></figcaption>
 </figure>
 <figure class="slide" id="slide-24">
-  <a class="slide-image" href="slides/slide-24.png" target="_blank" rel="noopener" aria-label="Open slide 24 at full size: Range from size, and the size prior">
-    <img src="slides/slide-24.png" width="3200" height="1800" alt="Slide 24: Range from size, and the size prior" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-24.png" width="3200" height="1800" alt="Slide 24: Range from size, and the size prior" loading="lazy" decoding="async" />
   <figcaption><span>24 / 39 &nbsp; Range from size, and the size prior</span></figcaption>
 </figure>
 <figure class="slide" id="slide-25">
-  <a class="slide-image" href="slides/slide-25.png" target="_blank" rel="noopener" aria-label="Open slide 25 at full size: Two models: how it moves and what it sees">
-    <img src="slides/slide-25.png" width="3200" height="1800" alt="Slide 25: Two models: how it moves and what it sees" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-25.png" width="3200" height="1800" alt="Slide 25: Two models: how it moves and what it sees" loading="lazy" decoding="async" />
   <figcaption><span>25 / 39 &nbsp; Two models: how it moves and what it sees</span></figcaption>
 </figure>
 <figure class="slide" id="slide-26">
-  <a class="slide-image" href="slides/slide-26.png" target="_blank" rel="noopener" aria-label="Open slide 26 at full size: Predict and update, step by step">
-    <img src="slides/slide-26.png" width="3200" height="1800" alt="Slide 26: Predict and update, step by step" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-26.png" width="3200" height="1800" alt="Slide 26: Predict and update, step by step" loading="lazy" decoding="async" />
   <figcaption><span>26 / 39 &nbsp; Predict and update, step by step</span></figcaption>
 </figure>
 <figure class="slide" id="slide-27">
-  <a class="slide-image" href="slides/slide-27.png" target="_blank" rel="noopener" aria-label="Open slide 27 at full size: Detector box to EKF, and where H fits">
-    <img src="slides/slide-27.png" width="3200" height="1800" alt="Slide 27: Detector box to EKF, and where H fits" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-27.png" width="3200" height="1800" alt="Slide 27: Detector box to EKF, and where H fits" loading="lazy" decoding="async" />
   <figcaption><span>27 / 39 &nbsp; Detector box to EKF, and where H fits</span></figcaption>
 </figure>
 <figure class="slide" id="slide-28">
-  <a class="slide-image" href="slides/slide-28.png" target="_blank" rel="noopener" aria-label="Open slide 28 at full size: Why my drone sweeps side to side">
-    <img src="slides/slide-28.png" width="3200" height="1800" alt="Slide 28: Why my drone sweeps side to side" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-28.png" width="3200" height="1800" alt="Slide 28: Why my drone sweeps side to side" loading="lazy" decoding="async" />
   <figcaption><span>28 / 39 &nbsp; Why my drone sweeps side to side</span></figcaption>
 </figure>
 <figure class="slide" id="slide-29">
-  <a class="slide-image" href="slides/slide-29.png" target="_blank" rel="noopener" aria-label="Open slide 29 at full size: Experiment design">
-    <img src="slides/slide-29.png" width="3200" height="1800" alt="Slide 29: Experiment design" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-29.png" width="3200" height="1800" alt="Slide 29: Experiment design" loading="lazy" decoding="async" />
   <figcaption><span>29 / 39 &nbsp; Experiment design</span></figcaption>
 </figure>
 <figure class="slide" id="slide-30">
-  <a class="slide-image" href="slides/slide-30.png" target="_blank" rel="noopener" aria-label="Open slide 30 at full size: Six behaviors for the other drone">
-    <img src="slides/slide-30.png" width="3200" height="1800" alt="Slide 30: Six behaviors for the other drone" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-30.png" width="3200" height="1800" alt="Slide 30: Six behaviors for the other drone" loading="lazy" decoding="async" />
   <figcaption><span>30 / 39 &nbsp; Six behaviors for the other drone</span></figcaption>
 </figure>
 <figure class="slide" id="slide-31">
-  <a class="slide-image" href="slides/slide-31.png" target="_blank" rel="noopener" aria-label="Open slide 31 at full size: Judging range error">
-    <img src="slides/slide-31.png" width="3200" height="1800" alt="Slide 31: Judging range error" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-31.png" width="3200" height="1800" alt="Slide 31: Judging range error" loading="lazy" decoding="async" />
   <figcaption><span>31 / 39 &nbsp; Judging range error</span></figcaption>
 </figure>
 <figure class="slide" id="slide-32">
-  <a class="slide-image" href="slides/slide-32.png" target="_blank" rel="noopener" aria-label="Open slide 32 at full size: Every size variant on every behavior">
-    <img src="slides/slide-32.png" width="3200" height="1800" alt="Slide 32: Every size variant on every behavior" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-32.png" width="3200" height="1800" alt="Slide 32: Every size variant on every behavior" loading="lazy" decoding="async" />
   <figcaption><span>32 / 39 &nbsp; Every size variant on every behavior</span></figcaption>
 </figure>
 <figure class="slide" id="slide-33">
-  <a class="slide-image" href="slides/slide-33.png" target="_blank" rel="noopener" aria-label="Open slide 33 at full size: Claimed versus actual range error">
-    <img src="slides/slide-33.png" width="3200" height="1800" alt="Slide 33: Claimed versus actual range error" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-33.png" width="3200" height="1800" alt="Slide 33: Claimed versus actual range error" loading="lazy" decoding="async" />
   <figcaption><span>33 / 39 &nbsp; Claimed versus actual range error</span></figcaption>
 </figure>
 <figure class="slide" id="slide-34">
-  <a class="slide-image" href="slides/slide-34.png" target="_blank" rel="noopener" aria-label="Open slide 34 at full size: Measuring detector mistakes in sim">
-    <img src="slides/slide-34.png" width="3200" height="1800" alt="Slide 34: Measuring detector mistakes in sim" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-34.png" width="3200" height="1800" alt="Slide 34: Measuring detector mistakes in sim" loading="lazy" decoding="async" />
   <figcaption><span>34 / 39 &nbsp; Measuring detector mistakes in sim</span></figcaption>
 </figure>
 <figure class="slide" id="slide-35">
-  <a class="slide-image" href="slides/slide-35.png" target="_blank" rel="noopener" aria-label="Open slide 35 at full size: Accuracy falls with range">
-    <img src="slides/slide-35.png" width="3200" height="1800" alt="Slide 35: Accuracy falls with range" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-35.png" width="3200" height="1800" alt="Slide 35: Accuracy falls with range" loading="lazy" decoding="async" />
   <figcaption><span>35 / 39 &nbsp; Accuracy falls with range</span></figcaption>
 </figure>
 <figure class="slide" id="slide-36">
-  <a class="slide-image" href="slides/slide-36.png" target="_blank" rel="noopener" aria-label="Open slide 36 at full size: How wide does the sweep need to be?">
-    <img src="slides/slide-36.png" width="3200" height="1800" alt="Slide 36: How wide does the sweep need to be?" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-36.png" width="3200" height="1800" alt="Slide 36: How wide does the sweep need to be?" loading="lazy" decoding="async" />
   <figcaption><span>36 / 39 &nbsp; How wide does the sweep need to be?</span></figcaption>
 </figure>
 <figure class="slide" id="slide-37">
-  <a class="slide-image" href="slides/slide-37.png" target="_blank" rel="noopener" aria-label="Open slide 37 at full size: What failed">
-    <img src="slides/slide-37.png" width="3200" height="1800" alt="Slide 37: What failed" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-37.png" width="3200" height="1800" alt="Slide 37: What failed" loading="lazy" decoding="async" />
   <figcaption><span>37 / 39 &nbsp; What failed</span></figcaption>
 </figure>
 <figure class="slide" id="slide-38">
-  <a class="slide-image" href="slides/slide-38.png" target="_blank" rel="noopener" aria-label="Open slide 38 at full size: What I would do next">
-    <img src="slides/slide-38.png" width="3200" height="1800" alt="Slide 38: What I would do next" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-38.png" width="3200" height="1800" alt="Slide 38: What I would do next" loading="lazy" decoding="async" />
   <figcaption><span>38 / 39 &nbsp; What I would do next</span></figcaption>
 </figure>
 <figure class="slide" id="slide-39">
-  <a class="slide-image" href="slides/slide-39.png" target="_blank" rel="noopener" aria-label="Open slide 39 at full size: Questions">
-    <img src="slides/slide-39.png" width="3200" height="1800" alt="Slide 39: Questions" loading="lazy" decoding="async" />
-  </a>
+  <img class="slide-image" src="slides/slide-39.png" width="3200" height="1800" alt="Slide 39: Questions" loading="lazy" decoding="async" />
   <figcaption><span>39 / 39 &nbsp; Questions</span></figcaption>
 </figure>
 </main>
@@ -288,5 +217,30 @@
   <a href="/#projects">← Back to projects</a>
   <button type="button" data-analytics-preferences aria-controls="analytics-consent" aria-expanded="false" hidden>Analytics preferences</button>
 </footer>
+<script>
+  (() => {
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    function step(direction) {
+      const margin = parseFloat(getComputedStyle(slides[0]).scrollMarginTop);
+      const current = slides.findLastIndex((slide) => slide.getBoundingClientRect().top <= margin + 2);
+      const index = Math.max(0, current);
+      const next = Math.max(0, Math.min(slides.length - 1, index + direction));
+      if (next !== index) {
+        const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        slides[next].scrollIntoView({ behavior: reduced ? "instant" : "smooth" });
+      }
+    }
+    document.querySelectorAll("[data-slide-step]").forEach((button) => {
+      button.addEventListener("click", () => step(Number(button.dataset.slideStep)));
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+          event.target.closest("input, textarea, select, [contenteditable], #analytics-consent")) return;
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      step(event.key === "ArrowLeft" ? -1 : 1);
+    });
+  })();
+</script>
 </body>
 </html>

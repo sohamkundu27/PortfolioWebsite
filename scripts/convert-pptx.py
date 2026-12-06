@@ -71,9 +71,7 @@ def render_slide(slide, number, total):
     src = html.escape(slide["file"], quote=True)
     loading = 'loading="eager" fetchpriority="high"' if number == 1 else 'loading="lazy"'
     return f'''<figure class="slide" id="slide-{number}">
-  <a class="slide-image" href="{src}" target="_blank" rel="noopener" aria-label="Open slide {number} at full size: {title}">
-    <img src="{src}" width="{slide['width']}" height="{slide['height']}" alt="Slide {number}: {title}" {loading} decoding="async" />
-  </a>
+  <img class="slide-image" src="{src}" width="{slide['width']}" height="{slide['height']}" alt="Slide {number}: {title}" {loading} decoding="async" />
   <figcaption><span>{number:02d} / {total:02d} &nbsp; {title}</span></figcaption>
 </figure>'''
 
