@@ -18,6 +18,8 @@ function cityCameraMatrix() {
 }
 
 export function Hero() {
+  const profileDetails = `@ ${person.university} · ${person.gradDate}`;
+
   return (
     <section id="top" tabIndex={-1} className={`${styles.hero} outline-none`}>
       <DroneMapping cameraMatrix={cityCameraMatrix()} />
@@ -33,10 +35,17 @@ export function Hero() {
           <DecryptText as="h1" text={person.name} id="hero-name" trigger="immediate" />
           <DecryptText
             as="p"
-            text={`${person.affiliation} · ${person.gradDate}`}
+            text={`${person.degrees} ${profileDetails}`}
             id="hero-profile"
             trigger="immediate"
-            className={styles.profile}
+            className={`${styles.profile} ${styles.profileDesktop}`}
+          />
+          <DecryptText
+            as="p"
+            text={`${person.shortDegrees} ${profileDetails}`}
+            id="hero-profile-mobile"
+            trigger="immediate"
+            className={`${styles.profile} ${styles.profileMobile}`}
           />
 
           <div className={styles.links}>

@@ -9,7 +9,9 @@ export interface SocialLink {
 
 export const person = {
   name: "Soham Kundu",
-  affiliation: "Computer Engineering + Computer Science @ UW–Madison",
+  degrees: "Computer Engineering + Computer Science",
+  shortDegrees: "CE + CS",
+  university: "UW–Madison",
   gradDate: "May 2028",
   location: "AUSTIN, TX",
   email: "sohamkundu2704@gmail.com",

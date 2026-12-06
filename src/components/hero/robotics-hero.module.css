@@ -52,6 +52,10 @@
   font: 0.82rem/1.65 var(--font-mono);
 }
 
+.profileMobile {
+  display: none;
+}
+
 .portrait {
   justify-self: end;
   width: min(100%, 280px);
@@ -105,6 +109,8 @@
   .identity::before { inset-inline: -1.15rem; }
   .identity h1 { font-size: clamp(2.75rem, 12.2vw, 5.6rem); }
   .profile { margin-top: 0.85rem; }
+  .profileDesktop { display: none; }
+  .profileMobile { display: block; }
   .links {
     justify-content: center;
     margin-top: 0.85rem;
