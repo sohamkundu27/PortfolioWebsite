@@ -45,9 +45,7 @@
 }
 
 @media (max-width: 767px) {
-  /* The mobile hero's identity text runs full width with its own near-opaque
-     scrim to stay legible, leaving no clear band for a live scene to be
-     seen -- the static poster (still rendered here) carries mobile instead. */
+  /* Fade both the compact scene and its poster into the mobile hero. */
   .fade {
     background: linear-gradient(0deg, var(--bg), transparent 14%, transparent 78%, var(--bg) 96%);
   }

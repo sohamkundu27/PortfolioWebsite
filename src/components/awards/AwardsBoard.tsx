@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import type { AwardItem } from "@/content/site";
 import { analyticsKey, trackInteraction } from "@/lib/analytics";
+import { watchMediaQuery, watchViewport } from "@/lib/animation-lifecycle";
 import { LinkButton } from "@/components/ui/link-button";
 import styles from "./awards-board.module.css";
 
@@ -111,12 +112,16 @@ export function AwardsBoard({ awards }: { awards: AwardItem[] }) {
   const [flippedId, setFlippedId] = useState<string | null>(null);
   const [isDesktop, setIsDesktop] = useState(false);
 
+  function toggleAward(id: string) {
+    trackInteraction(`award_${id}_flip`);
+    setFlippedId((prev) => (prev === id ? null : id));
+  }
+
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)");
     const sync = () => setIsDesktop(mq.matches);
     sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
+    return watchMediaQuery(mq, sync);
   }, []);
 
   useEffect(() => {
@@ -129,8 +134,10 @@ export function AwardsBoard({ awards }: { awards: AwardItem[] }) {
     const motion = cards.map(() => createMotion());
     let pointerNX = 0;
     let pointerNY = 0;
-    let boardVisible = true;
+    let boardVisible = false;
     let raf = 0;
+    let elapsed = 0;
+    let previous: number | undefined;
 
     function boardRect() {
       return board!.getBoundingClientRect();
@@ -148,32 +155,51 @@ export function AwardsBoard({ awards }: { awards: AwardItem[] }) {
       el.dataset.hovered = String(m.hovered);
     }
 
+    const canAnimate = () => boardVisible && !document.hidden && !reduce.matches;
+
+    function resetPlacement() {
+      cards.forEach((card, i) => {
+        motion[i] = createMotion();
+        card.style.removeProperty("transform");
+        card.style.removeProperty("z-index");
+        delete card.dataset.hovered;
+      });
+    }
+
+    function sync() {
+      if (canAnimate()) {
+        if (!raf) raf = requestAnimationFrame(frame);
+        return;
+      }
+      cancelAnimationFrame(raf);
+      raf = 0;
+      previous = undefined;
+      if (reduce.matches) resetPlacement();
+    }
+
     function frame(t: number) {
-      if (boardVisible) {
-        for (let i = 0; i < cards.length; i++) {
-          const m = motion[i];
-          m.liftAmt += ((m.hovered ? 1 : 0) - m.liftAmt) * 0.2;
-          if (!reduce.matches) {
-            m.bobY = Math.sin(t / 1400 + i * 1.3) * BOB_AMPLITUDE;
-            const depth = HOME[i].z / 50;
-            m.parallaxX = pointerNX * 9 * depth;
-            m.parallaxY = pointerNY * 7 * depth;
-          } else {
-            m.bobY = 0;
-            m.parallaxX = 0;
-            m.parallaxY = 0;
-          }
-          if (!m.hovered) {
-            m.tiltX += (0 - m.tiltX) * 0.25;
-            m.tiltY += (0 - m.tiltY) * 0.25;
-          }
-          apply(i);
+      raf = 0;
+      if (!canAnimate()) return;
+      if (previous !== undefined) elapsed += Math.min(t - previous, 50);
+      previous = t;
+      for (let i = 0; i < cards.length; i++) {
+        const m = motion[i];
+        m.liftAmt += ((m.hovered ? 1 : 0) - m.liftAmt) * 0.2;
+        m.bobY = Math.sin(elapsed / 1400 + i * 1.3) * BOB_AMPLITUDE;
+        const depth = HOME[i].z / 50;
+        m.parallaxX = pointerNX * 9 * depth;
+        m.parallaxY = pointerNY * 7 * depth;
+        if (!m.hovered) {
+          m.tiltX += (0 - m.tiltX) * 0.25;
+          m.tiltY += (0 - m.tiltY) * 0.25;
         }
+        apply(i);
       }
       raf = requestAnimationFrame(frame);
     }
 
     function onBoardPointerMove(e: PointerEvent) {
+      if (!canAnimate()) return;
       const rect = boardRect();
       const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
@@ -188,9 +214,8 @@ export function AwardsBoard({ awards }: { awards: AwardItem[] }) {
     const cleanups: (() => void)[] = [];
 
     cards.forEach((card, i) => {
-      const m = motion[i];
-
       function onPointerMove(e: PointerEvent) {
+        const m = motion[i];
         if (!m.hovered) return;
         const rect = card.getBoundingClientRect();
         const relX = ((e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2));
@@ -204,46 +229,41 @@ export function AwardsBoard({ awards }: { awards: AwardItem[] }) {
       }
 
       function onPointerEnter() {
-        m.hovered = true;
+        if (!canAnimate()) return;
+        motion[i].hovered = true;
         card.dataset.hovered = "true";
       }
       function onPointerLeave() {
-        m.hovered = false;
+        motion[i].hovered = false;
         card.dataset.hovered = "false";
-      }
-
-      function onClick(e: MouseEvent) {
-        if ((e.target as Element).closest("a")) return;
-        const id = card.dataset.awardId!;
-        trackInteraction(`award_${id}_flip`);
-        setFlippedId((prev) => (prev === id ? null : id));
       }
 
       card.addEventListener("pointermove", onPointerMove);
       card.addEventListener("pointerenter", onPointerEnter);
       card.addEventListener("pointerleave", onPointerLeave);
-      card.addEventListener("click", onClick);
       cleanups.push(() => {
         card.removeEventListener("pointermove", onPointerMove);
         card.removeEventListener("pointerenter", onPointerEnter);
         card.removeEventListener("pointerleave", onPointerLeave);
-        card.removeEventListener("click", onClick);
       });
     });
 
     board.addEventListener("pointermove", onBoardPointerMove);
     board.addEventListener("pointerleave", onBoardPointerLeave);
 
-    const intersection = new IntersectionObserver(([entry]) => {
-      boardVisible = entry.isIntersecting;
+    const unwatchViewport = watchViewport(board, (inView) => {
+      boardVisible = inView;
+      sync();
     });
-    intersection.observe(board);
-
-    raf = requestAnimationFrame(frame);
+    const unwatchReduce = watchMediaQuery(reduce, sync);
+    document.addEventListener("visibilitychange", sync);
 
     return () => {
       cancelAnimationFrame(raf);
-      intersection.disconnect();
+      unwatchViewport();
+      unwatchReduce();
+      document.removeEventListener("visibilitychange", sync);
+      resetPlacement();
       board.removeEventListener("pointermove", onBoardPointerMove);
       board.removeEventListener("pointerleave", onBoardPointerLeave);
       cleanups.forEach((fn) => fn());
@@ -257,13 +277,19 @@ export function AwardsBoard({ awards }: { awards: AwardItem[] }) {
           <div
             key={award.id}
             className={styles.slot}
-            style={{ "--x": `${HOME[i].x}%`, "--y": `${HOME[i].y}%`, "--w": `${widthFor(i)}px` } as React.CSSProperties}
+            style={{
+              "--x": `${HOME[i].x}%`, "--y": `${HOME[i].y}%`, "--w": `${widthFor(i)}px`,
+              "--angle": `${HOME[i].rot}deg`, "--z": HOME[i].z,
+            } as React.CSSProperties}
           >
             <div
               ref={(el) => { cardRefs.current[i] = el; }}
               data-award-id={award.id}
               data-flipped={flippedId === award.id}
               className={`corner-frame ${styles.card}`}
+              onClick={(event) => {
+                if (event.target instanceof Element && !event.target.closest("a")) toggleAward(award.id);
+              }}
             >
               <span className={styles.glare} aria-hidden="true" />
               <button
@@ -296,10 +322,7 @@ export function AwardsBoard({ awards }: { awards: AwardItem[] }) {
                 className={styles.flipControl}
                 aria-pressed={flippedId === award.id}
                 aria-label={`${award.event}, ${award.place}${flippedId === award.id ? ", showing details" : ""}`}
-                onClick={() => {
-                  trackInteraction(`award_${award.id}_flip`);
-                  setFlippedId((prev) => (prev === award.id ? null : award.id));
-                }}
+                onClick={() => toggleAward(award.id)}
               />
               <div className={styles.flip}>
                 <FrontFace award={award} flipped={flippedId === award.id} />

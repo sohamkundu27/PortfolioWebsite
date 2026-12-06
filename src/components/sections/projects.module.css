@@ -79,3 +79,8 @@
   .flip[data-flipped="true"], .back { transform: none; }
   .face[aria-hidden="true"] { visibility: hidden; }
 }
+
+@supports not ((transform-style: preserve-3d) and (backface-visibility: hidden)) {
+  .flip[data-flipped="true"], .back { transform: none; }
+  .face[aria-hidden="true"] { visibility: hidden; }
+}

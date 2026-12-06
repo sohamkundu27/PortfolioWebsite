@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { Pause, Play, RotateCcw, SkipBack, SkipForward } from "lucide-react";
 import { trackInteraction } from "@/lib/analytics";
+import { watchMediaQuery, watchViewport } from "@/lib/animation-lifecycle";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Inspector } from "./Inspector";
 import { PoseGraph } from "./PoseGraph";
@@ -16,6 +17,13 @@ const SPEEDS = [1, 2, 4] as const;
 const BASE_PLAYBACK_RATE = 0.5;
 const REDUCE_MOTION = "(prefers-reduced-motion: reduce)";
 
+function roleIndexAtCursor(roles: ReplayRole[], cursor: number) {
+  for (let index = roles.length - 1; index >= 0; index--) {
+    if (roles[index].from <= cursor) return index;
+  }
+  return -1;
+}
+
 export function ExperienceReplay({ initialNow }: { initialNow: number }) {
   const [now, setNow] = useState(initialNow);
   const replay = useMemo(() => buildReplay(now), [now]);
@@ -27,8 +35,8 @@ export function ExperienceReplay({ initialNow }: { initialNow: number }) {
   const cursorRef = useRef(cursor);
   // The cursor stays still during a dwell, so store playback time separately.
   const playbackTime = useRef<{ beats: number[]; elapsed: number } | null>(null);
-  const inView = useRef(false);
-  const active = replay.roles.findLast((role) => role.from <= cursor);
+  const [inView, setInView] = useState(false);
+  const active = replay.roles[roleIndexAtCursor(replay.roles, cursor)];
   const atNow = cursor === replay.now;
   const readout = `${dateLabel(cursor)}${atNow ? " · NOW" : ""}`;
 
@@ -50,7 +58,7 @@ export function ExperienceReplay({ initialNow }: { initialNow: number }) {
   const selectRole = useCallback((role: ReplayRole) => seek(role.from), [seek]);
 
   const step = useCallback((direction: -1 | 1) => {
-    const index = replay.roles.findLastIndex((role) => role.from <= cursorRef.current);
+    const index = roleIndexAtCursor(replay.roles, cursorRef.current);
     const next = replay.roles[index + direction];
     if (next) {
       trackInteraction(direction < 0 ? "replay_previous" : "replay_next");
@@ -90,33 +98,30 @@ export function ExperienceReplay({ initialNow }: { initialNow: number }) {
       if (media.matches) pause();
     }
     syncPreference();
-    media.addEventListener("change", syncPreference);
-    return () => media.removeEventListener("change", syncPreference);
+    return watchMediaQuery(media, syncPreference);
   }, [pause]);
 
   useEffect(() => {
     if (!section.current) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      inView.current = entry.isIntersecting && entry.intersectionRatio >= 0.5;
-    }, { threshold: 0.5 });
-    observer.observe(section.current);
-    return () => observer.disconnect();
+    return watchViewport(section.current, setInView);
   }, []);
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || !inView) return;
     const beats = replay.beats;
     const initialElapsed = playbackTime.current?.beats === beats
       ? playbackTime.current.elapsed
       : playbackTimeAtCursor(beats, cursorRef.current);
     const position = { beats, elapsed: initialElapsed };
     playbackTime.current = position;
-    let started: number | undefined;
-    let frame: number;
+    let previous: number | undefined;
+    let frame = 0;
 
     function tick(time: number) {
-      started ??= time;
-      position.elapsed = initialElapsed + (time - started) * BASE_PLAYBACK_RATE * speed;
+      frame = 0;
+      if (document.hidden) return;
+      if (previous !== undefined) position.elapsed += (time - previous) * BASE_PLAYBACK_RATE * speed;
+      previous = time;
       const { cursor: date, done } = samplePlayback(beats, position.elapsed);
       if (date !== cursorRef.current) moveCursor(date);
       if (done) {
@@ -126,9 +131,19 @@ export function ExperienceReplay({ initialNow }: { initialNow: number }) {
       frame = requestAnimationFrame(tick);
     }
 
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [moveCursor, playing, replay.beats, speed]);
+    function syncVisibility() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      previous = undefined;
+      if (!document.hidden) frame = requestAnimationFrame(tick);
+    }
+    document.addEventListener("visibilitychange", syncVisibility);
+    syncVisibility();
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("visibilitychange", syncVisibility);
+    };
+  }, [inView, moveCursor, playing, replay.beats, speed]);
 
   const handlePlaybackKey = useCallback((event: Pick<KeyboardEvent, "key" | "altKey" | "ctrlKey" | "metaKey" | "preventDefault">) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -143,11 +158,11 @@ export function ExperienceReplay({ initialNow }: { initialNow: number }) {
 
   useEffect(() => {
     function onPageKey(event: globalThis.KeyboardEvent) {
-      if (inView.current && event.target === document.body) handlePlaybackKey(event);
+      if (inView && event.target === document.body) handlePlaybackKey(event);
     }
     window.addEventListener("keydown", onPageKey);
     return () => window.removeEventListener("keydown", onPageKey);
-  }, [handlePlaybackKey]);
+  }, [handlePlaybackKey, inView]);
 
   function onReplayKey(event: KeyboardEvent<HTMLElement>) {
     const target = event.target as HTMLElement;

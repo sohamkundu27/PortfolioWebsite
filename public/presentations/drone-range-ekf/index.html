@@ -226,42 +226,32 @@
 <script>
   (() => {
     const slides = Array.from(document.querySelectorAll(".slide"));
-    // Track the current slide as explicit state, updated the instant a
-    // navigation is requested -- not by re-deriving it from live scroll
-    // position each call, which goes stale while a smooth scroll is still
-    // mid-flight and silently drops every other rapid click. An
-    // IntersectionObserver keeps this state honest when the visitor
-    // scrolls by hand instead of using the buttons/keyboard.
-    let current = 0;
-    // Button/keyboard navigation itself causes intersection changes while a
-    // slide is mid-scroll -- ignore the observer for a short window after we
-    // start one of those so it can't race the optimistic update above with a
-    // stale mid-flight read. It still takes over normally once that settles,
-    // which is what keeps manual scrolling in sync.
-    let programmaticUntil = 0;
-    const observer = new IntersectionObserver((entries) => {
-      if (performance.now() < programmaticUntil) return;
-      let best = null;
-      for (const entry of entries) {
-        if (entry.isIntersecting && (!best || entry.intersectionRatio > best.intersectionRatio)) best = entry;
-      }
-      if (best) {
-        const index = slides.indexOf(best.target);
-        if (index !== -1) current = index;
-      }
-    }, { threshold: [0.25, 0.5, 0.75, 1] });
-    slides.forEach((slide) => observer.observe(slide));
+    if (!slides.length) return;
 
+    // Keep rapid navigation in sync while smooth scrolling is in progress.
+    // After it settles, read the real position so manual scrolling still works.
+    let current = 0;
+    let programmaticUntil = 0;
     function step(direction, control) {
-      const next = Math.max(0, Math.min(slides.length - 1, current + direction));
-      if (next !== current) {
-        const action = direction < 0 ? "previous" : "next";
-        document.dispatchEvent(new CustomEvent("portfolio-analytics-action", { detail: `slideshow_${control}_${action}` }));
-        current = next;
-        programmaticUntil = performance.now() + 1000;
-        const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-        slides[next].scrollIntoView({ behavior: reduced ? "instant" : "smooth" });
+      if (performance.now() >= programmaticUntil) {
+        const margin = parseFloat(getComputedStyle(slides[0]).scrollMarginTop) || 0;
+        current = 0;
+        for (let index = slides.length - 1; index > 0; index--) {
+          if (slides[index].getBoundingClientRect().top <= margin + 2) {
+            current = index;
+            break;
+          }
+        }
       }
+
+      const next = Math.max(0, Math.min(slides.length - 1, current + direction));
+      if (next === current) return;
+      const action = direction < 0 ? "previous" : "next";
+      document.dispatchEvent(new CustomEvent("portfolio-analytics-action", { detail: `slideshow_${control}_${action}` }));
+      current = next;
+      programmaticUntil = performance.now() + 1000;
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      slides[next].scrollIntoView({ behavior: reduced ? "instant" : "smooth" });
     }
     document.querySelectorAll("[data-slide-step]").forEach((button) => {
       button.addEventListener("click", () => step(Number(button.dataset.slideStep), "arrow"));

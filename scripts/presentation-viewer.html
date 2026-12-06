@@ -71,17 +71,32 @@ __SLIDES__
 <script>
   (() => {
     const slides = Array.from(document.querySelectorAll(".slide"));
+    if (!slides.length) return;
+
+    // Keep rapid navigation in sync while smooth scrolling is in progress.
+    // After it settles, read the real position so manual scrolling still works.
+    let current = 0;
+    let programmaticUntil = 0;
     function step(direction, control) {
-      const margin = parseFloat(getComputedStyle(slides[0]).scrollMarginTop);
-      const current = slides.findLastIndex((slide) => slide.getBoundingClientRect().top <= margin + 2);
-      const index = Math.max(0, current);
-      const next = Math.max(0, Math.min(slides.length - 1, index + direction));
-      if (next !== index) {
-        const action = direction < 0 ? "previous" : "next";
-        document.dispatchEvent(new CustomEvent("portfolio-analytics-action", { detail: `slideshow_${control}_${action}` }));
-        const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-        slides[next].scrollIntoView({ behavior: reduced ? "instant" : "smooth" });
+      if (performance.now() >= programmaticUntil) {
+        const margin = parseFloat(getComputedStyle(slides[0]).scrollMarginTop) || 0;
+        current = 0;
+        for (let index = slides.length - 1; index > 0; index--) {
+          if (slides[index].getBoundingClientRect().top <= margin + 2) {
+            current = index;
+            break;
+          }
+        }
       }
+
+      const next = Math.max(0, Math.min(slides.length - 1, current + direction));
+      if (next === current) return;
+      const action = direction < 0 ? "previous" : "next";
+      document.dispatchEvent(new CustomEvent("portfolio-analytics-action", { detail: `slideshow_${control}_${action}` }));
+      current = next;
+      programmaticUntil = performance.now() + 1000;
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      slides[next].scrollIntoView({ behavior: reduced ? "instant" : "smooth" });
     }
     document.querySelectorAll("[data-slide-step]").forEach((button) => {
       button.addEventListener("click", () => step(Number(button.dataset.slideStep), "arrow"));

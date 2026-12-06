@@ -303,7 +303,15 @@ function generate(seed: number, buildingCount: number) {
 
 interface SceneSize { width: number; height: number; compact?: boolean }
 
-function createAmbientField(width: number, height: number) {
+export type SceneQuality = "full" | "balanced" | "light";
+
+const QUALITY = {
+  full: { pixelRatio: 1.5, particleStep: 1 },
+  balanced: { pixelRatio: 1, particleStep: 2 },
+  light: { pixelRatio: 0.8, particleStep: 4 },
+} as const;
+
+function createAmbientField(width: number, height: number, count: number) {
   // A separate seed leaves the route and city layout untouched.
   const random = randomFrom(0x49a5e7);
   return [
@@ -312,12 +320,12 @@ function createAmbientField(width: number, height: number) {
     { opacity: 0.23, size: 1.35, travel: 1 },
   ].map((layer) => ({
     ...layer,
-    particles: Array.from({ length: 48 }, (_, index) => {
+    particles: Array.from({ length: count }, (_, index) => {
       // Keep the upper corners and central content clear. Half of each
       // layer runs along the bottom, with the rest spaced along the sides.
-      const bottom = index >= 24;
+      const bottom = index >= count / 2;
       const x = bottom ? lerp(0.06, 0.94, random()) : lerp(0.025, 0.19, random());
-      const nx = !bottom && index >= 12 ? 1 - x : x;
+      const nx = !bottom && index >= count / 4 ? 1 - x : x;
       const ny = bottom ? lerp(0.72, 0.94, random()) : lerp(0.2, 0.84, random());
       return {
         x: nx * width,
@@ -330,19 +338,38 @@ function createAmbientField(width: number, height: number) {
   }));
 }
 
-export function createMappingScene(canvas: HTMLCanvasElement, size: SceneSize, seed: number, cameraMatrix: readonly number[]) {
+export function createMappingScene(
+  canvas: HTMLCanvasElement,
+  size: SceneSize,
+  seed: number,
+  cameraMatrix: readonly number[],
+  quality: SceneQuality = "full",
+) {
+  if (typeof Path2D !== "function") return null;
   const context = canvas.getContext("2d");
   if (!context) return null;
   const ctx = context;
   const { width, height, compact = false } = size;
-  const dpr = compact ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
-  canvas.width = Math.round(width * dpr);
-  canvas.height = Math.round(height * dpr);
+  let dpr = 1;
+  let particleStep = 1;
+  function setQuality(level: SceneQuality) {
+    const { pixelRatio, particleStep: step } = QUALITY[level];
+    // Bound total backing-store pixels as well as each dimension. Large
+    // high-DPI windows can otherwise exhaust the browser's canvas budget.
+    dpr = Math.min(compact ? 1 : window.devicePixelRatio || 1, pixelRatio,
+      Math.sqrt(4_000_000 / (width * height)), 4096 / Math.max(width, height));
+    particleStep = step;
+    const canvasWidth = Math.max(1, Math.floor(width * dpr));
+    const canvasHeight = Math.max(1, Math.floor(height * dpr));
+    if (canvas.width !== canvasWidth) canvas.width = canvasWidth;
+    if (canvas.height !== canvasHeight) canvas.height = canvasHeight;
+  }
+  setQuality(quality);
   const buildingCount = compact ? 9 : 22;
   const city = generate(seed, buildingCount);
   const { toScreen: project, scale } = projection(width, height, compact, cameraMatrix);
   const dotSize = compact ? 1.1 : 1.5;
-  const ambientField = compact ? [] : createAmbientField(width, height);
+  const ambientField = createAmbientField(width, height, compact ? 24 : 48);
   const ambientDrift = Math.min(10, width * 0.008);
   const ambientSwell = Math.min(7, height * 0.009);
 
@@ -400,6 +427,7 @@ export function createMappingScene(canvas: HTMLCanvasElement, size: SceneSize, s
   ];
 
   function render(time: number, poster = false) {
+    if (ctx.isContextLost?.()) return false;
     const drift = compact || poster ? 0 : Math.min(3, scale * 0.035);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
@@ -407,7 +435,8 @@ export function createMappingScene(canvas: HTMLCanvasElement, size: SceneSize, s
       ctx.fillStyle = BLUE;
       for (const { opacity, size, travel, particles } of ambientField) {
         ctx.globalAlpha = opacity;
-        for (const p of particles) {
+        for (let i = 0; i < particles.length; i += particleStep) {
+          const p = particles[i];
           const x = p.x + Math.sin(time * 0.16 + p.phase) * ambientDrift * travel;
           const y = p.y + Math.sin(time * 0.28 - p.phase) * ambientSwell * travel;
           ctx.fillRect(x, y, size, size);
@@ -502,7 +531,8 @@ export function createMappingScene(canvas: HTMLCanvasElement, size: SceneSize, s
       if (localT <= 0) continue;
       const settled = localT >= ASSEMBLE_WINDOW;
       const lit = building.illum > 0.3;
-      for (const p of building.particles) {
+      for (let i = 0; i < building.particles.length; i += particleStep) {
+        const p = building.particles[i];
         let x = p.fx, y = p.fy, alpha = 0.9;
         if (!settled) {
           const pp = clamp((localT - p.delay) / PARTICLE_DURATION);
@@ -567,9 +597,10 @@ export function createMappingScene(canvas: HTMLCanvasElement, size: SceneSize, s
     }
     ctx.globalAlpha = 1;
     ctx.restore();
+    return true;
   }
 
-  return { render };
+  return { render, setQuality };
 }
 
 // A moment after the first full lap -- buildings fully formed, drone mid

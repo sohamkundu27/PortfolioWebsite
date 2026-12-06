@@ -25,7 +25,8 @@
   display: block;
   width: var(--w);
   aspect-ratio: 3 / 4;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) rotate(var(--angle, 0deg));
+  z-index: var(--z, auto);
   background: var(--surface);
   border: 1px solid var(--hairline);
   text-align: left;
@@ -274,25 +275,16 @@
     transform: none !important;
   }
 
-  .face {
-    transition: opacity 150ms ease;
-  }
-
   .back {
     transform: none;
   }
 
-  .card[data-flipped="true"] .front {
-    opacity: 0;
-  }
+  .face[aria-hidden="true"] { visibility: hidden; }
+}
 
-  .card:not([data-flipped="true"]) .back {
-    opacity: 0;
-  }
-
-  .card[data-flipped="true"] .back {
-    opacity: 1;
-  }
+@supports not ((transform-style: preserve-3d) and (backface-visibility: hidden)) {
+  .card[data-flipped="true"] .flip, .back { transform: none; }
+  .face[aria-hidden="true"] { visibility: hidden; }
 }
 
 .card[data-flipped="true"] .back a {

@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowUp } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { Monogram } from "./BrandMark";
 import styles from "./footer.module.css";
 
@@ -12,23 +13,34 @@ function easeInOutCubic(t: number) {
 const BACK_TO_TOP_MS = 1600;
 
 export function Footer() {
+  const frame = useRef(0);
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+
   function scrollToTop(event: React.MouseEvent<HTMLAnchorElement>) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    cancelAnimationFrame(frame.current);
     document.getElementById("top")?.focus({ preventScroll: true });
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const startY = window.scrollY;
-    if (reduceMotion || startY === 0) {
+    if (reduceMotion.matches || startY === 0) {
       window.scrollTo({ top: 0, behavior: "auto" });
       return;
     }
-    const start = performance.now();
+    let previous = performance.now();
+    let elapsed = 0;
     function step(now: number) {
-      const t = Math.min(1, (now - start) / BACK_TO_TOP_MS);
-      window.scrollTo({ top: Math.round(startY * (1 - easeInOutCubic(t))), behavior: "instant" });
-      if (t < 1) requestAnimationFrame(step);
+      if (!document.hidden) elapsed += Math.min(Math.max(now - previous, 0), 50);
+      previous = now;
+      const t = reduceMotion.matches ? 1 : Math.min(1, elapsed / BACK_TO_TOP_MS);
+      const y = Math.round(startY * (1 - easeInOutCubic(t)));
+      window.scrollTo({ top: y, behavior: "instant" });
+      // Stop as soon as we've visibly reached the top, not just when t hits
+      // 1 -- otherwise a few trailing no-op frames can still reassert y=0
+      // and clobber a scroll a user starts right after (e.g. a nav click).
+      if (t < 1 && y > 0) frame.current = requestAnimationFrame(step);
     }
-    requestAnimationFrame(step);
+    frame.current = requestAnimationFrame(step);
   }
 
   return (
