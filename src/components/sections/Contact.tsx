@@ -54,12 +54,6 @@ export function Contact() {
             <span className="corner-br" aria-hidden="true" />
           </a>
         </div>
-
-        <details className="mt-5 max-w-sm font-mono text-[11px] tracking-wide text-muted" data-analytics-privacy="" hidden>
-          <summary className="cursor-pointer underline underline-offset-4">Analytics privacy</summary>
-          <p className="mt-2">When enabled, PostHog measures visits and interactions without analytics cookies or recordings. It estimates daily visitors using network and browser information, and receives country-level location. <a href="https://posthog.com/privacy" data-analytics-click="analytics_posthog_privacy_statement" className="underline">PostHog privacy policy</a>.</p>
-          <button type="button" data-analytics-choice="" className="mt-2 min-h-11 underline underline-offset-4" hidden />
-        </details>
       </div>
     </section>
   );

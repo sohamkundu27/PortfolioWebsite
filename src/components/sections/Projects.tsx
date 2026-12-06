@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, RotateCcw } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import { analyticsKey } from "@/lib/analytics";
 import { projects } from "@/content/site";
@@ -15,6 +15,7 @@ function ProjectTile({ project }: { project: (typeof projects)[number] }) {
   const faceButton = useRef<HTMLButtonElement>(null);
   const backButton = useRef<HTMLButtonElement>(null);
   const interacted = useRef(false);
+  const pointerDownPos = useRef<{ x: number; y: number } | null>(null);
   const category = project.category === "robotics-cv" ? "Robotics / Computer Vision" : "Other";
   const isExternalImage = project.image.startsWith("http");
 
@@ -25,6 +26,18 @@ function ProjectTile({ project }: { project: (typeof projects)[number] }) {
   function showDetails(next: boolean) {
     interacted.current = true;
     setFlipped(next);
+  }
+
+  function handleBackPointerDown(e: React.PointerEvent<HTMLDivElement>) {
+    pointerDownPos.current = { x: e.clientX, y: e.clientY };
+  }
+
+  function handleBackClick(e: React.MouseEvent<HTMLDivElement>) {
+    if ((e.target as HTMLElement).closest("a")) return;
+    const start = pointerDownPos.current;
+    pointerDownPos.current = null;
+    if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) return;
+    showDetails(false);
   }
 
   return (
@@ -69,17 +82,23 @@ function ProjectTile({ project }: { project: (typeof projects)[number] }) {
           />
         </div>
 
-        <div className={`${styles.face} ${styles.back}`} aria-hidden={!flipped}>
+        <div
+          className={`${styles.face} ${styles.back}`}
+          aria-hidden={!flipped}
+          onPointerDown={handleBackPointerDown}
+          onClick={handleBackClick}
+        >
           <div className={styles.backHeader}>
             <p className={styles.category}>{category}</p>
             <button
               type="button"
               ref={backButton}
               tabIndex={flipped ? 0 : -1}
-              className={`${styles.close} focus-ring`}
-              aria-label={`Close project details for ${project.title}`}
-              onClick={() => showDetails(false)}
-            ><RotateCcw size={16} aria-hidden="true" /></button>
+              className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:right-2 focus:z-10 focus:bg-bg focus:border focus:border-hairline focus:px-2 focus:py-1 focus:font-mono focus:text-[10px] focus:uppercase focus:tracking-wide focus:text-accent-text focus-ring"
+              aria-label={`Back to project card for ${project.title}`}
+            >
+              Back
+            </button>
           </div>
           <h3 className="font-headline text-2xl">{project.title}</h3>
           <div className={styles.details} tabIndex={flipped ? 0 : -1} role="group" aria-label="Project description, metrics, and technologies">

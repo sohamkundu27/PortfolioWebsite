@@ -53,10 +53,8 @@
 
 .open { position: absolute; inset: 0; }
 .open:focus-visible { outline-offset: -4px; }
-.back { gap: 0.55rem; padding: 1rem; }
+.back { gap: 0.55rem; padding: 1rem; cursor: pointer; }
 .backHeader { display: flex; align-items: center; justify-content: space-between; gap: 0.45rem; }
-.close { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border: 1px solid var(--hairline); color: var(--accent-text); }
-.close:hover { background: var(--bg); }
 .details { display: grid; align-content: start; gap: 0.7rem; min-height: 0; overflow-y: auto; scrollbar-color: var(--hairline) transparent; }
 
 @media (max-width: 767px) {

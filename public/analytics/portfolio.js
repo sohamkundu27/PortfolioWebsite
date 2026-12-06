@@ -1,9 +1,12 @@
 (() => {
   if (!["sohamkundu.dev", "www.sohamkundu.dev"].includes(location.hostname)) return;
+  if (navigator.globalPrivacyControl === true || window.__portfolioAnalyticsInit) return;
+  window.__portfolioAnalyticsInit = true;
+  // The privacy disclosure/opt-out control is an optional enhancement: if a
+  // document embeds one, wire it up below. If not, measurement still runs,
+  // gated the same way, just without a visible toggle.
   const privacy = document.querySelector("[data-analytics-privacy]");
   const choiceButton = privacy?.querySelector("[data-analytics-choice]");
-  if (!choiceButton || choiceButton.dataset.initialized || navigator.globalPrivacyControl === true) return;
-  choiceButton.dataset.initialized = "true";
 
   const storageKey = "portfolio.posthog.preference.v1";
   let choice;
@@ -229,8 +232,10 @@
   }
 
   function syncChoice() {
-    choiceButton.textContent = allowed() ? "Disable analytics" : "Allow analytics";
-    choiceButton.hidden = !config;
+    if (choiceButton) {
+      choiceButton.textContent = allowed() ? "Disable analytics" : "Allow analytics";
+      choiceButton.hidden = !config;
+    }
     if (allowed()) start();
     else if (started) {
       // Always-cookieless mode ignores the SDK opt-out API. A new document
@@ -240,21 +245,23 @@
     }
   }
 
-  choiceButton.addEventListener("click", () => {
-    choice = allowed() ? "denied" : "granted";
-    try {
-      localStorage.setItem(storageKey, choice);
-    } catch {
-      // Honoring a page-only opt-out must not reload and re-enable analytics.
-      if (choice === "denied") {
-        choiceButton.textContent = "Analytics disabled for this page";
-        choiceButton.disabled = true;
-        pendingEvents.length = 0;
-        return;
+  if (choiceButton) {
+    choiceButton.addEventListener("click", () => {
+      choice = allowed() ? "denied" : "granted";
+      try {
+        localStorage.setItem(storageKey, choice);
+      } catch {
+        // Honoring a page-only opt-out must not reload and re-enable analytics.
+        if (choice === "denied") {
+          choiceButton.textContent = "Analytics disabled for this page";
+          choiceButton.disabled = true;
+          pendingEvents.length = 0;
+          return;
+        }
       }
-    }
-    syncChoice();
-  });
+      syncChoice();
+    });
+  }
   window.addEventListener("storage", (event) => {
     if (event.storageArea !== localStorage || (event.key !== storageKey && event.key !== null)) return;
     choice = event.newValue;
@@ -264,7 +271,7 @@
   fetch("/api/analytics/config").then(async (response) => {
     if (!response.ok || response.status === 204) return;
     config = await response.json();
-    privacy.hidden = false;
+    if (privacy) privacy.hidden = false;
     syncChoice();
   }).catch(() => { /* Analytics stays off if configuration is unavailable. */ });
 })();
