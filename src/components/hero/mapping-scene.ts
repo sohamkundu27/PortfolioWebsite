@@ -303,6 +303,33 @@ function generate(seed: number, buildingCount: number) {
 
 interface SceneSize { width: number; height: number; compact?: boolean }
 
+function createAmbientField(width: number, height: number) {
+  // A separate seed leaves the route and city layout untouched.
+  const random = randomFrom(0x49a5e7);
+  return [
+    { opacity: 0.09, size: 0.9, travel: 0.65 },
+    { opacity: 0.15, size: 1.15, travel: 0.85 },
+    { opacity: 0.23, size: 1.35, travel: 1 },
+  ].map((layer) => ({
+    ...layer,
+    particles: Array.from({ length: 48 }, (_, index) => {
+      // Keep the upper corners and central content clear. Half of each
+      // layer runs along the bottom, with the rest spaced along the sides.
+      const bottom = index >= 24;
+      const x = bottom ? lerp(0.06, 0.94, random()) : lerp(0.025, 0.19, random());
+      const nx = !bottom && index >= 12 ? 1 - x : x;
+      const ny = bottom ? lerp(0.72, 0.94, random()) : lerp(0.2, 0.84, random());
+      return {
+        x: nx * width,
+        y: ny * height,
+        // Neighboring dots share the wave, with a little phase variation
+        // to keep the field from moving as a single rigid sheet.
+        phase: nx * TAU * 2 + ny * Math.PI + random() * 0.75,
+      };
+    }),
+  }));
+}
+
 export function createMappingScene(canvas: HTMLCanvasElement, size: SceneSize, seed: number, cameraMatrix: readonly number[]) {
   const context = canvas.getContext("2d");
   if (!context) return null;
@@ -315,6 +342,9 @@ export function createMappingScene(canvas: HTMLCanvasElement, size: SceneSize, s
   const city = generate(seed, buildingCount);
   const { toScreen: project, scale } = projection(width, height, compact, cameraMatrix);
   const dotSize = compact ? 1.1 : 1.5;
+  const ambientField = compact ? [] : createAmbientField(width, height);
+  const ambientDrift = Math.min(10, width * 0.008);
+  const ambientSwell = Math.min(7, height * 0.009);
 
   // For every building, the time windows (within one loop) during which the
   // drone's field of view passes over it -- found once by sampling the
@@ -373,6 +403,18 @@ export function createMappingScene(canvas: HTMLCanvasElement, size: SceneSize, s
     const drift = compact || poster ? 0 : Math.min(3, scale * 0.035);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
+    if (!poster) {
+      ctx.fillStyle = BLUE;
+      for (const { opacity, size, travel, particles } of ambientField) {
+        ctx.globalAlpha = opacity;
+        for (const p of particles) {
+          const x = p.x + Math.sin(time * 0.16 + p.phase) * ambientDrift * travel;
+          const y = p.y + Math.sin(time * 0.28 - p.phase) * ambientSwell * travel;
+          ctx.fillRect(x, y, size, size);
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
     ctx.save();
     ctx.translate(drift * Math.sin(time / LOOP_SECONDS * TAU), drift * Math.sin(time / LOOP_SECONDS * TAU * 2) * 0.55);
 
