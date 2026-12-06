@@ -18,7 +18,7 @@ function cityCameraMatrix() {
 
 export function Hero() {
   return (
-    <section id="top" className={styles.hero}>
+    <section id="top" tabIndex={-1} className={`${styles.hero} outline-none`}>
       <DroneMapping cameraMatrix={cityCameraMatrix()} />
 
       <div className={styles.shell}>
