@@ -3,7 +3,7 @@ import Image from "next/image";
 import { ChevronDown } from "lucide-react";
 import { analyticsKey } from "@/lib/analytics";
 import { LinkButton } from "@/components/ui/link-button";
-import { identifier, roleDates } from "./model";
+import { roleDates } from "./model";
 import type { ReplayRole } from "./model";
 import styles from "./replay.module.css";
 
@@ -37,13 +37,11 @@ function Quoted({ children }: { children: string }) {
 }
 
 function Message({ role }: { role: ReplayRole }) {
-  const company = role.company.replace(/\s+\(.+\)$/, "");
   return (
     <dl className={styles.message}>
       <Field name="header">
         <dl className={styles.messageHeader}>
           <Field name="stamp"><span aria-label={roleDates(role).replace(" → ", " to ")}>{roleDates(role)}</span></Field>
-          <Field name="frame_id"><Quoted>{identifier(company)}</Quoted></Field>
         </dl>
       </Field>
       <Field name="org"><Quoted>{role.company}</Quoted></Field>

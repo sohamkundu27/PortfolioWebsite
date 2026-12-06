@@ -148,7 +148,7 @@ export const experience: ExperienceItem[] = [
     end: "APR 2026",
     employmentType: "Full-time",
     location: "San Francisco, California · Remote",
-    description: "fipet.dev — 3,000+ downloads on the App Store.",
+    description: "fipet.dev — 3,000+ downloads on the App Store. Financial Literacy Gamified.",
     tags: ["React Native", "Firebase", "LangGraph"],
     links: [
       { label: "fipet.dev", href: "https://fipet.dev" },
