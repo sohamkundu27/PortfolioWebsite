@@ -32,19 +32,16 @@
 }
 
 @media (max-width: 767px) {
-  .monogram { height: 2.125rem; }
-}
-
-@media (max-width: 420px), (min-width: 768px) and (max-width: 899px) {
-  .brandTitle, .brandDividerTitle { display: none; }
-}
-
-@media (max-width: 420px) {
+  .monogram { height: 2rem; }
   .brand { gap: 0.45rem; }
+  /* Below md: monogram only -- no room next to the hamburger/nav for text. */
+  .brandDomain, .brandDivider { display: none; }
 }
 
-@media (max-width: 365px) {
-  .brandDomain, .brandDivider { display: none; }
+@media (max-width: 1023px) {
+  /* Below lg: drop the title first; domain can still fit next to the nav
+     links that appear starting at md (768px). */
+  .brandTitle, .brandDividerTitle { display: none; }
 }
 
 .item {

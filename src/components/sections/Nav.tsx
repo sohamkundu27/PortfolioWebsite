@@ -50,7 +50,7 @@ export function Nav() {
         </div>
 
         <button
-          className="shrink-0 md:hidden focus-ring text-accent-text"
+          className="shrink-0 md:hidden focus-ring text-accent-text min-h-11 min-w-11 flex items-center justify-center -mr-2.5"
           onClick={() => setOpen((o) => !o)}
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}

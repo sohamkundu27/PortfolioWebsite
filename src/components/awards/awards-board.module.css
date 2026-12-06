@@ -2,6 +2,9 @@
   position: relative;
   height: 780px;
   margin-top: 2.5rem;
+  /* Safety net: the slot/card sizing below keeps every card's actual visual
+     box inside the board, but clip defensively in case of future edits. */
+  overflow-x: clip;
 }
 
 .slot {

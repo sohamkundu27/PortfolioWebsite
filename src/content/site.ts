@@ -385,7 +385,7 @@ export const awards: AwardItem[] = [
     summary: "Competed against 20+ UW–Madison teams",
     detail: "Competed against 20+ UW–Madison teams (ClaimReady)",
     project: "ClaimReady",
-    link: "https://www.linkedin.com/posts/activity-7318765475201458177-FNon?utm_source=share&utm_medium=member_desktop&rcm=ACoAAEtjxmYBxAK3A_LeiJUpVyZJVtaqUvacUvA",
+    link: "https://www.linkedin.com/posts/activity-7318765475201458177-FNon",
     image: "/assets/uwmadisonlogo.png",
     imageFit: "contain",
   },
