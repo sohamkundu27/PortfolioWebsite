@@ -55,7 +55,7 @@ export function Hero() {
 
         <div className={`${styles.portrait} corner-frame is-active`}>
           <div className={styles.photo}>
-            <Image src={person.headshot} alt="Soham Kundu" fill sizes="(max-width: 440px) 85vw, 340px" priority />
+            <Image src={person.headshot} alt="Soham Kundu" fill sizes="(max-width: 300px) 150px, (max-width: 400px) 50vw, (max-width: 767px) 200px, 280px" priority />
           </div>
           <span className="corner-bl" aria-hidden="true" />
           <span className="corner-br" aria-hidden="true" />

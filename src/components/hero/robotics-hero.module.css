@@ -118,8 +118,8 @@
   }
   .portrait {
     justify-self: center;
-    width: clamp(170px, 60vw, 240px);
-    margin-top: clamp(2.25rem, 9vw, 3.75rem);
+    width: clamp(150px, 50vw, 200px);
+    margin-top: clamp(4.5rem, 14vw, 5.5rem);
   }
 }
 

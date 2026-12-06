@@ -166,14 +166,6 @@ export function Timeline({ replay, cursor, active, onSelect, onSeek, onPause }: 
             </div>
           ))}
           <div className={styles.nowLine} style={{ left: `${now}%` }} aria-hidden="true" />
-          <button
-            type="button"
-            className={`${styles.nowFlag} focus-ring`}
-            style={{ left: `${now}%` }}
-            aria-label={`Jump to NOW, ${dateLabel(replay.now)}`}
-            data-analytics-click="replay_jump_now_timeline"
-            onClick={() => onSeek(replay.now)}
-          >NOW</button>
           <div className={styles.playheadLine} style={{ left: `${playhead}%` }} aria-hidden="true" />
           <button
             type="button"

@@ -209,7 +209,6 @@ export function ExperienceReplay({ initialNow }: { initialNow: number }) {
             <div className={styles.readout}>
               <span className={styles.readoutDate} data-date={dateLabel(cursor)} data-at-now={atNow}>{readout}</span>
               <span>{active?.topic}</span>
-              <button type="button" className={`${styles.mobileNow} focus-ring`} aria-label="Jump to NOW" data-analytics-click="replay_jump_now_transport" onClick={() => seek(replay.now)}>NOW</button>
             </div>
           </div>
 
