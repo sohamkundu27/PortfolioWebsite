@@ -13,6 +13,7 @@ import type { ReplayRole } from "./model";
 import styles from "./replay.module.css";
 
 const SPEEDS = [1, 2, 4] as const;
+const BASE_PLAYBACK_RATE = 0.5;
 const REDUCE_MOTION = "(prefers-reduced-motion: reduce)";
 
 export function ExperienceReplay({ initialNow }: { initialNow: number }) {
@@ -115,7 +116,7 @@ export function ExperienceReplay({ initialNow }: { initialNow: number }) {
 
     function tick(time: number) {
       started ??= time;
-      position.elapsed = initialElapsed + (time - started) * speed;
+      position.elapsed = initialElapsed + (time - started) * BASE_PLAYBACK_RATE * speed;
       const { cursor: date, done } = samplePlayback(beats, position.elapsed);
       if (date !== cursorRef.current) moveCursor(date);
       if (done) {
