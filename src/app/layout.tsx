@@ -5,6 +5,7 @@ import Script from "next/script";
 import "./globals.css";
 import "../../public/analytics/consent.css";
 import { siteUrl } from "@/content/site";
+import PostHogProvider from "@/components/PostHogProvider";
 
 // Self-hosted (not next/font/google): avoids a runtime Google Fonts CSS fetch
 // at build time, which was unreliable in this build environment. Files are
@@ -96,6 +97,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script dangerouslySetInnerHTML={{ __html: resetScrollOnReload }} />
         <div className="grain-overlay" aria-hidden="true" />
         <div className="vignette-overlay" aria-hidden="true" />
+        <PostHogProvider />
         {children}
         <Script src="/analytics/clarity.js" strategy="lazyOnload" />
       </body>

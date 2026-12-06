@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, Github, Linkedin, Mail } from "lucide-react";
 import { person } from "@/content/site";
 import { SectionLabel } from "@/components/ui/section-label";
+import posthog from "posthog-js";
 
 const COPIED_MS = 1800;
 
@@ -21,6 +22,7 @@ export function Contact() {
             data-analytics-click="contact_email"
             data-clarity-mask="true"
             onClick={() => {
+              posthog.capture("email_copied");
               navigator.clipboard.writeText(person.email);
               setCopied(true);
               setTimeout(() => setCopied(false), COPIED_MS);
@@ -37,6 +39,7 @@ export function Contact() {
             href="https://github.com/sohamkundu27"
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => posthog.capture("portfolio_link_clicked", { link_label: "github" })}
             className="focus-ring corner-frame relative inline-flex items-center gap-2 px-5 py-3 border border-hairline hover:border-accent hover:text-accent-text transition-colors"
           >
             <Github size={16} /> GitHub
@@ -48,6 +51,7 @@ export function Contact() {
             href="https://www.linkedin.com/in/sohamkundu27/"
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => posthog.capture("portfolio_link_clicked", { link_label: "linkedin" })}
             className="focus-ring corner-frame relative inline-flex items-center gap-2 px-5 py-3 border border-hairline hover:border-accent hover:text-accent-text transition-colors"
           >
             <Linkedin size={16} /> LinkedIn

@@ -3,6 +3,7 @@
 import { ArrowUp } from "lucide-react";
 import { useRef } from "react";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { trackInteraction } from "@/lib/analytics";
 import styles from "./footer.module.css";
 
 const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
@@ -13,6 +14,7 @@ export function Footer() {
 
   function scrollToTop(event: React.MouseEvent) {
     event.preventDefault();
+    trackInteraction("nav_back_to_top");
     cancelAnimationFrame(raf.current);
     if (reducedMotion) {
       window.scrollTo({ top: 0, behavior: "instant" });

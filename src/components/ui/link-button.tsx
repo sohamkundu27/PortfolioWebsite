@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { ArrowUpRight, Check, FileText, Github, Globe, Linkedin, Mail, Play, Presentation } from "lucide-react";
 import { siteUrl, socialLinks } from "@/content/site";
+import posthog from "posthog-js";
+import { trackInteraction } from "@/lib/analytics";
 import styles from "./link-button.module.css";
 
 const COPIED_MS = 1800;
@@ -45,6 +47,8 @@ export function LinkButton({ href, label, iconOnly = false, tabIndex, analyticsE
         data-clarity-mask="true"
         tabIndex={tabIndex}
         onClick={() => {
+          posthog.capture("email_copied");
+          trackInteraction(analyticsEvent ?? "social_email");
           navigator.clipboard.writeText(email);
           setCopied(true);
           setTimeout(() => setCopied(false), COPIED_MS);
@@ -68,6 +72,12 @@ export function LinkButton({ href, label, iconOnly = false, tabIndex, analyticsE
       rel={newTab ? "noopener noreferrer" : undefined}
       tabIndex={tabIndex}
       aria-label={newTab ? `${label} (opens in new tab)` : label}
+      onClick={() => {
+        posthog.capture("portfolio_link_clicked", {
+          link_label: analyticsEvent ?? analyticsClick ?? "portfolio_link",
+        });
+        trackInteraction(analyticsEvent ?? analyticsClick ?? "portfolio_link");
+      }}
       className={`focus-ring corner-frame ${styles.link}`}
     >
       <Icon size={14} aria-hidden="true" />

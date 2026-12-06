@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
+import { trackInteraction } from "@/lib/analytics";
 import styles from "./nav.module.css";
 
 const NAV_ITEMS = [
@@ -23,6 +24,7 @@ export function Nav() {
   }, []);
 
   const scrollTo = (id: string) => {
+    trackInteraction(`nav_${id}`);
     setOpen(false);
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
@@ -49,7 +51,10 @@ export function Nav() {
 
         <button
           className="md:hidden focus-ring text-accent-text"
-          onClick={() => setOpen((o) => !o)}
+          onClick={() => {
+            trackInteraction(open ? "nav_menu_close" : "nav_menu_open");
+            setOpen((isOpen) => !isOpen);
+          }}
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
           data-analytics-click={open ? "nav_menu_close" : "nav_menu_open"}

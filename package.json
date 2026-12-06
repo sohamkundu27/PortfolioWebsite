@@ -12,10 +12,15 @@
     "fetch-award-images": "node scripts/fetch-award-images.mjs"
   },
   "dependencies": {
+    "@opentelemetry/api-logs": "^0.223.0",
+    "@opentelemetry/exporter-logs-otlp-http": "^0.302.0",
+    "@opentelemetry/resources": "^3.1.2",
+    "@opentelemetry/sdk-logs": "^3.1.2",
     "@react-three/drei": "^9.122.0",
     "@react-three/fiber": "^8.18.0",
     "lucide-react": "^0.507.0",
     "next": "14.2.5",
+    "posthog-js": "^1.457.11",
     "react": "^18",
     "react-dom": "^18",
     "sharp": "^0.33.5",
