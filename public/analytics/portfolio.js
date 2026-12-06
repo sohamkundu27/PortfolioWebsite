@@ -264,6 +264,7 @@
   fetch("/api/analytics/config").then(async (response) => {
     if (!response.ok || response.status === 204) return;
     config = await response.json();
+    privacy.hidden = false;
     syncChoice();
   }).catch(() => { /* Analytics stays off if configuration is unavailable. */ });
 })();

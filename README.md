@@ -112,7 +112,8 @@ Update metadata in:
 
 The homepage and slide viewer share one idle-loaded analytics bootstrap
 (`public/analytics/portfolio.js`). It runs only on the production domains.
-The footer's **Privacy** disclosure provides a choice without a popup.
+The **Analytics privacy** disclosure in Contact provides a choice without a popup.
+The slide viewer has its own privacy disclosure.
 Known EEA, UK, and Swiss locations and unknown locations require an opt-in.
 Enable `POSTHOG_REQUIRE_OPT_IN=1` to require opt-in globally. Global Privacy
 Control and a stored opt-out prevent loading PostHog.
