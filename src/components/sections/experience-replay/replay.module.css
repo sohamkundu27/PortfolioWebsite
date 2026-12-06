@@ -84,15 +84,36 @@
   height: 1.5rem;
   border: 1px solid var(--hairline);
   color: var(--accent-text);
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
 }
 
-.inspectorNav button:hover:not(:disabled) {
-  background: var(--bg);
+.inspectorNav button svg {
+  transition: transform 160ms ease;
+}
+
+.inspectorNav button:is(:hover, :focus-visible):not(:disabled) {
+  border-color: var(--accent-text);
+  background: rgba(var(--accent-rgb), 0.14);
+  box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.45);
+}
+
+.inspectorNav button[aria-label="Previous role"]:is(:hover, :focus-visible):not(:disabled) svg {
+  transform: translateX(-2px);
+}
+
+.inspectorNav button[aria-label="Next role"]:is(:hover, :focus-visible):not(:disabled) svg {
+  transform: translateX(2px);
 }
 
 .inspectorNav button:disabled {
   opacity: 0.35;
   color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inspectorNav button, .inspectorNav button svg {
+    transition: none;
+  }
 }
 
 .liveDot {

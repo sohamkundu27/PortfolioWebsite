@@ -13,14 +13,14 @@ import { LinkButton } from "@/components/ui/link-button";
 function ProjectTile({ project }: { project: (typeof projects)[number] }) {
   const [flipped, setFlipped] = useState(false);
   const faceButton = useRef<HTMLButtonElement>(null);
-  const backButton = useRef<HTMLButtonElement>(null);
+  const backFace = useRef<HTMLDivElement>(null);
   const interacted = useRef(false);
   const pointerDownPos = useRef<{ x: number; y: number } | null>(null);
   const category = project.category === "robotics-cv" ? "Robotics / Computer Vision" : "Other";
   const isExternalImage = project.image.startsWith("http");
 
   useEffect(() => {
-    if (interacted.current) (flipped ? backButton : faceButton).current?.focus({ preventScroll: true });
+    if (interacted.current) (flipped ? backFace : faceButton).current?.focus({ preventScroll: true });
   }, [flipped]);
 
   function showDetails(next: boolean) {
@@ -38,6 +38,13 @@ function ProjectTile({ project }: { project: (typeof projects)[number] }) {
     pointerDownPos.current = null;
     if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) return;
     showDetails(false);
+  }
+
+  function handleBackKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      showDetails(false);
+    }
   }
 
   return (
@@ -83,22 +90,18 @@ function ProjectTile({ project }: { project: (typeof projects)[number] }) {
         </div>
 
         <div
-          className={`${styles.face} ${styles.back}`}
+          ref={backFace}
+          className={`${styles.face} ${styles.back} focus-ring`}
           aria-hidden={!flipped}
+          tabIndex={flipped ? 0 : -1}
+          role="group"
+          aria-label={`Project details for ${project.title}. Click anywhere, or press Escape, to return to the card front.`}
           onPointerDown={handleBackPointerDown}
           onClick={handleBackClick}
+          onKeyDown={handleBackKeyDown}
         >
           <div className={styles.backHeader}>
             <p className={styles.category}>{category}</p>
-            <button
-              type="button"
-              ref={backButton}
-              tabIndex={flipped ? 0 : -1}
-              className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:right-2 focus:z-10 focus:bg-bg focus:border focus:border-hairline focus:px-2 focus:py-1 focus:font-mono focus:text-[10px] focus:uppercase focus:tracking-wide focus:text-accent-text focus-ring"
-              aria-label={`Back to project card for ${project.title}`}
-            >
-              Back
-            </button>
           </div>
           <h3 className="font-headline text-2xl">{project.title}</h3>
           <div className={styles.details} tabIndex={flipped ? 0 : -1} role="group" aria-label="Project description, metrics, and technologies">

@@ -3,13 +3,31 @@
 import { ArrowUp } from "lucide-react";
 import styles from "./footer.module.css";
 
+function easeInOutCubic(t: number) {
+  return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+}
+
+// ~4x slower than the browser's native smooth-scroll duration, by request.
+const BACK_TO_TOP_MS = 1600;
+
 export function Footer() {
   function scrollToTop(event: React.MouseEvent<HTMLAnchorElement>) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
     document.getElementById("top")?.focus({ preventScroll: true });
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const startY = window.scrollY;
+    if (reduceMotion || startY === 0) {
+      window.scrollTo({ top: 0, behavior: "auto" });
+      return;
+    }
+    const start = performance.now();
+    function step(now: number) {
+      const t = Math.min(1, (now - start) / BACK_TO_TOP_MS);
+      window.scrollTo({ top: Math.round(startY * (1 - easeInOutCubic(t))), behavior: "instant" });
+      if (t < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
   }
 
   return (
