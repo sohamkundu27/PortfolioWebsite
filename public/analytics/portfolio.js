@@ -7,11 +7,7 @@
 
   const storageKey = "portfolio.posthog.preference.v1";
   let choice;
-  try {
-    choice = localStorage.getItem(storageKey);
-    // Carry forward a refusal, but require a fresh choice where consent is needed.
-    if (choice === null && localStorage.getItem("portfolio.analytics.v1") === "denied") choice = "denied";
-  } catch { /* Storage can be blocked. */ }
+  try { choice = localStorage.getItem(storageKey); } catch { /* Storage can be blocked. */ }
   let config;
   let started = false;
   let sdkReady = false;
@@ -40,7 +36,7 @@
   };
   // Use static action names and portfolio content IDs. Never emit DOM text or URLs.
   const trackedClick = /^(?:nav_(?:experience|projects|awards|contact|back-to-top|menu_open|menu_close)|(?:contact|social)_(?:github|linkedin|email)|replay_(?:speed_[124]|jump_now_(?:transport|timeline))|(?:project|experience)_[a-z0-9_-]+|award_[a-z0-9-]+_link|slideshow_back_to_projects_(?:header|footer)|analytics_posthog_privacy_statement)$/;
-  const trackedAction = /^(?:replay_(?:play|pause|restart|previous|next)|timeline_playhead_pause|award_[a-z0-9-]+_(?:drag|flip)|slideshow_(?:arrow|keyboard)_(?:previous|next))$/;
+  const trackedAction = /^(?:replay_(?:play|pause|restart|previous|next)|timeline_playhead_pause|award_[a-z0-9-]+_flip|slideshow_(?:arrow|keyboard)_(?:previous|next))$/;
   const scrubEvents = new Set(["replay_scrubber", "timeline_mini_scrub", "timeline_playhead_drag"]);
 
   function onClick(event) {

@@ -24,39 +24,22 @@ const HOME = [
 
 const MAX_TILT = 8;
 const BOB_AMPLITUDE = 5;
-const DRAG_THRESHOLD = 4;
 
 type Motion = {
-  dragX: number; dragY: number;
-  velX: number; velY: number;
   parallaxX: number; parallaxY: number;
   tiltX: number; tiltY: number;
   liftAmt: number;
   bobY: number;
   hovered: boolean;
-  dragging: boolean;
-  dragMoved: boolean;
-  pointerId: number;
-  startClientX: number; startClientY: number;
-  startDragX: number; startDragY: number;
-  lastClientX: number; lastClientY: number; lastT: number;
 };
 
 function createMotion(): Motion {
   return {
-    dragX: 0, dragY: 0,
-    velX: 0, velY: 0,
     parallaxX: 0, parallaxY: 0,
     tiltX: 0, tiltY: 0,
     liftAmt: 0,
     bobY: 0,
     hovered: false,
-    dragging: false,
-    dragMoved: false,
-    pointerId: -1,
-    startClientX: 0, startClientY: 0,
-    startDragX: 0, startDragY: 0,
-    lastClientX: 0, lastClientY: 0, lastT: 0,
   };
 }
 
@@ -133,26 +116,9 @@ export function AwardsBoard({ awards }: { awards: AwardItem[] }) {
     let pointerNY = 0;
     let boardVisible = true;
     let raf = 0;
-    let lastFrameT = performance.now();
 
     function boardRect() {
       return board!.getBoundingClientRect();
-    }
-
-    function clampDrag(i: number) {
-      const m = motion[i];
-      const home = HOME[i];
-      const rect = boardRect();
-      const halfW = widthFor(i) / 2;
-      const halfH = halfW * (4 / 3);
-      const centerX = (home.x / 100) * rect.width;
-      const centerY = (home.y / 100) * rect.height;
-      const minX = -centerX + halfW;
-      const maxX = rect.width - centerX - halfW;
-      const minY = -centerY + halfH;
-      const maxY = rect.height - centerY - halfH;
-      m.dragX = Math.max(minX, Math.min(maxX, m.dragX));
-      m.dragY = Math.max(minY, Math.min(maxY, m.dragY));
     }
 
     function apply(i: number) {
@@ -160,16 +126,14 @@ export function AwardsBoard({ awards }: { awards: AwardItem[] }) {
       const m = motion[i];
       const home = HOME[i];
       const rot = home.rot * (1 - m.liftAmt);
-      const dx = m.dragX + m.parallaxX;
-      const dy = m.dragY + m.parallaxY + m.bobY;
+      const dx = m.parallaxX;
+      const dy = m.parallaxY + m.bobY;
       el.style.transform = `translate(-50%, -50%) translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) rotate(${rot.toFixed(2)}deg) rotateX(${m.tiltX.toFixed(2)}deg) rotateY(${m.tiltY.toFixed(2)}deg)`;
       el.style.zIndex = String(m.hovered ? 100 : home.z);
       el.dataset.hovered = String(m.hovered);
     }
 
     function frame(t: number) {
-      const dt = Math.min(48, t - lastFrameT);
-      lastFrameT = t;
       if (boardVisible) {
         for (let i = 0; i < cards.length; i++) {
           const m = motion[i];
@@ -187,13 +151,6 @@ export function AwardsBoard({ awards }: { awards: AwardItem[] }) {
           if (!m.hovered) {
             m.tiltX += (0 - m.tiltX) * 0.25;
             m.tiltY += (0 - m.tiltY) * 0.25;
-          }
-          if (!m.dragging && (Math.abs(m.velX) > 0.02 || Math.abs(m.velY) > 0.02)) {
-            m.dragX += m.velX * (dt / 16.67);
-            m.dragY += m.velY * (dt / 16.67);
-            m.velX *= 0.91;
-            m.velY *= 0.91;
-            clampDrag(i);
           }
           apply(i);
         }
@@ -218,41 +175,7 @@ export function AwardsBoard({ awards }: { awards: AwardItem[] }) {
     cards.forEach((card, i) => {
       const m = motion[i];
 
-      function onPointerDown(e: PointerEvent) {
-        if (e.button !== 0 || (e.target as Element).closest("a")) return;
-        m.dragging = true;
-        m.dragMoved = false;
-        m.pointerId = e.pointerId;
-        m.velX = 0;
-        m.velY = 0;
-        m.startClientX = e.clientX;
-        m.startClientY = e.clientY;
-        m.startDragX = m.dragX;
-        m.startDragY = m.dragY;
-        m.lastClientX = e.clientX;
-        m.lastClientY = e.clientY;
-        m.lastT = performance.now();
-        card.setPointerCapture(e.pointerId);
-        card.dataset.dragging = "true";
-      }
-
       function onPointerMove(e: PointerEvent) {
-        if (m.dragging && m.pointerId === e.pointerId) {
-          const ddx = e.clientX - m.startClientX;
-          const ddy = e.clientY - m.startClientY;
-          if (Math.abs(ddx) + Math.abs(ddy) > DRAG_THRESHOLD) m.dragMoved = true;
-          m.dragX = m.startDragX + ddx;
-          m.dragY = m.startDragY + ddy;
-          clampDrag(i);
-          const now = performance.now();
-          const dt = Math.max(1, now - m.lastT);
-          m.velX = ((e.clientX - m.lastClientX) / dt) * 16.67;
-          m.velY = ((e.clientY - m.lastClientY) / dt) * 16.67;
-          m.lastClientX = e.clientX;
-          m.lastClientY = e.clientY;
-          m.lastT = now;
-          return;
-        }
         if (!m.hovered) return;
         const rect = card.getBoundingClientRect();
         const relX = ((e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2));
@@ -263,14 +186,6 @@ export function AwardsBoard({ awards }: { awards: AwardItem[] }) {
         m.tiltX = -cy * MAX_TILT;
         card.style.setProperty("--glare-x", `${cx * 50 + 50}%`);
         card.style.setProperty("--glare-y", `${cy * 50 + 50}%`);
-      }
-
-      function onPointerUp(e: PointerEvent) {
-        if (m.pointerId !== e.pointerId) return;
-        m.dragging = false;
-        card.dataset.dragging = "false";
-        card.releasePointerCapture(e.pointerId);
-        if (e.type === "pointerup" && m.dragMoved) trackInteraction(`award_${card.dataset.awardId}_drag`);
       }
 
       function onPointerEnter() {
@@ -284,27 +199,17 @@ export function AwardsBoard({ awards }: { awards: AwardItem[] }) {
 
       function onClick(e: MouseEvent) {
         if ((e.target as Element).closest("a")) return;
-        if (m.dragMoved) {
-          m.dragMoved = false;
-          return;
-        }
         const id = card.dataset.awardId!;
         trackInteraction(`award_${id}_flip`);
         setFlippedId((prev) => (prev === id ? null : id));
       }
 
-      card.addEventListener("pointerdown", onPointerDown);
       card.addEventListener("pointermove", onPointerMove);
-      card.addEventListener("pointerup", onPointerUp);
-      card.addEventListener("pointercancel", onPointerUp);
       card.addEventListener("pointerenter", onPointerEnter);
       card.addEventListener("pointerleave", onPointerLeave);
       card.addEventListener("click", onClick);
       cleanups.push(() => {
-        card.removeEventListener("pointerdown", onPointerDown);
         card.removeEventListener("pointermove", onPointerMove);
-        card.removeEventListener("pointerup", onPointerUp);
-        card.removeEventListener("pointercancel", onPointerUp);
         card.removeEventListener("pointerenter", onPointerEnter);
         card.removeEventListener("pointerleave", onPointerLeave);
         card.removeEventListener("click", onClick);
@@ -362,7 +267,6 @@ export function AwardsBoard({ awards }: { awards: AwardItem[] }) {
           </div>
         ))}
       </div>
-      <p className={styles.hint}>drag to move · click to flip</p>
       <p className={styles.hintMobile}>tap to flip</p>
 
       <div className={styles.row}>
