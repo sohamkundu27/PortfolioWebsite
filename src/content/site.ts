@@ -179,7 +179,7 @@ export const experience: ExperienceItem[] = [
     employmentType: "Part-time",
     location: "Madison, Wisconsin · On-site",
     description:
-      "Andreas Velten's Computational Optics Group — CNN reconstruction, computer vision, photon-level imaging, edge deployment optimization.",
+      "Andreas Velten's Computational Optics Group — CNN reconstruction, computer vision, photon-level imaging.",
     tags: ["Python", "CNNs", "Computer Vision", "Edge Computing"],
     links: [{ label: "Lab site", href: "https://www.compoptics.wisc.edu/" }],
     logo: "/assets/uwmadisonlogo.png",
