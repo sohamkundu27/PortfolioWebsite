@@ -9,7 +9,7 @@ export interface SocialLink {
 
 export const person = {
   name: "Soham Kundu",
-  affiliation: "CE + CS @ UW–Madison",
+  affiliation: "Computer Engineering + Computer Science @ UW–Madison",
   gradDate: "May 2028",
   location: "AUSTIN, TX",
   email: "sohamkundu2704@gmail.com",
@@ -104,7 +104,7 @@ export const experience: ExperienceItem[] = [
     start: "JAN 2027",
     end: "MAY 2027",
     employmentType: "Internship",
-    location: "Buda, Texas · On-site",
+    location: "Austin, Texas · On-site",
     description:
       "Y Combinator-backed defense tech startup building affordable counter-UAS guided micro-missile interceptors for military and homeland security applications.",
     tags: ["Robotics", "Embedded Systems", "Computer Vision", "Autonomous Systems"],
