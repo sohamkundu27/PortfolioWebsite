@@ -267,7 +267,7 @@ export const projects: ProjectItem[] = [
     title: "Monocular Drone Detection & Range EKF",
     category: "robotics-cv",
     description:
-      "Our drone sweeps back and forth while estimating the state of a second drone using only monocular vision. The sweep creates parallax, which lets us refine a size prior that started as a guess from existing data. An EKF fuses bearing and apparent-size cues into a 3D position, velocity and range estimate. The detector reaches 0.98 mAP50 in-domain. In a 200-run Monte Carlo simulation over 6 target behaviors, the filter reaches 4.0% RMS range error with 95% 2σ coverage under a tight size prior.",
+      "My drone sweeps back and forth while estimating the state of a second drone using only monocular vision. The sweep creates parallax, which lets us refine a size prior that started as a guess from existing data. An EKF fuses bearing and apparent-size cues into a 3D position, velocity and range estimate. The detector reaches 0.98 mAP50 in-domain. In a 200-run Monte Carlo simulation over 6 target behaviors, the filter reaches 4.0% RMS range error with 95% 2σ coverage under a tight size prior.",
     tags: ["YOLO26", "EKF", "Computer Vision", "NumPy", "Monte Carlo", "Sensor Fusion"],
     image: "/images/graded/drone-detection.jpg",
     imageAlt: "Real detector output on the DUT Anti-UAV test set, ground-truth box in green, prediction in red",
