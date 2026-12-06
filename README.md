@@ -1,6 +1,6 @@
 # Soham Kundu Portfolio
 
-A modern, responsive portfolio website built with Next.js, TypeScript, and Tailwind CSS. Features server-side rendering (SSR) and SEO optimization.
+A modern, responsive portfolio website built with Next.js, TypeScript, and Tailwind CSS. Features server-side rendering (SSR), SEO optimization, and cookieless PostHog analytics.
 
 ## 🚀 Features
 
@@ -8,6 +8,7 @@ A modern, responsive portfolio website built with Next.js, TypeScript, and Tailw
 - **TypeScript** for type safety
 - **Tailwind CSS** for styling
 - **Server-Side Rendering (SSR)** for better SEO
+- **PostHog** analytics, with regional opt-in
 - **Responsive Design** for all devices
 - **SEO Optimized** with meta tags and Open Graph
 - **Smooth Scrolling** navigation
@@ -18,7 +19,7 @@ A modern, responsive portfolio website built with Next.js, TypeScript, and Tailw
 ```
 src/
 ├── app/
-│   ├── layout.tsx          # Root layout
+│   ├── layout.tsx          # Root layout with consent-based analytics loader
 │   ├── page.tsx            # Main page component
 │   └── globals.css         # Global styles
 ├── components/
@@ -49,6 +50,7 @@ src/
 - **Styling**: Tailwind CSS
 - **UI Components**: Radix UI
 - **Icons**: Lucide React
+- **Analytics**: PostHog
 - **Deployment**: Vercel
 
 ## 🚀 Getting Started
@@ -108,10 +110,28 @@ Update metadata in:
 
 ## 📊 Analytics
 
-The site currently has no analytics provider. The homepage and slide viewer
-retain their vendor-neutral event hooks for a future integration. See the
-[analytics event inventory](docs/analytics-events.md) for the existing event
-contract, including scroll thresholds and section events.
+The homepage and slide viewer share one idle-loaded analytics bootstrap
+(`public/analytics/portfolio.js`). It runs only on the production domains.
+The footer's **Privacy** disclosure provides a choice without a popup.
+Known EEA, UK, and Swiss locations and unknown locations require an opt-in.
+Enable `POSTHOG_REQUIRE_OPT_IN=1` to require opt-in globally. Global Privacy
+Control and a stored opt-out prevent loading PostHog.
+
+Set `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` (the public `phc_…` project token)
+and `NEXT_PUBLIC_POSTHOG_HOST` in Vercel Production. The host defaults to
+`https://us.i.posthog.com`. In the PostHog project, enable **Settings → Project
+→ Web analytics → Enable cookieless tracking** before deployment.
+Use **Live Events** to verify the [event inventory](docs/posthog-events.md)
+after publication. This integration keeps the existing per-action event names,
+so wizard-created insights using aggregate event names need to be updated.
+
+PostHog's daily server hash gives an estimate of daily unique visitors.
+Use `portfolio_country` for the Vercel country code, as PostHog's cookieless
+mode skips native GeoIP enrichment. The SDK's page views and page leaves report
+referral domains and device/browser details. Page leaves also include
+`engaged_seconds`, time spent in a visible page. Referral URLs are reduced to
+their origin, and page URLs have query strings and fragments removed.
+No recording, autocapture, person profiles, or persistent analytics IDs are used.
 
 ## 🚀 Deployment
 

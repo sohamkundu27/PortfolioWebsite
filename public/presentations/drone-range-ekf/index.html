@@ -26,6 +26,9 @@
   .slide-image { display: block; width: 100%; height: auto; }
   figcaption { padding-top: 0.85rem; color: var(--muted); font-size: 0.75rem; line-height: 1.6; }
   footer { border-top: 1px solid var(--line); padding: 2rem 1.25rem; text-align: center; font-size: 0.75rem; }
+  [data-analytics-privacy] { margin: 0.75rem auto 0; max-width: 25rem; color: var(--muted); }
+  [data-analytics-privacy] summary { cursor: pointer; text-decoration: underline; }
+  [data-analytics-choice]:not([hidden]) { min-height: 44px; background: none; color: inherit; border: 0; text-decoration: underline; cursor: pointer; }
   @media (max-width: 600px) {
     header { padding: 0.9rem 1rem; }
     h1 { width: 100%; }
@@ -42,6 +45,7 @@
     .slide:last-child { break-after: auto; }
   }
 </style>
+<script defer src="/analytics/portfolio.js"></script>
 </head>
 <body>
 <header>
@@ -213,6 +217,11 @@
 </main>
 <footer data-analytics-section="footer">
   <a href="/#projects" data-analytics-click="slideshow_back_to_projects_footer">← Back to projects</a>
+  <details data-analytics-privacy>
+    <summary>Privacy</summary>
+    <p>When enabled, PostHog measures visits and interactions without analytics cookies or recordings. It estimates daily visitors using network and browser information, and receives country-level location. <a href="https://posthog.com/privacy" data-analytics-click="analytics_posthog_privacy_statement">PostHog privacy policy</a>.</p>
+    <button type="button" data-analytics-choice hidden></button>
+  </details>
 </footer>
 <script>
   (() => {
@@ -234,7 +243,7 @@
     });
     document.addEventListener("keydown", (event) => {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
-          event.target.closest("input, textarea, select, [contenteditable]")) return;
+          event.target.closest("input, textarea, select, [contenteditable], [data-analytics-privacy]")) return;
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       event.preventDefault();
       step(event.key === "ArrowLeft" ? -1 : 1, "keyboard");
