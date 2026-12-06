@@ -534,9 +534,6 @@
   color: var(--accent-text);
 }
 
-.yamlList > span {
-  display: inline;
-}
 
 .linksField {
   display: grid;

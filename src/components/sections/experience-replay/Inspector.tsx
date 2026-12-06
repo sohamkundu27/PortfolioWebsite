@@ -47,13 +47,7 @@ function Message({ role }: { role: ReplayRole }) {
       <Field name="org"><Quoted>{role.company}</Quoted></Field>
       <Field name="role"><Quoted>{role.position}</Quoted></Field>
       <Field name="summary">{role.description}</Field>
-      <Field name="employment"><Quoted>{role.employmentType}</Quoted></Field>
       <Field name="location"><Quoted>{role.location}</Quoted></Field>
-      <Field name="tags">
-        <span className={styles.yamlList}>[{role.tags.map((tag, index) => (
-          <span key={tag}><Quoted>{tag}</Quoted>{index < role.tags.length - 1 ? ", " : ""}</span>
-        ))}]</span>
-      </Field>
       {role.links?.length ? (
         <div className={styles.linksField}>
           <dt>links:</dt>
