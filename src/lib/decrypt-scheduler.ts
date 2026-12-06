@@ -1,7 +1,7 @@
 // A single shared tick loop drives every decrypt-text instance on the page,
 // instead of each one running its own interval/rAF loop.
 const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-const DURATION_MS = 2500;
+const DURATION_MS = 1600;
 const TICK_MS = 1000 / 20; // ~20 updates/sec, within the 15-24/sec target.
 const ANIMATABLE = /[a-zA-Z0-9]/;
 
