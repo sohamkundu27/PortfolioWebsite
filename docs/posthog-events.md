@@ -24,13 +24,13 @@ identified by their event names, with no URL or user input in custom payloads.
 - **Mission Replay** — `replay_play`, `replay_pause`, `replay_restart`, `replay_previous`, `replay_next`, `replay_speed_1`, `replay_speed_2`, `replay_speed_4`, `replay_jump_now_transport`, `replay_jump_now_timeline`, `replay_scrubber`, `timeline_mini_scrub`, `timeline_playhead_drag`, `timeline_playhead_pause`
 - **Shared tags disclosure** — `experience_shared_tags_expand`, `experience_shared_tags_collapse`
 - **Shared-edge inspection** — `experience_shared_edge_wisc-auto_to_compoptics`, `experience_shared_edge_wisc-auto_to_bcbs`, `experience_shared_edge_wisc-auto_to_honeywell`, `experience_shared_edge_wisc-auto_to_wision`, `experience_shared_edge_wisc-auto_to_perseus`, `experience_shared_edge_compoptics_to_bcbs`, `experience_shared_edge_compoptics_to_honeywell`, `experience_shared_edge_compoptics_to_wision`, `experience_shared_edge_compoptics_to_perseus`, `experience_shared_edge_honeywell_to_wision`, `experience_shared_edge_honeywell_to_perseus`, `experience_shared_edge_wision_to_perseus`
-- **University Madness Startup Pitch (DePaul)** — `award_university-madness_flip`, `award_university-madness_link`
-- **MadData25 Hackathon** — `award_maddata25_flip`, `award_maddata25_link`
-- **Cal Hacks (UC Berkeley)** — `award_cal-hacks_flip`, `award_cal-hacks_link`
-- **Fetch Defeat the Odds Pitch Competition** — `award_fetch-defeat-the-odds_flip`, `award_fetch-defeat-the-odds_link`
-- **StartingBlock Level Set Accelerator** — `award_startingblock_flip`
-- **Transcend UW Pitch Competition** — `award_transcend_flip`
-- **Badger Launchpad Startup Pitch** — `award_badger-launchpad_flip`, `award_badger-launchpad_link`
+- **University Madness Startup Pitch (DePaul)** — `award_university-madness_flip`, `award_university-madness_link_article`, `award_university-madness_link_live_site`
+- **MadData25 Hackathon** — `award_maddata25_flip`, `award_maddata25_link_article`, `award_maddata25_link_live_site`
+- **Cal Hacks (UC Berkeley)** — `award_cal-hacks_flip`, `award_cal-hacks_link_video`
+- **Fetch Defeat the Odds Pitch Competition** — `award_fetch-defeat-the-odds_flip`, `award_fetch-defeat-the-odds_link_article`, `award_fetch-defeat-the-odds_link_live_site`
+- **StartingBlock Level Set Accelerator** — `award_startingblock_flip`, `award_startingblock_link_live_site`
+- **Transcend UW Pitch Competition** — `award_transcend_flip`, `award_transcend_link_competition`, `award_transcend_link_live_site`
+- **Badger Launchpad Startup Pitch** — `award_badger-launchpad_flip`, `award_badger-launchpad_link_article`, `award_badger-launchpad_link_live_site`
 - **Slideshow** — `slideshow_arrow_next`, `slideshow_arrow_previous`, `slideshow_keyboard_next`, `slideshow_keyboard_previous`, `slideshow_back_to_projects_header`, `slideshow_back_to_projects_footer`
 - **Analytics preferences** — `analytics_preferences_open`, `analytics_preferences_close`, `analytics_posthog_privacy_statement`
 - **Section reached** — `section_view_top`, `section_view_experience`, `section_view_projects`, `section_view_awards`, `section_view_contact`, `section_view_footer`, `section_view_slideshow`
