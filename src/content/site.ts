@@ -207,11 +207,6 @@ export interface ProjectLink {
   href: string;
 }
 
-export interface ProjectStat {
-  label: string;
-  value: string;
-}
-
 export interface ProjectItem {
   id: string;
   title: string;
@@ -220,7 +215,6 @@ export interface ProjectItem {
   tags: string[];
   image: string;
   imageAlt: string;
-  projectStats?: ProjectStat[];
   links: ProjectLink[];
 }
 
@@ -234,12 +228,6 @@ export const projects: ProjectItem[] = [
     tags: ["Python", "C++17", "OpenCV", "ORB", "GTSAM", "SLAM", "KITTI"],
     image: "/images/graded/slam-trajectory.jpg",
     imageAlt: "Oblique view of the optimized SLAM camera trajectory on KITTI sequence 00, surrounded by an illustrative point field",
-    projectStats: [
-      { label: "ATE RMSE", value: "2.70 m" },
-      { label: "ATE REDUCTION", value: "68.0%" },
-      { label: "LOOP CLOSURES", value: "30" },
-      { label: "DISTANCE", value: "3.72 km" },
-    ],
     links: [
       { label: "Code", href: "https://github.com/sohamkundu27/Monocular-Visual-SLAM-Localization" },
     ],
@@ -281,11 +269,6 @@ export const projects: ProjectItem[] = [
     tags: ["YOLO26", "EKF", "Computer Vision", "NumPy", "Monte Carlo", "Sensor Fusion"],
     image: "/images/graded/drone-detection.jpg",
     imageAlt: "Real detector output on the DUT Anti-UAV test set, ground-truth box in green, prediction in red",
-    projectStats: [
-      { label: "DUT mAP50", value: "0.979" },
-      { label: "RANGE RMS", value: "4.0%" },
-      { label: "2σ COVERAGE", value: "95%" },
-    ],
     links: [
       { label: "Code", href: "https://github.com/sohamkundu27/drone-range-ekf" },
       { label: "Slides", href: "/presentations/drone-range-ekf/index.html" },

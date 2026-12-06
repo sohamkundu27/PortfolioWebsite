@@ -104,19 +104,8 @@ function ProjectTile({ project }: { project: (typeof projects)[number] }) {
             <p className={styles.category}>{category}</p>
           </div>
           <h3 className="font-headline text-2xl">{project.title}</h3>
-          <div className={styles.details} tabIndex={flipped ? 0 : -1} role="group" aria-label="Project description, metrics, and technologies">
+          <div className={styles.details} tabIndex={flipped ? 0 : -1} role="group" aria-label="Project description and technologies">
             <p className="font-mono text-xs leading-relaxed text-muted">{project.description}</p>
-
-            {project.projectStats && (
-              <div className="flex flex-wrap gap-x-5 gap-y-1 py-1 border-y border-hairline">
-                {project.projectStats.map((s) => (
-                  <div key={s.label} className="font-mono text-[11px]">
-                    <span className="text-accent-text">{s.value}</span>{" "}
-                    <span className="text-muted">{s.label}</span>
-                  </div>
-                ))}
-              </div>
-            )}
 
             <div className="flex flex-wrap gap-1.5">
               {project.tags.map((tag) => (
