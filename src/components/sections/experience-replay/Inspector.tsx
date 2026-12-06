@@ -1,6 +1,6 @@
 import { memo } from "react";
 import Image from "next/image";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { analyticsKey } from "@/lib/analytics";
 import { LinkButton } from "@/components/ui/link-button";
 import { roleDates } from "./model";
@@ -24,6 +24,40 @@ export function PanelHeader({ title, children, live = false }: {
     <div className={styles.panelHeader}>
       <h4>{live && <span className={styles.liveDot} aria-hidden="true" />}{title}</h4>
       {children}
+    </div>
+  );
+}
+
+function InspectorNav({ roles, active, onSelect }: {
+  roles: ReplayRole[];
+  active: ReplayRole | undefined;
+  onSelect: (role: ReplayRole) => void;
+}) {
+  const index = active ? roles.findIndex((role) => role.id === active.id) : -1;
+  const prevRole = index > 0 ? roles[index - 1] : undefined;
+  const nextRole = index >= 0 && index < roles.length - 1 ? roles[index + 1] : undefined;
+  return (
+    <div className={styles.inspectorNav}>
+      <button
+        type="button"
+        className="focus-ring"
+        aria-label="Previous role"
+        data-analytics-click="experience_inspector_previous"
+        disabled={!prevRole}
+        onClick={() => prevRole && onSelect(prevRole)}
+      >
+        <ChevronLeft size={14} aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        className="focus-ring"
+        aria-label="Next role"
+        data-analytics-click="experience_inspector_next"
+        disabled={!nextRole}
+        onClick={() => nextRole && onSelect(nextRole)}
+      >
+        <ChevronRight size={14} aria-hidden="true" />
+      </button>
     </div>
   );
 }
@@ -74,7 +108,10 @@ export const Inspector = memo(function Inspector({ roles, active, reduceMotion, 
     <div className={styles.inspector}>
       <div className={styles.inspectorHeader}>
         <PanelHeader title="/inspector">
-          <span>{active ? `MSG ${String(active.ordinal + 1).padStart(2, "0")} / ${String(roles.length).padStart(2, "0")}` : "NO MSG"}</span>
+          <div className={styles.inspectorReadout}>
+            <span>{active ? `MSG ${String(active.ordinal + 1).padStart(2, "0")} / ${String(roles.length).padStart(2, "0")}` : "NO MSG"}</span>
+            <InspectorNav roles={roles} active={active} onSelect={onSelect} />
+          </div>
         </PanelHeader>
       </div>
       <div className={styles.roleList} aria-live="polite">
@@ -99,7 +136,11 @@ export const Inspector = memo(function Inspector({ roles, active, reduceMotion, 
                 <ChevronDown size={15} aria-hidden="true" className={styles.chevron} />
               </button>
               <div id={`replay-message-${role.id}`} hidden={!selected} className={styles.messagePane} data-role={role.id}>
-                <div className={styles.mobileInspectorHeading}><PanelHeader title="/inspector" /></div>
+                <div className={styles.mobileInspectorHeading}>
+                  <PanelHeader title="/inspector">
+                    <InspectorNav roles={roles} active={active} onSelect={onSelect} />
+                  </PanelHeader>
+                </div>
                 <div key={selected ? "selected" : "inactive"} className={selected && !reduceMotion ? styles.decode : undefined}>
                   <Message role={role} />
                 </div>

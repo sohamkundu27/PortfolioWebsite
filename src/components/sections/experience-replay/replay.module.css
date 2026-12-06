@@ -66,6 +66,35 @@
   letter-spacing: 0;
 }
 
+.inspectorReadout {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.inspectorNav {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.inspectorNav button {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid var(--hairline);
+  color: var(--accent-text);
+}
+
+.inspectorNav button:hover:not(:disabled) {
+  background: var(--bg);
+}
+
+.inspectorNav button:disabled {
+  opacity: 0.35;
+  color: var(--muted);
+}
+
 .liveDot {
   width: 6px;
   height: 6px;
@@ -867,6 +896,7 @@
   .mobileRole[aria-expanded="true"] { background: var(--replay-blue); }
   .mobileRole[aria-expanded="true"] .chevron { transform: rotate(180deg); color: var(--accent-text); }
   .mobileInspectorHeading { display: block; }
+  .mobileInspectorHeading .inspectorNav button { width: 2.75rem; height: 2.75rem; }
   .messagePane {
     height: 25.5rem;
     padding: 0;
