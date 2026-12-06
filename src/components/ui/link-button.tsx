@@ -42,7 +42,6 @@ export function LinkButton({ href, label, iconOnly = false, tabIndex, analyticsE
       <button
         type="button"
         data-analytics-click={analyticsEvent ?? "social_email"}
-        data-clarity-mask="true"
         tabIndex={tabIndex}
         onClick={() => {
           navigator.clipboard.writeText(email);

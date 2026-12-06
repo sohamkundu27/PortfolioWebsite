@@ -42,12 +42,7 @@ export function Footer() {
           </span>
           <span className={styles.label}>Back to top</span>
         </a>
-        <div className="flex flex-wrap justify-center gap-x-4 gap-y-2">
-          <span>© 2026 Soham Kundu</span>
-          <button type="button" data-analytics-preferences="" aria-controls="analytics-consent" aria-expanded="false" hidden>
-            Analytics preferences
-          </button>
-        </div>
+        <span>© 2026 Soham Kundu</span>
       </div>
     </footer>
   );

@@ -1,6 +1,6 @@
 # Soham Kundu Portfolio
 
-A modern, responsive portfolio website built with Next.js, TypeScript, and Tailwind CSS. Features server-side rendering (SSR), SEO optimization, and consent-based Microsoft Clarity analytics.
+A modern, responsive portfolio website built with Next.js, TypeScript, and Tailwind CSS. Features server-side rendering (SSR) and SEO optimization.
 
 ## 🚀 Features
 
@@ -8,7 +8,6 @@ A modern, responsive portfolio website built with Next.js, TypeScript, and Tailw
 - **TypeScript** for type safety
 - **Tailwind CSS** for styling
 - **Server-Side Rendering (SSR)** for better SEO
-- **Microsoft Clarity** analytics after opt-in
 - **Responsive Design** for all devices
 - **SEO Optimized** with meta tags and Open Graph
 - **Smooth Scrolling** navigation
@@ -19,7 +18,7 @@ A modern, responsive portfolio website built with Next.js, TypeScript, and Tailw
 ```
 src/
 ├── app/
-│   ├── layout.tsx          # Root layout with consent-based analytics loader
+│   ├── layout.tsx          # Root layout
 │   ├── page.tsx            # Main page component
 │   └── globals.css         # Global styles
 ├── components/
@@ -50,7 +49,6 @@ src/
 - **Styling**: Tailwind CSS
 - **UI Components**: Radix UI
 - **Icons**: Lucide React
-- **Analytics**: Microsoft Clarity
 - **Deployment**: Vercel
 
 ## 🚀 Getting Started
@@ -110,23 +108,10 @@ Update metadata in:
 
 ## 📊 Analytics
 
-The homepage and slide viewer share the consent-gated bootstrap in
-`public/analytics/clarity.js`. It runs on `sohamkundu.dev` and
-`www.sohamkundu.dev`, so development and deployment previews do not pollute
-production reports. Clarity stays off until visitors opt in, and visitors can
-withdraw consent using the footer's **Analytics preferences**.
-
-Use Clarity's built-in Dashboard, Heatmaps, and Recordings for visitor and
-session metrics, sources, engagement, devices, geography, and click insights.
-For custom interactions and scroll thresholds, see the [Clarity event inventory](docs/clarity-events.md).
-Custom payloads are fixed action names or public content IDs, and the
-integration does not use Clarity's Identify API.
-
-Before launch, enable **Consent Mode** in Clarity's Setup settings and review
-the project's **Masking** settings and team access. Verify a consenting test
-session from the live domain shows up in Recordings and Smart events, and
-confirm the email controls are masked. Review the site's analytics disclosure
-against your privacy requirements before publishing.
+The site currently has no analytics provider. The homepage and slide viewer
+retain their vendor-neutral event hooks for a future integration. See the
+[analytics event inventory](docs/analytics-events.md) for the existing event
+contract, including scroll thresholds and section events.
 
 ## 🚀 Deployment
 
