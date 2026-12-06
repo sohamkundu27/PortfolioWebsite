@@ -22,12 +22,12 @@ export function Hero() {
       <DroneMapping cameraMatrix={cityCameraMatrix()} />
 
       <div className={styles.shell}>
-        <div className={styles.location} data-hero-foreground="clock">
+        <div className={styles.location}>
           <LiveClock />
           <span aria-hidden="true">·</span>
           <span className="text-accent-text">{person.location}</span>
         </div>
-        <div className={styles.identity} data-hero-foreground="intro">
+        <div className={styles.identity}>
           <p className={styles.eyebrow}>{heroLabel}</p>
           <h1>{person.name}</h1>
           <p className={styles.profile}>{person.affiliation} · {person.gradDate}</p>
@@ -37,7 +37,7 @@ export function Hero() {
           </div>
         </div>
 
-        <div className={`${styles.portrait} corner-frame is-active`} data-hero-foreground="headshot">
+        <div className={`${styles.portrait} corner-frame is-active`}>
           <div className={styles.photo}>
             <Image src={person.headshot} alt="Soham Kundu" fill sizes="(max-width: 440px) 85vw, 340px" priority />
           </div>
