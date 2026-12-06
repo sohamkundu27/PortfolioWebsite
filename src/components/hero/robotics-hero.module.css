@@ -85,6 +85,44 @@
   letter-spacing: 0.1em;
 }
 
+.brand {
+  position: absolute;
+  z-index: 2;
+  top: 6rem;
+  left: clamp(1.75rem, 4vw, 4.25rem);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.monogram {
+  width: 2.35rem;
+  height: auto;
+  color: var(--accent-text);
+  flex-shrink: 0;
+}
+
+.brandDivider {
+  width: 1px;
+  height: 1rem;
+  background: var(--hairline);
+  flex-shrink: 0;
+}
+
+.brandDomain {
+  font: 500 0.74rem/1 var(--font-mono);
+  letter-spacing: 0.05em;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.brandTitle {
+  font: 500 0.68rem/1 var(--font-mono);
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
 .links {
   display: flex;
   flex-wrap: wrap;
@@ -100,6 +138,8 @@
     padding: 7.35rem 1.15rem 1.65rem;
   }
   .location { top: 4.5rem; right: 1.15rem; }
+  .brand { top: 4.5rem; left: 1.15rem; gap: 0.45rem; }
+  .monogram { width: 1.9rem; }
   .identity::before { inset-inline: -1.15rem; }
   .identity h1 { font-size: clamp(2.75rem, 12.2vw, 5.6rem); }
   .profile, .links { margin-top: 0.85rem; }
@@ -108,4 +148,21 @@
     width: min(100%, 310px);
     margin-top: clamp(4.8rem, 24vw, 8rem);
   }
+}
+
+@media (max-width: 420px) {
+  .brandTitle, .brandDividerTitle { display: none; }
+}
+
+@media (max-width: 400px) {
+  .brand { gap: 0.35rem; }
+  .monogram { width: 1.55rem; }
+  .brandDivider { height: 0.85rem; }
+  .brandDomain { font-size: 0.64rem; letter-spacing: 0.03em; }
+}
+
+@media (max-width: 365px) {
+  /* No room next to the clock for the domain too at this width -- the
+     monogram alone still reads as a mark on its own. */
+  .brandDomain, .brandDivider { display: none; }
 }
