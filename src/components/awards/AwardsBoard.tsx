@@ -54,17 +54,20 @@ function CoverFace({ event }: { event: string }) {
 }
 
 function FrontFace({ award, flipped }: { award: AwardItem; flipped: boolean }) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const showImage = Boolean(award.image) && !imageFailed;
   return (
     <div className={`${styles.face} ${styles.front}`} aria-hidden={flipped}>
       <div className={styles.imageWrap} data-fit={award.imageFit ?? "cover"}>
-        {award.image ? (
+        {showImage ? (
           <Image
-            src={award.image}
+            src={award.image!}
             alt=""
             fill
-            sizes="320px"
+            sizes="(min-width: 1024px) 248px, 80vw"
             className={award.imageFit === "contain" ? styles.contain : undefined}
             style={award.imagePosition ? { objectPosition: award.imagePosition } : undefined}
+            onError={() => setImageFailed(true)}
           />
         ) : (
           <CoverFace event={award.event} />
@@ -72,7 +75,7 @@ function FrontFace({ award, flipped }: { award: AwardItem; flipped: boolean }) {
         <span className={styles.tag} data-place={award.place}>{award.place}</span>
       </div>
       <div className={styles.body}>
-        {award.image && <h3 className={styles.event}>{award.event}</h3>}
+        {showImage && <h3 className={styles.event}>{award.event}</h3>}
         <p className={styles.summary}>{award.summary}</p>
         {award.project && <span className={styles.project}>{award.project.toUpperCase()}</span>}
       </div>

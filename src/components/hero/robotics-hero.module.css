@@ -100,12 +100,24 @@
     padding: 7.35rem 1.15rem 1.65rem;
   }
   .location { top: 4.5rem; right: 1.15rem; }
+  .identity { text-align: center; }
   .identity::before { inset-inline: -1.15rem; }
   .identity h1 { font-size: clamp(2.75rem, 12.2vw, 5.6rem); }
-  .profile, .links { margin-top: 0.85rem; }
+  .profile { margin-top: 0.85rem; }
+  .links {
+    justify-content: center;
+    margin-top: 0.85rem;
+    gap: 0.4rem;
+  }
   .portrait {
     justify-self: center;
-    width: min(100%, 310px);
-    margin-top: clamp(4.8rem, 24vw, 8rem);
+    width: clamp(170px, 60vw, 240px);
+    margin-top: clamp(2.25rem, 9vw, 3.75rem);
+  }
+}
+
+@media (max-width: 430px) {
+  .links :global(.corner-frame) {
+    padding-inline: 0.5rem;
   }
 }
