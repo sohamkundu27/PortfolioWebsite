@@ -1,5 +1,3 @@
-import { useEffect, useState } from "react";
-import { trackInteraction } from "@/lib/analytics";
 import { PanelHeader } from "./Inspector";
 import { segmentAt } from "./model";
 import type { Replay, ReplayRole } from "./model";
@@ -38,20 +36,12 @@ function markerAt(points: Point[], progress: number) {
   return { x, y, angle: Math.atan2(dy, dx) * 180 / Math.PI };
 }
 
-function sharedLink(from: Point, to: Point, order: number) {
-  const span = to.x - from.x;
-  const side = order % 2 ? 1 : -1;
-  const y = Math.max(28, Math.min(254, (from.y + to.y) / 2 + side * (36 + span * 0.22)));
-  return `M${from.x} ${from.y} Q${(from.x + to.x) / 2} ${y} ${to.x} ${to.y}`;
-}
-
 export function PoseGraph({ replay, cursor, active, onSelect }: {
   replay: Replay;
   cursor: number;
   active: ReplayRole | undefined;
   onSelect: (role: ReplayRole) => void;
 }) {
-  const [hoveredEdge, setHoveredEdge] = useState<number | null>(null);
   const points = replay.roles.map((_, index) => ({
     x: 69 + index * (502 / Math.max(1, replay.roles.length - 1)),
     y: GRAPH_Y[index % GRAPH_Y.length],
@@ -63,19 +53,11 @@ export function PoseGraph({ replay, cursor, active, onSelect }: {
   const marker = points.length > 1
     ? markerAt(points, segmentAt(replay.roles.map((role) => role.from), cursor))
     : { ...points[0], angle: 0 };
-  const edge = hoveredEdge === null ? undefined : replay.edges[hoveredEdge];
-  const edgeEvent = edge ? `experience_shared_edge_${edge.left.id}_to_${edge.right.id}` : undefined;
-
-  useEffect(() => {
-    if (!edgeEvent) return;
-    const timer = window.setTimeout(() => trackInteraction(edgeEvent), 400);
-    return () => window.clearTimeout(timer);
-  }, [edgeEvent]);
 
   return (
     <div className={`corner-frame ${styles.panel} ${styles.graph}`}>
       <PanelHeader title="/pose_graph">
-        <span>{replay.roles.length} NODES · {replay.edges.length} SHARED LINKS</span>
+        <span>{replay.roles.length} NODES</span>
       </PanelHeader>
       <div className={styles.graphBody}>
         <div className={styles.graphPlot}>
@@ -89,16 +71,6 @@ export function PoseGraph({ replay, cursor, active, onSelect }: {
             <path d="M34 18V266H606" className={styles.graphAxis} />
             {[46, 90, 134, 178, 222, 266].map((y) => <path key={y} d={`M29 ${y}H34`} className={styles.graphAxis} />)}
             <path d={path} className={styles.graphPath} />
-            {replay.edges.map(({ left, right, tags }, index) => (
-              <path
-                key={`${left.id}-${right.id}`}
-                d={sharedLink(points[left.ordinal], points[right.ordinal], index)}
-                className={styles.sharedEdge}
-                data-hovered={index === hoveredEdge}
-                onPointerEnter={() => setHoveredEdge(index)}
-                onPointerLeave={() => setHoveredEdge(null)}
-              ><title>{`${left.company} ↔ ${right.company}: ${tags.join(", ")}`}</title></path>
-            ))}
             {replay.roles.map((role, index) => {
               const { x, y } = points[index];
               const selected = active?.id === role.id;
@@ -141,17 +113,7 @@ export function PoseGraph({ replay, cursor, active, onSelect }: {
               onClick={() => onSelect(role)}
             />
           ))}
-          {edge && <div className={styles.edgeTooltip}>
-            <strong>{edge.left.company} ↔ {edge.right.company}</strong>
-            <span>{edge.tags.join(" · ")}</span>
-          </div>}
         </div>
-        <details className={styles.edgeList} data-analytics-disclosure="experience_shared_tags">
-          <summary className="focus-ring"><span aria-hidden="true" />View shared tags</summary>
-          <ul>{replay.edges.map(({ left, right, tags }) => (
-            <li key={`${left.id}-${right.id}`}><strong>{left.company} ↔ {right.company}</strong> · {tags.join(", ")}</li>
-          ))}</ul>
-        </details>
       </div>
     </div>
   );

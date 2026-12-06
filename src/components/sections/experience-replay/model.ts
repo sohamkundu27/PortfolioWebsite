@@ -83,12 +83,8 @@ export function buildReplay(now: number) {
 
   const beats = [...new Set(roles.filter((role) => !role.scheduled).map((role) => role.from))];
   if (beats[beats.length - 1] !== now) beats.push(now);
-  const edges = roles.flatMap((left, i) => roles.slice(i + 1).flatMap((right) => {
-    const tags = left.tags.filter((tag) => right.tags.includes(tag));
-    return tags.length ? [{ left, right, tags }] : [];
-  }));
 
-  return { roles, rows, now, first, last, min, max, beats, quarters, edges };
+  return { roles, rows, now, first, last, min, max, beats, quarters };
 }
 
 export type Replay = ReturnType<typeof buildReplay>;
