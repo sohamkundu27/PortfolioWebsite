@@ -121,7 +121,7 @@ export const experience: ExperienceItem[] = [
     employmentType: "Part-time",
     location: "Madison, Wisconsin · On-site",
     description:
-      "Mohit Gupta's WISION Lab — ML-based multi-sensor fusion (LiDAR, RGB, radar) for autonomous driving in fog, targeting CVPR 2027. Currently on leave.",
+      "At Mohit Gupta's WISION Lab, worked on ML-based multi-sensor fusion (LiDAR, RGB, radar) for autonomous driving in fog, targeting CVPR 2027. Currently on leave.",
     tags: ["Machine Learning", "Sensor Fusion", "LiDAR", "Computer Vision"],
     links: [{ label: "Lab site", href: "https://wisionlab.com/" }],
     logo: "/assets/uwmadisonlogo.png",
@@ -148,7 +148,7 @@ export const experience: ExperienceItem[] = [
     end: "APR 2026",
     employmentType: "Full-time",
     location: "San Francisco, California · Remote",
-    description: "fipet.dev — 3,000+ downloads on the App Store. Financial Literacy Gamified.",
+    description: "fipet.dev, 3,000+ downloads on the App Store. Financial Literacy Gamified.",
     tags: ["React Native", "Firebase", "LangGraph"],
     links: [
       { label: "fipet.dev", href: "https://fipet.dev" },
@@ -179,7 +179,7 @@ export const experience: ExperienceItem[] = [
     employmentType: "Part-time",
     location: "Madison, Wisconsin · On-site",
     description:
-      "Andreas Velten's Computational Optics Group — CNN reconstruction, computer vision, photon-level imaging.",
+      "Worked on CNN reconstruction, computer vision, and photon-level imaging in Andreas Velten's Computational Optics Group.",
     tags: ["Python", "CNNs", "Computer Vision", "Edge Computing"],
     links: [{ label: "Lab site", href: "https://www.compoptics.wisc.edu/" }],
     logo: "/assets/uwmadisonlogo.png",
@@ -194,7 +194,7 @@ export const experience: ExperienceItem[] = [
     employmentType: "Part-time",
     location: "Madison, Wisconsin · On-site",
     description:
-      "Built EKF-based sensor fusion (LiDAR, radar, camera) for real-time lane, cone, and boundary detection — Python, ROS 2.",
+      "Built EKF-based sensor fusion (LiDAR, radar, camera) for real-time lane, cone, and boundary detection using Python and ROS 2.",
     tags: ["Python", "ROS 2", "Sensor Fusion", "Computer Vision"],
     links: [{ label: "Company site", href: "https://wisconsinautonomous.com" }],
     logo: "/assets/WAlogo.jpeg",
@@ -248,7 +248,8 @@ export const projects: ProjectItem[] = [
     id: "claimready",
     title: "ClaimReady",
     category: "other",
-    description: "Insurance AI app using YOLO11 and the Gemini API cut home-inventory valuation to 2 minutes for 1,000+ users.",
+    description:
+      "Architected an AI web app that uses YOLO11 and the Gemini API to generate home inventories for insurance claims. It cut claim valuation time from 20+ hours to under 2 minutes and served 1,000+ users.",
     tags: ["YOLO11", "Gemini API", "Supabase", "Docker", "AWS EC2"],
     image: "/images/graded/claimready.jpg",
     imageAlt: "Screenshot of the live ClaimReady web app",
@@ -262,7 +263,7 @@ export const projects: ProjectItem[] = [
     title: "Voice-Controlled Robot Arm",
     category: "robotics-cv",
     description:
-      "Voice-controlled robot arm driven by an LLM over MCP, achieving sub-200 ms command response. Speech from a React Native app is transcribed with Whisper, planned by a two-stage Claude pipeline — one pass reasons over the scene, the next emits a strict move/grip action list — and executed on a PyBullet-simulated KUKA iiwa arm through an MCP tool server.",
+      "Built a voice-controlled 7-DOF KUKA iiwa in PyBullet. React Native commands pass through Flask and Whisper to a two-stage Claude planner that uses object poses and dimensions to plan grasps and collision-avoiding approaches. JSON actions execute via MCP using inverse kinematics and joint-space interpolation. Achieved sub-200 ms command response and 90% task completion across 200 trials in a six-object tabletop scene.",
     tags: ["LLM", "MCP", "Voice Recognition", "Python", "Real-time Systems"],
     image: "https://img.youtube.com/vi/ek3yyC_W1UA/maxresdefault.jpg",
     imageAlt: "Thumbnail from the voice-controlled robot arm demo video",
@@ -276,7 +277,7 @@ export const projects: ProjectItem[] = [
     title: "Monocular Drone Detection & Range EKF",
     category: "robotics-cv",
     description:
-      "YOLO26s drone detector (vs. bird/airplane/helicopter hard negatives) feeding a hand-written 13-state iterated EKF that fuses bearing and apparent-size cues into 3D position, velocity and range. 0.98 mAP50 in-domain; 4.0% RMS range error at 95% 2σ coverage with a tight size prior, 200-run Monte Carlo simulation. Documents its own failure modes — cross-dataset recall drops to 0.29, and the filter is overconfident with a non-manoeuvring camera.",
+      "Tracks a drone’s 3D position and speed from a single camera. In simulation, distance estimates had 4% error with a good estimate of the drone’s size. The detector missed more drones on unfamiliar footage.",
     tags: ["YOLO26", "EKF", "Computer Vision", "NumPy", "Monte Carlo", "Sensor Fusion"],
     image: "/images/graded/drone-detection.jpg",
     imageAlt: "Real detector output on the DUT Anti-UAV test set, ground-truth box in green, prediction in red",
@@ -334,8 +335,8 @@ export const awards: AwardItem[] = [
     id: "maddata25",
     place: "1ST",
     event: "MadData25 Hackathon",
-    summary: "24-hr hackathon — 1st place + best presentation",
-    detail: "24-hr hackathon, 30+ teams, 120+ competitors — 1st place + best presentation (ClaimReady)",
+    summary: "24-hr hackathon, 1st place + best presentation",
+    detail: "24-hr hackathon, 30+ teams, 120+ competitors, 1st place + best presentation (ClaimReady)",
     project: "ClaimReady",
     link: "https://devpost.com/sohamkundu2704",
     image: "/awards/maddata25.webp",
@@ -345,7 +346,7 @@ export const awards: AwardItem[] = [
     place: "TOP 5",
     event: "Cal Hacks (UC Berkeley)",
     summary: "Top 5 with the voice-controlled robot arm",
-    detail: "Top 5 at Cal Hacks, UC Berkeley's hackathon — June 2025 (Voice-Controlled Robot Arm)",
+    detail: "Top 5 at Cal Hacks, UC Berkeley's hackathon, June 2025 (Voice-Controlled Robot Arm)",
     project: "Robot Arm",
     link: "https://www.youtube.com/watch?v=ek3yyC_W1UA",
     image: "/awards/cal-hacks.webp",
