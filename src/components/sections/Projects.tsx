@@ -1,98 +1,133 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, RotateCcw } from "lucide-react";
 import Image from "next/image";
 import { analyticsKey } from "@/lib/analytics";
 import { projects } from "@/content/site";
 import { SectionLabel } from "@/components/ui/section-label";
 import { CornerFrame } from "@/components/ui/corner-frame";
-import { DecodeText } from "@/components/ui/decode-text";
+import styles from "./projects.module.css";
 import { LinkButton } from "@/components/ui/link-button";
 
 function ProjectTile({ project }: { project: (typeof projects)[number] }) {
+  const [flipped, setFlipped] = useState(false);
+  const faceButton = useRef<HTMLButtonElement>(null);
+  const backButton = useRef<HTMLButtonElement>(null);
+  const interacted = useRef(false);
+  const category = project.category === "robotics-cv" ? "Robotics / Computer Vision" : "Other";
   const isExternalImage = project.image.startsWith("http");
+
+  useEffect(() => {
+    if (interacted.current) (flipped ? backButton : faceButton).current?.focus({ preventScroll: true });
+  }, [flipped]);
+
+  function showDetails(next: boolean) {
+    interacted.current = true;
+    setFlipped(next);
+  }
 
   return (
     <CornerFrame
       as="article"
       data-analytics-click={`project_${project.id}`}
-      className="group relative min-w-0 border border-hairline bg-surface flex flex-col"
+      className={`group ${styles.card}`}
     >
-      <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-hairline">
-        {isExternalImage ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={project.image}
-            alt={project.imageAlt}
-            className="h-full w-full object-cover grayscale-[0.3] transition-transform duration-500 ease-signal group-hover:scale-[1.03]"
-            loading="lazy"
-          />
-        ) : (
-          <Image
-            src={project.image}
-            alt={project.imageAlt}
-            fill
-            sizes={project.category === "robotics-cv"
-              ? "(min-width: 1400px) 432px, (min-width: 1024px) 33vw, 100vw"
-              : "(min-width: 1400px) 658px, (min-width: 768px) 50vw, 100vw"}
-            className="object-cover transition-transform duration-500 ease-signal group-hover:scale-[1.03]"
-          />
-        )}
-      </div>
-
-      <div className="p-5 flex flex-col gap-3 flex-1">
-        <h3 className="font-headline text-2xl">
-          <DecodeText text={project.title} />
-        </h3>
-        <p className="font-mono text-xs leading-relaxed text-muted">{project.description}</p>
-
-        {project.projectStats && (
-          <div className="flex flex-wrap gap-x-5 gap-y-1 py-1 border-y border-hairline">
-            {project.projectStats.map((s) => (
-              <div key={s.label} className="font-mono text-[11px]">
-                <span className="text-accent-text">{s.value}</span>{" "}
-                <span className="text-muted">{s.label}</span>
-              </div>
-            ))}
+      <div className={styles.flip} data-flipped={flipped}>
+        <div className={`${styles.face} ${styles.front}`} aria-hidden={flipped}>
+          <div className={styles.image}>
+            {isExternalImage ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={project.image}
+                alt={project.imageAlt}
+                className="h-full w-full object-cover grayscale-[0.3] transition-transform duration-500 ease-signal group-hover:scale-[1.03]"
+                loading="lazy"
+              />
+            ) : (
+              <Image
+                src={project.image}
+                alt={project.imageAlt}
+                fill
+                sizes="(min-width: 768px) 350px, 84vw"
+                className="object-cover transition-transform duration-500 ease-signal group-hover:scale-[1.03]"
+              />
+            )}
           </div>
-        )}
-
-        <div className="flex flex-wrap gap-1.5">
-          {project.tags.map((tag) => (
-            <span key={tag} className="font-mono text-[10px] uppercase tracking-wide text-muted border border-hairline px-1.5 py-0.5">
-              {tag}
-            </span>
-          ))}
+          <div className={styles.frontBody}>
+            <p className={styles.category}>{category}</p>
+            <h3 className="font-headline text-3xl">{project.title}</h3>
+            <span className={styles.action} aria-hidden="true">Project details <ArrowUpRight size={14} /></span>
+          </div>
+          <button
+            type="button"
+            ref={faceButton}
+            tabIndex={flipped ? -1 : 0}
+            className={`${styles.open} focus-ring`}
+            aria-label={`Show project details for ${project.title}`}
+            onClick={() => showDetails(true)}
+          />
         </div>
 
-        <div className="mt-auto pt-2 flex flex-wrap gap-2">
-          {project.links.map((link) => (
-            <LinkButton key={link.href} href={link.href} label={link.label} analyticsEvent={`project_${project.id}_link_${analyticsKey(link.label)}`} />
-          ))}
+        <div className={`${styles.face} ${styles.back}`} aria-hidden={!flipped}>
+          <div className={styles.backHeader}>
+            <p className={styles.category}>{category}</p>
+            <button
+              type="button"
+              ref={backButton}
+              tabIndex={flipped ? 0 : -1}
+              className={`${styles.close} focus-ring`}
+              aria-label={`Close project details for ${project.title}`}
+              onClick={() => showDetails(false)}
+            ><RotateCcw size={16} aria-hidden="true" /></button>
+          </div>
+          <h3 className="font-headline text-2xl">{project.title}</h3>
+          <div className={styles.details} tabIndex={flipped ? 0 : -1} role="group" aria-label="Project description, metrics, and technologies">
+            <p className="font-mono text-xs leading-relaxed text-muted">{project.description}</p>
+
+            {project.projectStats && (
+              <div className="flex flex-wrap gap-x-5 gap-y-1 py-1 border-y border-hairline">
+                {project.projectStats.map((s) => (
+                  <div key={s.label} className="font-mono text-[11px]">
+                    <span className="text-accent-text">{s.value}</span>{" "}
+                    <span className="text-muted">{s.label}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="flex flex-wrap gap-1.5">
+              {project.tags.map((tag) => (
+                <span key={tag} className="font-mono text-[10px] uppercase tracking-wide text-muted border border-hairline px-1.5 py-0.5">
+                  {tag}
+                </span>
+              ))}
+            </div>
+
+          </div>
+          <div className="mt-auto pt-2 flex flex-wrap gap-2">
+            {project.links.map((link) => (
+              <LinkButton key={link.href} href={link.href} label={link.label} tabIndex={flipped ? undefined : -1} analyticsEvent={`project_${project.id}_link_${analyticsKey(link.label)}`} />
+            ))}
+          </div>
         </div>
       </div>
     </CornerFrame>
   );
 }
 
-const roboticsCv = projects.filter((p) => p.category === "robotics-cv");
-const other = projects.filter((p) => p.category === "other");
+const orderedProjects = [
+  ...projects.filter(({ category }) => category === "robotics-cv"),
+  ...projects.filter(({ category }) => category === "other"),
+];
 
 export function Projects() {
   return (
     <section id="projects" className="py-24 sm:py-28 border-t border-hairline">
       <div className="max-w-content mx-auto px-5 sm:px-8">
         <SectionLabel index="02" label="Projects" />
-
-        <p className="category-label">ROBOTICS / COMPUTER VISION</p>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          {roboticsCv.map((project) => (
-            <ProjectTile key={project.id} project={project} />
-          ))}
-        </div>
-
-        <p className="category-label mt-14">OTHER</p>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {other.map((project) => (
-            <ProjectTile key={project.id} project={project} />
-          ))}
+        <div className={styles.board}>
+          {orderedProjects.map((project) => <ProjectTile key={project.id} project={project} />)}
         </div>
       </div>
     </section>

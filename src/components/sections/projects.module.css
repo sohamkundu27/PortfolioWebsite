@@ -1,0 +1,83 @@
+.board {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.8rem;
+  padding-block: 0.8rem;
+}
+
+.card {
+  --angle: -2deg;
+  flex: 0 1 350px;
+  min-width: 0;
+  aspect-ratio: 3 / 4;
+  transform: rotate(var(--angle));
+  perspective: 1200px;
+  transition: transform 260ms ease;
+}
+
+.card:nth-child(even) { --angle: 2deg; }
+.card:nth-child(3n) { --angle: 1deg; }
+
+.card:is(:hover, :focus-within) {
+  z-index: 1;
+  transform: rotate(0deg) translateY(-4px);
+}
+
+.flip {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flip[data-flipped="true"], .back { transform: rotateY(180deg); }
+
+.face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  backface-visibility: hidden;
+}
+
+.face[aria-hidden="true"] { pointer-events: none; }
+.image { position: relative; flex: 0 0 55%; overflow: hidden; border-bottom: 1px solid var(--hairline); }
+.frontBody { display: flex; flex: 1; flex-direction: column; gap: 0.5rem; padding: 1rem; }
+.category { color: var(--accent-text); font: 500 0.72rem/1.4 var(--font-mono); letter-spacing: 0.09em; text-transform: uppercase; }
+.action { display: flex; align-items: center; gap: 0.4rem; margin-top: auto; color: var(--text); font: 0.67rem/1.4 var(--font-mono); letter-spacing: 0.09em; text-transform: uppercase; }
+.action svg { color: var(--accent-text); }
+
+.open { position: absolute; inset: 0; }
+.open:focus-visible { outline-offset: -4px; }
+.back { gap: 0.55rem; padding: 1rem; }
+.backHeader { display: flex; align-items: center; justify-content: space-between; gap: 0.45rem; }
+.close { display: grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; border: 1px solid var(--hairline); color: var(--accent-text); }
+.close:hover { background: var(--bg); }
+.details { display: grid; align-content: start; gap: 0.7rem; min-height: 0; overflow-y: auto; scrollbar-color: var(--hairline) transparent; }
+
+@media (max-width: 767px) {
+  .board {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 0.85rem;
+    margin-inline: -0.25rem;
+    padding: 0.5rem 0.25rem 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+  }
+  .card, .card:is(:hover, :focus-within) {
+    flex: 0 0 min(84vw, 350px);
+    transform: none;
+    scroll-snap-align: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip, .card { transition: none; }
+  .flip[data-flipped="true"], .back { transform: none; }
+  .face[aria-hidden="true"] { visibility: hidden; }
+}
