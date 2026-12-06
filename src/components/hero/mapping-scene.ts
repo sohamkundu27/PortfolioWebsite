@@ -9,9 +9,9 @@ const DIAGONAL = 9;
 const WORLD_MAX_HEIGHT = 1.95;
 const FLIGHT_HEIGHT = 0.37;
 const TAU = 2 * Math.PI;
+const BASE_BLUE = "#3a6ea5";
 const BLUE = "#3d8bff";
 const GLOW = "#7fc3ff";
-const INK = "#e8e6e1";
 const MUTED = "#8b9096";
 const GRID_COLOR = "#1f2327";
 
@@ -23,6 +23,12 @@ const ASSEMBLE_WINDOW = ASSEMBLE_STAGGER + PARTICLE_DURATION;
 // How far ahead of the physical reveal point buildings start assembling, so
 // the effect reads as "forming" rather than "popping" right under the drone.
 const REVEAL_LEAD = 0.9;
+
+// The drone's ground-projected field of view -- half-extents in world units.
+const FOOT = { x: 1.4, z: 1.05 };
+const ILLUM_RAMP_IN = 0.3;
+const ILLUM_RAMP_OUT = 1.1;
+const SCAN_PERIOD = 2.2;
 
 type Ground = { x: number; z: number };
 type Screen = { x: number; y: number };
@@ -121,6 +127,44 @@ interface BuildingBlueprint {
     delay: number; accent: boolean;
   }[];
   assembleAt: number;
+}
+
+// For every building, the time windows (within one loop) during which the
+// drone's field of view overlaps its center -- found once here by sampling
+// the route at fixed resolution, not per-frame. At render time this is a
+// flat lookup against the current loop-relative time, no geometry at all.
+function footprintWindows(route: Route, centers: Ground[], loopSeconds: number) {
+  const SAMPLES = 240;
+  const inside = centers.map(() => new Array<boolean>(SAMPLES));
+  for (let s = 0; s < SAMPLES; s++) {
+    const pos = along(route, s / SAMPLES);
+    centers.forEach((c, i) => {
+      inside[i][s] = Math.abs(c.x - pos.x) <= FOOT.x && Math.abs(c.z - pos.z) <= FOOT.z;
+    });
+  }
+  return inside.map((arr) => {
+    const intervals: { enter: number; exit: number }[] = [];
+    let start = -1;
+    for (let s = 0; s < SAMPLES; s++) {
+      if (arr[s] && start < 0) start = s;
+      if (!arr[s] && start >= 0) { intervals.push({ enter: (start / SAMPLES) * loopSeconds, exit: (s / SAMPLES) * loopSeconds }); start = -1; }
+    }
+    if (start >= 0) intervals.push({ enter: (start / SAMPLES) * loopSeconds, exit: loopSeconds });
+    return intervals;
+  });
+}
+
+// A flat lookup, not a simulation: how illuminated a building is right now,
+// given its precomputed field-of-view windows and the current loop time.
+function illumAt(intervals: { enter: number; exit: number }[], t: number) {
+  let level = 0;
+  for (const { enter, exit } of intervals) {
+    if (t < enter - ILLUM_RAMP_IN || t > exit + ILLUM_RAMP_OUT) continue;
+    if (t < enter) level = Math.max(level, (t - (enter - ILLUM_RAMP_IN)) / ILLUM_RAMP_IN);
+    else if (t <= exit) level = 1;
+    else level = Math.max(level, 1 - (t - exit) / ILLUM_RAMP_OUT);
+  }
+  return level;
 }
 
 // A single faint stroke of the box's 12 edges -- virtually free regardless
@@ -272,17 +316,26 @@ export function createMappingScene(canvas: HTMLCanvasElement, size: SceneSize, s
   const { toScreen: project, scale } = projection(width, height, compact, cameraMatrix);
   const dotSize = compact ? 1.1 : 1.5;
 
+  // For every building, the time windows (within one loop) during which the
+  // drone's field of view passes over it -- found once by sampling the
+  // route, not per-frame.
+  const footprintIntervals = footprintWindows(
+    city.route,
+    city.buildings.map((b) => point(b.x + b.w / 2, b.z + b.d / 2)),
+    LOOP_SECONDS,
+  );
+
   // Pure screen-space precompute: the camera projection is affine, so
   // lerp(project(a), project(b), t) === project(lerp(a, b, t)) -- there is
   // no per-frame 3D math at all, just a 2D lerp between two cached points.
-  const buildings = city.buildings.map((b) => {
+  const buildings = city.buildings.map((b, i) => {
     const particles: Particle[] = b.localParticles.map((p) => {
       const final = project(b.x + p.x, p.y, b.z + p.z);
       const scatter = project(b.x + p.x + p.jitterX, p.y + p.fallHeight, b.z + p.z + p.jitterZ);
       return { fx: final.x, fy: final.y, sx: scatter.x, sy: scatter.y, delay: p.delay, accent: p.accent };
     });
     const outline = boxOutline(project, b.x, b.z, b.w, b.h, b.d);
-    return { assembleAt: b.assembleAt, particles, outline };
+    return { assembleAt: b.assembleAt, particles, outline, footprint: footprintIntervals[i], illum: 0 };
   });
 
   const grid = new Path2D();
@@ -323,43 +376,102 @@ export function createMappingScene(canvas: HTMLCanvasElement, size: SceneSize, s
     ctx.save();
     ctx.translate(drift * Math.sin(time / LOOP_SECONDS * TAU), drift * Math.sin(time / LOOP_SECONDS * TAU * 2) * 0.55);
 
+    // Drone position/clock computed up front -- reused by the field of
+    // view, the per-building illumination lookup, and the drone itself.
+    const assembleP = clamp(time / DRONE_ASSEMBLE);
+    const flightClock = Math.max(0, time - DRONE_ASSEMBLE);
+    const loopTime = flightClock % LOOP_SECONDS;
+    const ground = along(city.route, loopTime / LOOP_SECONDS);
+    const hover = assembleP >= 1 ? Math.sin(time * 2) * 0.03 : 0;
+    const droneWorld = point(ground.x, ground.z);
+    const spin = time * 6;
+    const droneCenter = project(droneWorld.x, FLIGHT_HEIGHT + hover, droneWorld.z);
+
     ctx.lineWidth = 0.75;
     ctx.strokeStyle = GRID_COLOR;
     ctx.globalAlpha = 0.72;
     ctx.stroke(grid);
     ctx.globalAlpha = 1;
 
+    // A translucent field of view projected on the ground beneath the
+    // drone, with a lightweight scan line sweeping across it. Simple
+    // geometry only -- four projected corners and one segment, no
+    // raycasting -- faded in alongside the drone's own assembly.
+    if (assembleP > 0.05) {
+      const corners = [
+        project(droneWorld.x - FOOT.x, 0, droneWorld.z - FOOT.z),
+        project(droneWorld.x + FOOT.x, 0, droneWorld.z - FOOT.z),
+        project(droneWorld.x + FOOT.x, 0, droneWorld.z + FOOT.z),
+        project(droneWorld.x - FOOT.x, 0, droneWorld.z + FOOT.z),
+      ];
+      const footPath = new Path2D();
+      footPath.moveTo(corners[0].x, corners[0].y);
+      for (const c of corners.slice(1)) footPath.lineTo(c.x, c.y);
+      footPath.closePath();
+      ctx.globalAlpha = assembleP;
+      ctx.fillStyle = "rgba(61,139,255,0.1)";
+      ctx.fill(footPath);
+      ctx.strokeStyle = "rgba(127,195,255,0.4)";
+      ctx.lineWidth = 0.9;
+      ctx.stroke(footPath);
+
+      const scanPhase = (time % SCAN_PERIOD) / SCAN_PERIOD;
+      const u = scanPhase < 0.5 ? scanPhase * 2 : (1 - scanPhase) * 2;
+      const lx = droneWorld.x - FOOT.x + u * FOOT.x * 2;
+      const a = project(lx, 0, droneWorld.z - FOOT.z);
+      const b = project(lx, 0, droneWorld.z + FOOT.z);
+      ctx.strokeStyle = GLOW;
+      ctx.globalAlpha = assembleP * 0.8;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    // Each building's illumination for this frame -- a flat lookup against
+    // precomputed intervals, computed once and reused by both passes below.
+    for (const building of buildings) {
+      const localT = time - building.assembleAt;
+      building.illum = localT >= ASSEMBLE_WINDOW ? illumAt(building.footprint, loopTime) : 0;
+    }
+
     // Buildings: a faint structural outline fades in alongside the particle
-    // scatter, guaranteeing the shape reads as "a building" at any density.
+    // scatter, guaranteeing the shape reads as "a building" at any density,
+    // and brightens briefly as the drone's field of view passes over it.
     for (const building of buildings) {
       const localT = time - building.assembleAt;
       if (localT <= 0) continue;
-      const outlineAlpha = Math.min(1, localT / ASSEMBLE_WINDOW) * 0.22;
-      ctx.strokeStyle = INK;
+      const base = Math.min(1, localT / ASSEMBLE_WINDOW) * 0.24;
+      ctx.strokeStyle = building.illum > 0.3 ? BLUE : BASE_BLUE;
       ctx.lineWidth = 0.75;
-      ctx.globalAlpha = outlineAlpha;
+      ctx.globalAlpha = Math.min(1, base + building.illum * 0.3);
       ctx.stroke(building.outline);
     }
     ctx.globalAlpha = 1;
 
     // Particles lerp in screen space from scatter -> final once, then
-    // render as a flat cached draw for the rest of the session.
+    // render as a flat cached draw for the rest of the session -- the
+    // illumination pass is just a per-building alpha/color nudge on top,
+    // not a re-animation.
     for (const building of buildings) {
       const localT = time - building.assembleAt;
       if (localT <= 0) continue;
       const settled = localT >= ASSEMBLE_WINDOW;
+      const lit = building.illum > 0.3;
       for (const p of building.particles) {
-        let x = p.fx, y = p.fy, alpha = 0.82;
+        let x = p.fx, y = p.fy, alpha = 0.9;
         if (!settled) {
           const pp = clamp((localT - p.delay) / PARTICLE_DURATION);
           if (pp <= 0) continue;
           const e = smooth(pp);
           x = lerp(p.sx, p.fx, e);
           y = lerp(p.sy, p.fy, e);
-          alpha = lerp(0.08, 0.82, e);
+          alpha = lerp(0.08, 0.9, e);
         }
-        ctx.globalAlpha = p.accent ? alpha : alpha * 0.82;
-        ctx.fillStyle = p.accent ? BLUE : INK;
+        ctx.globalAlpha = Math.min(1, (p.accent ? alpha : alpha * 0.88) * (1 + building.illum * 0.25));
+        ctx.fillStyle = p.accent ? (lit ? GLOW : BLUE) : (lit ? BLUE : BASE_BLUE);
         ctx.fillRect(x, y, dotSize, dotSize);
       }
     }
@@ -382,20 +494,12 @@ export function createMappingScene(canvas: HTMLCanvasElement, size: SceneSize, s
 
     // Drone: assembles once at the route start, then cruises the loop
     // forever. A subtle hover bob and spinning rotor dots sell the flight.
-    const assembleP = clamp(time / DRONE_ASSEMBLE);
-    const flightClock = Math.max(0, time - DRONE_ASSEMBLE);
-    const progress = (flightClock / LOOP_SECONDS) % 1;
-    const ground = along(city.route, progress);
-    const hover = assembleP >= 1 ? Math.sin(time * 2) * 0.03 : 0;
-    const droneWorld = point(ground.x, ground.z);
-    const spin = time * 6;
-    const droneCenter = project(droneWorld.x, FLIGHT_HEIGHT + hover, droneWorld.z);
-
-    // A soft glow (one gradient fill, not per-particle) so the moving drone
-    // reads clearly against the static city instead of blending into it.
+    // A soft glow (one gradient fill, not per-particle) and a brighter
+    // alpha than anything else in the scene keep it reading clearly above
+    // the city rather than blending into it.
     const radius = Math.max(10, scale * 0.16);
     const glow = ctx.createRadialGradient(droneCenter.x, droneCenter.y, 0, droneCenter.x, droneCenter.y, radius);
-    glow.addColorStop(0, "rgba(127,195,255,0.4)");
+    glow.addColorStop(0, "rgba(167,214,255,0.48)");
     glow.addColorStop(1, "rgba(127,195,255,0)");
     ctx.globalAlpha = assembleP;
     ctx.fillStyle = glow;
@@ -406,14 +510,14 @@ export function createMappingScene(canvas: HTMLCanvasElement, size: SceneSize, s
     for (const p of droneTemplate) {
       const wx = p.x + (p.x !== 0 || p.z !== 0 ? Math.cos(spin * 3 + p.z * 4) * 0.004 : 0);
       const s = project(droneWorld.x + wx, FLIGHT_HEIGHT + hover + p.y, droneWorld.z + p.z);
-      let x = s.x, y = s.y, alpha = 0.9;
+      let x = s.x, y = s.y, alpha = 0.97;
       if (assembleP < 1) {
         // Fall-in to the start position, same lerp trick as buildings.
         const start = project(droneWorld.x, FLIGHT_HEIGHT + 1.6, droneWorld.z);
         const e = smooth(assembleP);
         x = lerp(start.x, s.x, e);
         y = lerp(start.y, s.y, e);
-        alpha = lerp(0.1, 0.9, e);
+        alpha = lerp(0.1, 0.97, e);
       }
       ctx.globalAlpha = alpha;
       ctx.fillStyle = GLOW;

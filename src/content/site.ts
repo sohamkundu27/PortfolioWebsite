@@ -16,7 +16,7 @@ export const person = {
   headshot: "/assets/sohamheadshot.jpeg",
 };
 
-export const heroLabel = "PERCEPTION · AUTONOMY · ENGINEERING";
+export const heroLabel = "ROBOTICS · SYSTEMS · COMPUTER VISION";
 
 export const socialLinks: SocialLink[] = [
   { label: "GitHub", href: "https://github.com/sohamkundu27" },
