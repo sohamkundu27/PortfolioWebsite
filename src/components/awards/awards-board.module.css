@@ -23,6 +23,7 @@
   padding: 0;
   perspective: 1200px;
   will-change: transform;
+  cursor: pointer;
 }
 
 .flipControl {
@@ -35,17 +36,6 @@
 .card:has(.flipControl:focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
-}
-
-@media (min-width: 1024px) {
-  .card {
-    cursor: grab;
-    touch-action: none;
-  }
-
-  .card[data-dragging="true"] {
-    cursor: grabbing;
-  }
 }
 
 .flip {
@@ -226,15 +216,6 @@
   color: var(--text);
 }
 
-.hint {
-  margin-top: 1.25rem;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-  text-align: center;
-}
-
 .hintMobile {
   display: none;
 }
@@ -269,7 +250,6 @@
 
 @media (max-width: 1023px) {
   .board { display: none; }
-  .hint { display: none; }
   .hintMobile { display: block; }
 }
 
