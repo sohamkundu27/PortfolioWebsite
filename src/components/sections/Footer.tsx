@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowUp } from "lucide-react";
+import { Monogram } from "./BrandMark";
 import styles from "./footer.module.css";
 
 function easeInOutCubic(t: number) {
@@ -31,7 +32,8 @@ export function Footer() {
   }
 
   return (
-    <footer data-analytics-section="footer" className="border-t border-hairline py-8">
+    <footer data-analytics-section="footer" className="relative border-t border-hairline py-8">
+      <Monogram className={styles.monogram} />
       <div className="max-w-content mx-auto px-5 sm:px-8 flex flex-col gap-6 items-center font-mono text-[11px] tracking-wide text-muted">
         <a href="#top" data-analytics-click="nav_back-to-top" onClick={scrollToTop} className={`${styles.returnLink} focus-ring`}>
           <span className={styles.radar} aria-hidden="true">
@@ -39,7 +41,7 @@ export function Footer() {
           </span>
           <span className={styles.label}>Back to top</span>
         </a>
-        <div className="flex flex-col items-center gap-2 text-center">
+        <div className="flex w-full flex-col items-center gap-2 px-16 text-center sm:px-0">
           <span>© 2026 Soham Kundu</span>
           <details className="max-w-sm" data-analytics-privacy="" hidden>
             <summary className="cursor-pointer underline underline-offset-4">Privacy</summary>

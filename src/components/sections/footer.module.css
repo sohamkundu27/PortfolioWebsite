@@ -1,3 +1,16 @@
+.monogram {
+  position: absolute;
+  left: 1.25rem;
+  bottom: 1.75rem;
+  height: 1.75rem;
+  width: auto;
+  color: var(--accent-text);
+}
+
+@media (min-width: 640px) {
+  .monogram { height: 2.125rem; }
+}
+
 .returnLink {
   position: relative;
   isolation: isolate;
