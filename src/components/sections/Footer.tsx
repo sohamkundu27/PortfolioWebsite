@@ -44,9 +44,11 @@ export function Footer() {
         </a>
         <div className="flex flex-wrap justify-center gap-x-4 gap-y-2">
           <span>© 2026 Soham Kundu</span>
-          <button type="button" data-analytics-preferences="" aria-controls="analytics-consent" aria-expanded="false" hidden>
-            Analytics preferences
-          </button>
+          <details className="max-w-sm text-center" data-analytics-privacy="">
+            <summary className="cursor-pointer underline underline-offset-4">Privacy</summary>
+            <p className="mt-2">When enabled, PostHog measures visits and interactions without analytics cookies or recordings. It estimates daily visitors using network and browser information, and receives country-level location. <a href="https://posthog.com/privacy" data-analytics-click="analytics_posthog_privacy_statement" className="underline">PostHog privacy policy</a>.</p>
+            <button type="button" data-analytics-choice="" className="mt-2 min-h-11 underline underline-offset-4" hidden />
+          </details>
         </div>
       </div>
     </footer>

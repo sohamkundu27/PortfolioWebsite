@@ -19,7 +19,6 @@ export function Contact() {
           <button
             type="button"
             data-analytics-click="contact_email"
-            data-clarity-mask="true"
             onClick={() => {
               navigator.clipboard.writeText(person.email);
               setCopied(true);

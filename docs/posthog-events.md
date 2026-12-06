@@ -1,6 +1,6 @@
-# Microsoft Clarity event inventory
+# PostHog event inventory
 
-These names appear in the private Clarity dashboard after visitors opt in. A
+These names appear in the private PostHog project when analytics is permitted. A
 project card click and an action on a link inside it are separate names. Each
 action emits only its most specific event. External destinations are
 identified by their event names, with no URL or user input in custom payloads.
@@ -32,7 +32,7 @@ identified by their event names, with no URL or user input in custom payloads.
 - **Transcend UW Pitch Competition** — `award_transcend_flip`, `award_transcend_drag`
 - **Badger Launchpad Startup Pitch** — `award_badger-launchpad_flip`, `award_badger-launchpad_drag`, `award_badger-launchpad_link`
 - **Slideshow** — `slideshow_arrow_next`, `slideshow_arrow_previous`, `slideshow_keyboard_next`, `slideshow_keyboard_previous`, `slideshow_back_to_projects_header`, `slideshow_back_to_projects_footer`
-- **Analytics preferences** — `analytics_preferences_open`, `analytics_preferences_close`, `analytics_microsoft_privacy_statement`
+- **Analytics preferences** — `analytics_preferences_open`, `analytics_preferences_close`, `analytics_posthog_privacy_statement`
 - **Section reached** — `section_view_top`, `section_view_experience`, `section_view_projects`, `section_view_awards`, `section_view_contact`, `section_view_footer`, `section_view_slideshow`
 - **Scroll depth** — `scroll_depth_10_percent`, `scroll_depth_25_percent`, `scroll_depth_50_percent`, `scroll_depth_75_percent`, `scroll_depth_90_percent`, `scroll_depth_100_percent`
 
@@ -42,5 +42,6 @@ Scrub events are limited to one per control per 750 ms, and shared-edge
 inspection requires a brief dwell and fires once per edge per page visit.
 
 The slide viewer currently has no fullscreen control. Slide clicks, consent
-choices, and resume downloads have no custom events. Clarity's automatic
-heatmaps and recordings remain enabled for consenting visitors.
+choices, and resume downloads have no custom events. PostHog also receives
+`$pageview` and `$pageleave`; the latter includes `engaged_seconds`.
+Session recording and autocapture are disabled.

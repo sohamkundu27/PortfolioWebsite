@@ -1,6 +1,6 @@
 # Soham Kundu Portfolio
 
-A modern, responsive portfolio website built with Next.js, TypeScript, and Tailwind CSS. Features server-side rendering (SSR), SEO optimization, and consent-based Microsoft Clarity analytics.
+A modern, responsive portfolio website built with Next.js, TypeScript, and Tailwind CSS. Features server-side rendering (SSR), SEO optimization, and cookieless PostHog analytics.
 
 ## 🚀 Features
 
@@ -8,7 +8,7 @@ A modern, responsive portfolio website built with Next.js, TypeScript, and Tailw
 - **TypeScript** for type safety
 - **Tailwind CSS** for styling
 - **Server-Side Rendering (SSR)** for better SEO
-- **Microsoft Clarity** analytics after opt-in
+- **PostHog** analytics, with regional opt-in
 - **Responsive Design** for all devices
 - **SEO Optimized** with meta tags and Open Graph
 - **Smooth Scrolling** navigation
@@ -50,7 +50,7 @@ src/
 - **Styling**: Tailwind CSS
 - **UI Components**: Radix UI
 - **Icons**: Lucide React
-- **Analytics**: Microsoft Clarity
+- **Analytics**: PostHog
 - **Deployment**: Vercel
 
 ## 🚀 Getting Started
@@ -110,23 +110,28 @@ Update metadata in:
 
 ## 📊 Analytics
 
-The homepage and slide viewer share the consent-gated bootstrap in
-`public/analytics/clarity.js`. It runs on `sohamkundu.dev` and
-`www.sohamkundu.dev`, so development and deployment previews do not pollute
-production reports. Clarity stays off until visitors opt in, and visitors can
-withdraw consent using the footer's **Analytics preferences**.
+The homepage and slide viewer share one idle-loaded analytics bootstrap
+(`public/analytics/portfolio.js`). It runs only on the production domains.
+The footer's **Privacy** disclosure provides a choice without a popup.
+Known EEA, UK, and Swiss locations and unknown locations require an opt-in.
+Enable `POSTHOG_REQUIRE_OPT_IN=1` to require opt-in globally. Global Privacy
+Control and a stored opt-out prevent loading PostHog.
 
-Use Clarity's built-in Dashboard, Heatmaps, and Recordings for visitor and
-session metrics, sources, engagement, devices, geography, and click insights.
-For custom interactions and scroll thresholds, see the [Clarity event inventory](docs/clarity-events.md).
-Custom payloads are fixed action names or public content IDs, and the
-integration does not use Clarity's Identify API.
+Set `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` (the public `phc_…` project token)
+and `NEXT_PUBLIC_POSTHOG_HOST` in Vercel Production. The host defaults to
+`https://us.i.posthog.com`. In the PostHog project, enable **Settings → Project
+→ Web analytics → Enable cookieless tracking** before deployment.
+Use **Live Events** to verify the [event inventory](docs/posthog-events.md)
+after publication. This integration keeps the existing per-action event names,
+so wizard-created insights using aggregate event names need to be updated.
 
-Before launch, enable **Consent Mode** in Clarity's Setup settings and review
-the project's **Masking** settings and team access. Verify a consenting test
-session from the live domain shows up in Recordings and Smart events, and
-confirm the email controls are masked. Review the site's analytics disclosure
-against your privacy requirements before publishing.
+PostHog's daily server hash gives an estimate of daily unique visitors.
+Use `portfolio_country` for the Vercel country code, as PostHog's cookieless
+mode skips native GeoIP enrichment. The SDK's page views and page leaves report
+referral domains and device/browser details. Page leaves also include
+`engaged_seconds`, time spent in a visible page. Referral URLs are reduced to
+their origin, and page URLs have query strings and fragments removed.
+No recording, autocapture, person profiles, or persistent analytics IDs are used.
 
 ## 🚀 Deployment
 
