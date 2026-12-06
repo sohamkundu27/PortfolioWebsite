@@ -179,7 +179,7 @@ export function ExperienceReplay({ initialNow }: { initialNow: number }) {
     <section id="experience" aria-labelledby="experience-title" ref={section} className={styles.section} onKeyDown={onReplayKey}>
       <div className="max-w-content mx-auto px-5 sm:px-8">
         <header className={styles.header}>
-          <SectionLabel id="experience-title" index="01" label="Experience" />
+          <SectionLabel id="experience-title" label="Experience" />
           <p>
             <span>{BAG_NAME} ·</span>
             <span>{dateLabel(replay.first)} → {dateLabel(replay.last)} ·</span>

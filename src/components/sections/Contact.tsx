@@ -13,7 +13,7 @@ export function Contact() {
   return (
     <section id="contact" className="py-24 sm:py-32 border-t border-hairline">
       <div className="max-w-content mx-auto px-5 sm:px-8">
-        <SectionLabel index="04" label="Contact" />
+        <SectionLabel label="Contact" />
 
         <div className="flex flex-wrap gap-4 font-mono text-sm">
           <button

@@ -1,13 +1,12 @@
 interface SectionLabelProps {
   id?: string;
-  index: string;
   label: string;
 }
 
-export function SectionLabel({ id, index, label }: SectionLabelProps) {
+export function SectionLabel({ id, label }: SectionLabelProps) {
   return (
     <h2 id={id} className="section-label">
-      [ {index} / {label.toUpperCase()} ]
+      [ {label.toUpperCase()} ]
     </h2>
   );
 }

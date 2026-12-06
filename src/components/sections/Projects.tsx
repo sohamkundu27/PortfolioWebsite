@@ -136,7 +136,7 @@ export function Projects() {
   return (
     <section id="projects" className="py-24 sm:py-28 border-t border-hairline">
       <div className="max-w-content mx-auto px-5 sm:px-8">
-        <SectionLabel index="02" label="Projects" />
+        <SectionLabel label="Projects" />
         <div className={styles.board}>
           {orderedProjects.map((project) => <ProjectTile key={project.id} project={project} />)}
         </div>
