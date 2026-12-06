@@ -5,6 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import { analyticsKey } from "@/lib/analytics";
 import { projects } from "@/content/site";
+import { DecryptText } from "@/components/ui/decrypt-text";
 import { SectionLabel } from "@/components/ui/section-label";
 import { CornerFrame } from "@/components/ui/corner-frame";
 import styles from "./projects.module.css";
@@ -75,8 +76,8 @@ function ProjectTile({ project }: { project: (typeof projects)[number] }) {
             )}
           </div>
           <div className={styles.frontBody}>
-            <p className={styles.category}>{category}</p>
-            <h3 className="font-headline text-3xl">{project.title}</h3>
+            <DecryptText as="p" className={styles.category} text={category} id={`project-category-front-${project.id}`} />
+            <DecryptText as="h3" className="font-headline text-3xl" text={project.title} id={`project-title-front-${project.id}`} />
             <span className={styles.action} aria-hidden="true">Project details <ArrowUpRight size={14} /></span>
           </div>
           <button
@@ -101,9 +102,9 @@ function ProjectTile({ project }: { project: (typeof projects)[number] }) {
           onKeyDown={handleBackKeyDown}
         >
           <div className={styles.backHeader}>
-            <p className={styles.category}>{category}</p>
+            <DecryptText as="p" className={styles.category} text={category} id={`project-category-back-${project.id}`} />
           </div>
-          <h3 className="font-headline text-2xl">{project.title}</h3>
+          <DecryptText as="h3" className="font-headline text-2xl" text={project.title} id={`project-title-back-${project.id}`} />
           <div className={styles.details} tabIndex={flipped ? 0 : -1} role="group" aria-label="Project description and technologies">
             <p className="font-mono text-xs leading-relaxed text-muted">{project.description}</p>
 

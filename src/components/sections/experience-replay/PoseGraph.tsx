@@ -1,3 +1,4 @@
+import { DecryptText } from "@/components/ui/decrypt-text";
 import { PanelHeader } from "./Inspector";
 import { segmentAt } from "./model";
 import type { Replay, ReplayRole } from "./model";
@@ -89,7 +90,7 @@ export function PoseGraph({ replay, cursor, active, onSelect }: {
                     height={LABEL_HEIGHT}
                   >
                     <div className={styles.nodeLabelSlot} data-above={above}>
-                      <span className={styles.nodeLabel}>{role.company}</span>
+                      <DecryptText as="span" className={styles.nodeLabel} text={role.company} id={`posegraph-company-${role.id}`} />
                     </div>
                   </foreignObject>
                 </g>

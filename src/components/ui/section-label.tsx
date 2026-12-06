@@ -1,3 +1,5 @@
+import { DecryptText } from "./decrypt-text";
+
 interface SectionLabelProps {
   id?: string;
   label: string;
@@ -6,7 +8,7 @@ interface SectionLabelProps {
 export function SectionLabel({ id, label }: SectionLabelProps) {
   return (
     <h2 id={id} className="section-label">
-      [ {label.toUpperCase()} ]
+      [ <DecryptText text={label.toUpperCase()} id={`section-label-${label}`} /> ]
     </h2>
   );
 }

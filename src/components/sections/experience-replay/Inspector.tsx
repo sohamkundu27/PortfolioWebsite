@@ -2,6 +2,7 @@ import { memo } from "react";
 import Image from "next/image";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { analyticsKey } from "@/lib/analytics";
+import { DecryptText } from "@/components/ui/decrypt-text";
 import { LinkButton } from "@/components/ui/link-button";
 import { roleDates } from "./model";
 import type { ReplayRole } from "./model";
@@ -15,14 +16,15 @@ export function RoleLogo({ role }: { role: ReplayRole }) {
   );
 }
 
-export function PanelHeader({ title, children, live = false }: {
+export function PanelHeader({ title, titleId, children, live = false }: {
   title: string;
+  titleId?: string;
   children?: React.ReactNode;
   live?: boolean;
 }) {
   return (
     <div className={styles.panelHeader}>
-      <h4>{live && <span className={styles.liveDot} aria-hidden="true" />}{title}</h4>
+      <h4>{live && <span className={styles.liveDot} aria-hidden="true" />}<DecryptText text={title} id={titleId ?? `panel-${title}`} /></h4>
       {children}
     </div>
   );
@@ -76,8 +78,16 @@ function Message({ role }: { role: ReplayRole }) {
       <dl className={styles.messageHeader}>
         <Field name="stamp"><span aria-label={roleDates(role).replace(" → ", " to ")}>{roleDates(role)}</span></Field>
       </dl>
-      <Field name="org"><Quoted>{role.company}</Quoted></Field>
-      <Field name="role"><Quoted>{role.position}</Quoted></Field>
+      <Field name="org">
+        <span className={styles.string}>
+          &quot;<DecryptText text={role.company} id={`inspector-company-${role.id}`} />&quot;
+        </span>
+      </Field>
+      <Field name="role">
+        <span className={styles.string}>
+          &quot;<DecryptText text={role.position} id={`inspector-position-${role.id}`} />&quot;
+        </span>
+      </Field>
       <Field name="summary">{role.description}</Field>
       <Field name="location"><Quoted>{role.location}</Quoted></Field>
       {role.links?.length ? (
@@ -128,14 +138,14 @@ export const Inspector = memo(function Inspector({ roles, active, reduceMotion, 
                 <RoleLogo role={role} />
                 <span className={styles.mobileRoleText}>
                   <span className={styles.mobileDates}>{roleDates(role)}{role.scheduled && <span> · SCHEDULED</span>}</span>
-                  <strong>{role.company}</strong>
-                  <span>{role.position}</span>
+                  <strong><DecryptText text={role.company} id={`inspector-mobile-company-${role.id}`} /></strong>
+                  <DecryptText as="span" text={role.position} id={`inspector-mobile-position-${role.id}`} />
                 </span>
                 <ChevronDown size={15} aria-hidden="true" className={styles.chevron} />
               </button>
               <div id={`replay-message-${role.id}`} hidden={!selected} className={styles.messagePane} data-role={role.id}>
                 <div className={styles.mobileInspectorHeading}>
-                  <PanelHeader title="/inspector">
+                  <PanelHeader title="/inspector" titleId={`panel-inspector-mobile-${role.id}`}>
                     <InspectorNav roles={roles} active={active} onSelect={onSelect} />
                   </PanelHeader>
                 </div>

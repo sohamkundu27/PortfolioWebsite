@@ -2,6 +2,7 @@
 
 import { ArrowUp } from "lucide-react";
 import { useEffect, useRef } from "react";
+import { DecryptText } from "@/components/ui/decrypt-text";
 import { Monogram } from "./BrandMark";
 import styles from "./footer.module.css";
 
@@ -51,10 +52,10 @@ export function Footer() {
           <span className={styles.radar} aria-hidden="true">
             <ArrowUp size={17} className={styles.arrow} />
           </span>
-          <span className={styles.label}>Back to top</span>
+          <DecryptText as="span" className={styles.label} text="Back to top" id="footer-back-to-top" />
         </a>
         <div className="flex w-full flex-col items-center gap-2 px-16 text-center sm:px-0">
-          <span>© 2026 Soham Kundu</span>
+          <DecryptText as="span" text="© 2026 Soham Kundu" id="footer-copyright" />
           <details className="max-w-sm" data-analytics-privacy="" hidden>
             <summary className="cursor-pointer underline underline-offset-4">Privacy</summary>
             <p className="mt-2">When enabled, PostHog measures visits and interactions without analytics cookies or recordings. It estimates daily visitors using network and browser information, and receives country-level location. <a href="https://posthog.com/privacy" data-analytics-click="analytics_posthog_privacy_statement" className="underline">PostHog privacy policy</a>.</p>

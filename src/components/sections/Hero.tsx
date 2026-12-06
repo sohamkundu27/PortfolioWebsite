@@ -5,6 +5,7 @@ import { DroneMapping } from "@/components/hero/DroneMapping";
 import styles from "@/components/hero/robotics-hero.module.css";
 import { LiveClock } from "@/components/ui/live-clock";
 import { LinkButton } from "@/components/ui/link-button";
+import { DecryptText } from "@/components/ui/decrypt-text";
 
 function cityCameraMatrix() {
   // The view never rotates. Project it once on the server so the browser
@@ -28,9 +29,15 @@ export function Hero() {
           <span className="text-accent-text">{person.location}</span>
         </div>
         <div className={styles.identity}>
-          <p className={styles.eyebrow}>{heroLabel}</p>
-          <h1>{person.name}</h1>
-          <p className={styles.profile}>{person.affiliation} · {person.gradDate}</p>
+          <DecryptText as="p" text={heroLabel} id="hero-eyebrow" trigger="immediate" className={styles.eyebrow} />
+          <DecryptText as="h1" text={person.name} id="hero-name" trigger="immediate" />
+          <DecryptText
+            as="p"
+            text={`${person.affiliation} · ${person.gradDate}`}
+            id="hero-profile"
+            trigger="immediate"
+            className={styles.profile}
+          />
 
           <div className={styles.links}>
             {socialLinks.map((link) => <LinkButton key={link.href} href={link.href} label={link.label} />)}

@@ -1,6 +1,7 @@
 import { trackInteraction } from "@/lib/analytics";
 import { useRef } from "react";
 import type { PointerEvent } from "react";
+import { DecryptText } from "@/components/ui/decrypt-text";
 import { PanelHeader, RoleLogo } from "./Inspector";
 import { TOPICS, dateLabel, positionInTimeline, roleDates } from "./model";
 import type { Replay, ReplayRole } from "./model";
@@ -149,8 +150,8 @@ export function Timeline({ replay, cursor, active, onSelect, onSeek, onPause }: 
                         {role.scheduled && <span className={styles.scheduled}>SCHEDULED</span>}
                       </span>
                       <span className={styles.barText}>
-                        <span className={styles.barCompany}>{role.company}</span>
-                        <span className={styles.barRole}>{role.position}</span>
+                        <DecryptText as="span" className={styles.barCompany} text={role.company} id={`timeline-company-${role.id}`} />
+                        <DecryptText as="span" className={styles.barRole} text={role.position} id={`timeline-position-${role.id}`} />
                       </span>
                     </button>
                     <div className={styles.miniBar} aria-hidden="true" />

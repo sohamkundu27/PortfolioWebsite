@@ -5,6 +5,7 @@ import Image from "next/image";
 import type { AwardItem } from "@/content/site";
 import { analyticsKey, trackInteraction } from "@/lib/analytics";
 import { watchMediaQuery, watchViewport } from "@/lib/animation-lifecycle";
+import { DecryptText } from "@/components/ui/decrypt-text";
 import { LinkButton } from "@/components/ui/link-button";
 import styles from "./awards-board.module.css";
 
@@ -44,11 +45,11 @@ function createMotion(): Motion {
   };
 }
 
-function CoverFace({ event }: { event: string }) {
+function CoverFace({ event, id }: { event: string; id: string }) {
   return (
     <div className={styles.cover}>
       <span className={styles.coverAccent} aria-hidden="true" />
-      <span className={styles.coverTitle}>{event}</span>
+      <DecryptText as="span" className={styles.coverTitle} text={event} id={id} />
     </div>
   );
 }
@@ -70,14 +71,16 @@ function FrontFace({ award, flipped }: { award: AwardItem; flipped: boolean }) {
             onError={() => setImageFailed(true)}
           />
         ) : (
-          <CoverFace event={award.event} />
+          <CoverFace event={award.event} id={`award-cover-title-${award.id}`} />
         )}
         <span className={styles.tag} data-place={award.place}>{award.place}</span>
       </div>
       <div className={styles.body}>
-        {showImage && <h3 className={styles.event}>{award.event}</h3>}
+        {showImage && <DecryptText as="h3" className={styles.event} text={award.event} id={`award-title-front-${award.id}`} />}
         <p className={styles.summary}>{award.summary}</p>
-        {award.project && <span className={styles.project}>{award.project.toUpperCase()}</span>}
+        {award.project && (
+          <DecryptText as="span" className={styles.project} text={award.project.toUpperCase()} id={`award-project-front-${award.id}`} />
+        )}
       </div>
     </div>
   );
@@ -88,10 +91,12 @@ function BackFace({ award, flipped }: { award: AwardItem; flipped: boolean }) {
     <div className={`${styles.face} ${styles.back}`} aria-hidden={!flipped}>
       <div className={styles.backHeader}>
         <span>{award.place}</span>
-        <span className={styles.backEvent}>{award.event}</span>
+        <DecryptText as="span" className={styles.backEvent} text={award.event} id={`award-title-back-${award.id}`} />
       </div>
       <p className={styles.detail}>{award.detail}</p>
-      {award.project && <span className={styles.project}>{award.project.toUpperCase()}</span>}
+      {award.project && (
+        <DecryptText as="span" className={styles.project} text={award.project.toUpperCase()} id={`award-project-back-${award.id}`} />
+      )}
       {award.links?.length ? (
         <div className={styles.links}>
           {award.links.map((link) => (
