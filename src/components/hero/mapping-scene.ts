@@ -247,7 +247,7 @@ function generate(seed: number, buildingCount: number) {
   }
   // Total particle budget split across buildings -- fewer, denser buildings
   // read far more clearly as "3D objects" than many sparse ones.
-  const budget = buildingCount <= 10 ? 560 : 1950;
+  const budget = buildingCount <= 10 ? 560 : 2700;
   const particlesPerBuilding = Math.max(24, Math.round(budget / buildingCount));
   const buildings: BuildingBlueprint[] = parcels
     .sort((a, b) => a.priority - b.priority)
@@ -311,7 +311,7 @@ export function createMappingScene(canvas: HTMLCanvasElement, size: SceneSize, s
   const dpr = compact ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
   canvas.width = Math.round(width * dpr);
   canvas.height = Math.round(height * dpr);
-  const buildingCount = compact ? 9 : 14;
+  const buildingCount = compact ? 9 : 22;
   const city = generate(seed, buildingCount);
   const { toScreen: project, scale } = projection(width, height, compact, cameraMatrix);
   const dotSize = compact ? 1.1 : 1.5;
