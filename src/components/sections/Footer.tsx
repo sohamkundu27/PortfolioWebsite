@@ -32,7 +32,7 @@ export function Footer() {
   }
 
   return (
-    <footer data-analytics-section="footer" className="relative border-t border-hairline py-8">
+    <footer data-analytics-section="footer" className="relative border-t border-hairline pb-20 pt-8 min-[672px]:pb-8">
       <Monogram className={styles.monogram} />
       <div className="max-w-content mx-auto px-5 sm:px-8 flex flex-col gap-6 items-center font-mono text-[11px] tracking-wide text-muted">
         <a href="#top" data-analytics-click="nav_back-to-top" onClick={scrollToTop} className={`${styles.returnLink} focus-ring`}>
