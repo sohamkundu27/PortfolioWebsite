@@ -105,7 +105,22 @@ function ProjectTile({ project }: { project: (typeof projects)[number] }) {
             <DecryptText as="p" className={styles.category} text={category} id={`project-category-back-${project.id}`} />
           </div>
           <DecryptText as="h3" className="font-headline text-2xl" text={project.title} id={`project-title-back-${project.id}`} />
-          <div className={styles.details} tabIndex={flipped ? 0 : -1} role="group" aria-label="Project description and technologies">
+          <div className={styles.details} tabIndex={flipped ? 0 : -1} role="group" aria-label={project.benchmark ? "Benchmark metrics, project description, and technologies" : "Project description and technologies"}>
+            {project.benchmark && (
+              <div className="border-y border-hairline py-1 font-mono text-[11px]">
+                <p className="mb-1 text-muted">{project.benchmark.scope}</p>
+                <dl className="flex flex-wrap gap-x-5 gap-y-1">
+                  {project.benchmark.results.map(({ label, value, context }) => (
+                    <div key={label} className="flex flex-wrap items-baseline gap-x-1.5">
+                      <dt className="order-1 text-muted uppercase">{label}</dt>
+                      <dd className="text-accent-text">{value}</dd>
+                      <dd className="order-2 basis-full text-muted">{context}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
+
             <p className="font-mono text-xs leading-relaxed text-muted">{project.description}</p>
 
             <div className="flex flex-wrap gap-1.5">

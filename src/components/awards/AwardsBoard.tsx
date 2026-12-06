@@ -280,6 +280,7 @@ export function AwardsBoard({ awards }: { awards: AwardItem[] }) {
 
   return (
     <>
+      <p className={styles.hintMobile}>tap to flip</p>
       <div className={styles.board} ref={boardRef}>
         {awards.map((award, i) => (
           <div
@@ -295,36 +296,8 @@ export function AwardsBoard({ awards }: { awards: AwardItem[] }) {
               data-award-id={award.id}
               data-flipped={flippedId === award.id}
               className={`corner-frame ${styles.card}`}
-              onClick={(event) => {
-                if (event.target instanceof Element && !event.target.closest("a")) toggleAward(award.id);
-              }}
             >
               <span className={styles.glare} aria-hidden="true" />
-              <button
-                type="button"
-                className={styles.flipControl}
-                aria-pressed={flippedId === award.id}
-                aria-label={`${award.event}, ${award.place}${flippedId === award.id ? ", showing details" : ""}`}
-              />
-              <div className={styles.flip}>
-                <FrontFace award={award} flipped={flippedId === award.id} />
-                <BackFace award={award} flipped={flippedId === award.id} />
-              </div>
-              <span className="corner-bl" aria-hidden="true" />
-              <span className="corner-br" aria-hidden="true" />
-            </div>
-          </div>
-        ))}
-      </div>
-      <p className={styles.hintMobile}>tap to flip</p>
-
-      <div className={styles.row}>
-        {awards.map((award) => (
-          <div key={award.id} className={styles.rowItem}>
-            <div
-              data-flipped={flippedId === award.id}
-              className={`corner-frame ${styles.card}`}
-            >
               <button
                 type="button"
                 className={styles.flipControl}

@@ -217,6 +217,10 @@ export interface ProjectItem {
   tags: string[];
   image: string;
   imageAlt: string;
+  benchmark?: {
+    scope: string;
+    results: { label: string; value: string; context: string }[];
+  };
   links: ProjectLink[];
 }
 
@@ -226,10 +230,17 @@ export const projects: ProjectItem[] = [
     title: "Monocular Visual SLAM & Localization",
     category: "robotics-cv",
     description:
-      "Monocular SLAM pipeline with ORB feature tracking, bag-of-words loop closure, and GTSAM pose-graph optimization. Benchmarked on KITTI odometry sequence 00 using ground-truth-scaled evaluation.",
+      "Monocular SLAM pipeline with ORB feature tracking, bag-of-words loop closure, and GTSAM pose-graph optimization.",
     tags: ["Python", "C++17", "OpenCV", "ORB", "GTSAM", "SLAM", "KITTI"],
     image: "/images/graded/slam-trajectory.jpg",
     imageAlt: "Oblique view of the optimized SLAM camera trajectory on KITTI sequence 00, surrounded by an illustrative point field",
+    benchmark: {
+      scope: "KITTI odometry sequence 00 · ground-truth scale",
+      results: [
+        { label: "ATE reduction", value: "67%", context: "C++ · 8.42 m → 2.78 m" },
+        { label: "Translational drift", value: "1.25%", context: "Python · 1.59% → 1.25%" },
+      ],
+    },
     links: [
       { label: "Code", href: "https://github.com/sohamkundu27/Monocular-Visual-SLAM-Localization" },
     ],

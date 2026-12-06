@@ -68,7 +68,10 @@
   overflow: hidden;
   backface-visibility: hidden;
   background: var(--surface);
+  transition: visibility 0s 100ms;
 }
+
+.face[aria-hidden="true"] { visibility: hidden; }
 
 .back {
   transform: rotateY(180deg);
@@ -91,13 +94,9 @@
 
 .imageWrap {
   position: relative;
-  flex: 0 0 55%;
+  flex: 0 0 50%;
   border-bottom: 1px solid var(--hairline);
   background: var(--bg);
-}
-
-.board .imageWrap {
-  flex-basis: 50%;
 }
 
 .imageWrap img {
@@ -237,36 +236,38 @@
 }
 
 /* Mobile: no free floating, a snap-scroll row instead. */
-.row {
-  display: flex;
-  gap: 0.9rem;
-  margin-top: 1.75rem;
-  padding: 0.25rem 0.25rem 1rem;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  -webkit-overflow-scrolling: touch;
-}
-
-.rowItem {
-  flex: 0 0 80vw;
-  max-width: 320px;
-  scroll-snap-align: start;
-  perspective: 1200px;
-}
-
-.rowItem .card {
-  position: static;
-  transform: none;
-  width: 100%;
-}
-
-@media (min-width: 1024px) {
-  .row { display: none; }
-}
-
 @media (max-width: 1023px) {
-  .board { display: none; }
   .hintMobile { display: block; }
+
+  .board {
+    display: flex;
+    gap: 0.9rem;
+    height: auto;
+    margin-top: 1.75rem;
+    padding: 0.25rem 0.25rem 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .slot {
+    position: relative;
+    inset: auto;
+    width: auto;
+    height: auto;
+    flex: 0 0 min(80vw, 320px);
+    scroll-snap-align: start;
+    perspective: 1200px;
+  }
+
+  .card {
+    position: static;
+    width: 100%;
+    transform: none;
+    z-index: auto;
+  }
+
+  .imageWrap { flex-basis: 55%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -279,12 +280,12 @@
     transform: none;
   }
 
-  .face[aria-hidden="true"] { visibility: hidden; }
+  .face { transition: none; }
 }
 
 @supports not ((transform-style: preserve-3d) and (backface-visibility: hidden)) {
   .card[data-flipped="true"] .flip, .back { transform: none; }
-  .face[aria-hidden="true"] { visibility: hidden; }
+  .face { transition: none; }
 }
 
 .card[data-flipped="true"] .back a {
