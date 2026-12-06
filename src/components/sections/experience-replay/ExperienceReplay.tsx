@@ -25,7 +25,6 @@ export function ExperienceReplay({ initialNow }: { initialNow: number }) {
   const cursorRef = useRef(cursor);
   // The cursor stays still during a dwell, so store playback time separately.
   const playbackTime = useRef<{ beats: number[]; elapsed: number } | null>(null);
-  const hasStarted = useRef(false);
   const inView = useRef(false);
   const active = replay.roles.findLast((role) => role.from <= cursor);
   const atNow = cursor === replay.now;
@@ -37,7 +36,6 @@ export function ExperienceReplay({ initialNow }: { initialNow: number }) {
   }, []);
 
   const pause = useCallback(() => {
-    hasStarted.current = true;
     setPlaying(false);
   }, []);
 
@@ -64,7 +62,6 @@ export function ExperienceReplay({ initialNow }: { initialNow: number }) {
       pause();
       return;
     }
-    hasStarted.current = true;
     if (replay.beats.length < 2) return;
     const restarting = cursorRef.current >= replay.now;
     document.dispatchEvent(new CustomEvent("portfolio-replay-action", { detail: restarting ? "replay_restart" : "replay_play" }));
@@ -88,29 +85,21 @@ export function ExperienceReplay({ initialNow }: { initialNow: number }) {
     const media = window.matchMedia(REDUCE_MOTION);
     function syncPreference() {
       setReduceMotion(media.matches);
-      if (media.matches) {
-        pause();
-        moveCursor(replay.now);
-      }
+      if (media.matches) pause();
     }
     syncPreference();
     media.addEventListener("change", syncPreference);
     return () => media.removeEventListener("change", syncPreference);
-  }, [moveCursor, pause, replay.now]);
+  }, [pause]);
 
   useEffect(() => {
     if (!section.current) return;
-    const media = window.matchMedia(REDUCE_MOTION);
     const observer = new IntersectionObserver(([entry]) => {
       inView.current = entry.isIntersecting && entry.intersectionRatio >= 0.5;
-      if (!inView.current || hasStarted.current || media.matches || replay.beats.length < 2) return;
-      hasStarted.current = true;
-      moveCursor(replay.beats[0]);
-      setPlaying(true);
     }, { threshold: 0.5 });
     observer.observe(section.current);
     return () => observer.disconnect();
-  }, [moveCursor, replay.beats]);
+  }, []);
 
   useEffect(() => {
     if (!playing) return;
