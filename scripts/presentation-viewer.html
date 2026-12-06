@@ -39,6 +39,8 @@
     .slide:last-child { break-after: auto; }
   }
 </style>
+<link rel="stylesheet" href="/analytics/consent.css" />
+<script defer src="/analytics/clarity.js"></script>
 </head>
 <body>
 <header>
@@ -49,6 +51,9 @@
 <main>
 __SLIDES__
 </main>
-<footer><a href="/#projects">← Back to projects</a></footer>
+<footer>
+  <a href="/#projects">← Back to projects</a>
+  <button type="button" data-analytics-preferences aria-controls="analytics-consent" aria-expanded="false" hidden>Analytics preferences</button>
+</footer>
 </body>
 </html>

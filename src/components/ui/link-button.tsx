@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ArrowUpRight, Check, FileText, Github, Globe, Linkedin, Mail, Play, Presentation } from "lucide-react";
-import { siteUrl } from "@/content/site";
+import { siteUrl, socialLinks } from "@/content/site";
 import styles from "./link-button.module.css";
 
 const COPIED_MS = 1800;
@@ -30,6 +30,8 @@ export function LinkButton({ href, label, iconOnly = false, tabIndex }: {
 }) {
   const url = new URL(href, siteUrl);
   const Icon = iconFor(url);
+  const profile = socialLinks.find((link) => link.href === href)?.label;
+  const analyticsClick = profile === "GitHub" ? "social_github" : profile === "LinkedIn" ? "social_linkedin" : undefined;
   const newTab = url.protocol === "https:" || url.protocol === "http:";
   const [copied, setCopied] = useState(false);
 
@@ -38,6 +40,8 @@ export function LinkButton({ href, label, iconOnly = false, tabIndex }: {
     return (
       <button
         type="button"
+        data-analytics-click="social_email"
+        data-clarity-mask="true"
         tabIndex={tabIndex}
         onClick={() => {
           navigator.clipboard.writeText(email);
@@ -58,6 +62,7 @@ export function LinkButton({ href, label, iconOnly = false, tabIndex }: {
   return (
     <a
       href={href}
+      data-analytics-click={analyticsClick}
       target={newTab ? "_blank" : undefined}
       rel={newTab ? "noopener noreferrer" : undefined}
       tabIndex={tabIndex}

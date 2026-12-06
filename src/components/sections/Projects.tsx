@@ -11,6 +11,7 @@ function ProjectTile({ project }: { project: (typeof projects)[number] }) {
   return (
     <CornerFrame
       as="article"
+      data-analytics-click={`project_${project.id}`}
       className="group relative min-w-0 border border-hairline bg-surface flex flex-col"
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-hairline">

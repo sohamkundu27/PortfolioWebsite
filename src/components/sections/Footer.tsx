@@ -36,13 +36,18 @@ export function Footer() {
   return (
     <footer className="border-t border-hairline py-8">
       <div className="max-w-content mx-auto px-5 sm:px-8 flex flex-col gap-6 items-center font-mono text-[11px] tracking-wide text-muted">
-        <a href="#top" onClick={scrollToTop} className={`${styles.returnLink} focus-ring`}>
+        <a href="#top" data-analytics-click="nav_back-to-top" onClick={scrollToTop} className={`${styles.returnLink} focus-ring`}>
           <span className={styles.radar} aria-hidden="true">
             <ArrowUp size={17} className={styles.arrow} />
           </span>
           <span className={styles.label}>Back to top</span>
         </a>
-        <span>© 2026 Soham Kundu</span>
+        <div className="flex flex-wrap justify-center gap-x-4 gap-y-2">
+          <span>© 2026 Soham Kundu</span>
+          <button type="button" data-analytics-preferences="" aria-controls="analytics-consent" aria-expanded="false" hidden>
+            Analytics preferences
+          </button>
+        </div>
       </div>
     </footer>
   );

@@ -38,6 +38,7 @@ export function Nav() {
           {NAV_ITEMS.map((item) => (
             <button
               key={item.id}
+              data-analytics-click={`nav_${item.id}`}
               onClick={() => scrollTo(item.id)}
               className={`focus-ring ${styles.item}`}
             >
@@ -51,6 +52,7 @@ export function Nav() {
           onClick={() => setOpen((o) => !o)}
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
+          data-analytics-click={open ? "nav_menu_close" : "nav_menu_open"}
         >
           {open ? <X size={22} /> : <Menu size={22} />}
         </button>
@@ -61,6 +63,7 @@ export function Nav() {
           {NAV_ITEMS.map((item) => (
             <button
               key={item.id}
+              data-analytics-click={`nav_${item.id}`}
               onClick={() => scrollTo(item.id)}
               className={`focus-ring block ${styles.item} ${styles.mobileItem}`}
             >

@@ -26,6 +26,7 @@ export function Scrubber({ replay, cursor, onSeek }: {
     <input
       {...scrubProps(replay, cursor, onSeek)}
       aria-label="Scrub replay"
+      data-analytics-scrub=""
       className={`${styles.scrubber} focus-ring`}
       style={{ "--progress": `${positionInTimeline(replay, cursor)}%` } as React.CSSProperties}
     />
@@ -71,7 +72,10 @@ export function Timeline({ replay, cursor, active, onSelect, onSeek, onPause }: 
 
   function finishDrag(event: PointerEvent<HTMLElement>) {
     if (drag.current?.id !== event.pointerId) return;
-    if (drag.current.moved && event.type === "pointerup") seekAt(event.clientX);
+    if (drag.current.moved && event.type === "pointerup") {
+      seekAt(event.clientX);
+      document.dispatchEvent(new CustomEvent("portfolio-replay-action", { detail: "timeline_scrub" }));
+    }
     drag.current = null;
   }
 
@@ -132,6 +136,7 @@ export function Timeline({ replay, cursor, active, onSelect, onSeek, onPause }: 
                       aria-label={`${role.company}, ${role.position}, ${roleDates(role)}${role.scheduled ? ", scheduled" : ""}`}
                       aria-pressed={selected}
                       aria-controls={`replay-message-${role.id}`}
+                      data-analytics-click={`experience_${role.id}`}
                       onClick={() => onSelect(role)}
                     >
                       <span className={styles.barMeta}>
@@ -160,6 +165,7 @@ export function Timeline({ replay, cursor, active, onSelect, onSeek, onPause }: 
             className={`${styles.nowFlag} focus-ring`}
             style={{ left: `${now}%` }}
             aria-label={`Jump to NOW, ${dateLabel(replay.now)}`}
+            data-analytics-click="replay_jump_now"
             onClick={() => onSeek(replay.now)}
           >NOW</button>
           <div className={styles.playheadLine} style={{ left: `${playhead}%` }} aria-hidden="true" />
@@ -172,7 +178,7 @@ export function Timeline({ replay, cursor, active, onSelect, onSeek, onPause }: 
             onClick={onPause}
           >{dateLabel(cursor)}</button>
           <div className={styles.miniScrub} onPointerDown={(event) => startDrag(event, true)}>
-            <input {...scrubProps(replay, cursor, onSeek)} aria-label="Scrub the mini timeline" />
+            <input {...scrubProps(replay, cursor, onSeek)} aria-label="Scrub the mini timeline" data-analytics-scrub="" />
           </div>
         </div>
       </div>

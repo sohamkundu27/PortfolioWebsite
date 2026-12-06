@@ -4,13 +4,14 @@ interface CornerFrameProps {
   children: ReactNode;
   className?: string;
   active?: boolean;
+  "data-analytics-click"?: string;
   as?: "div" | "article" | "li";
 }
 
-export function CornerFrame({ children, className = "", active = false, as = "div" }: CornerFrameProps) {
+export function CornerFrame({ children, className = "", active = false, as = "div", "data-analytics-click": analyticsClick }: CornerFrameProps) {
   const Comp = as;
   return (
-    <Comp className={`corner-frame ${active ? "is-active" : ""} ${className}`}>
+    <Comp data-analytics-click={analyticsClick} className={`corner-frame ${active ? "is-active" : ""} ${className}`}>
       {children}
       <span className="corner-bl" aria-hidden="true" />
       <span className="corner-br" aria-hidden="true" />

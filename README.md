@@ -1,6 +1,6 @@
 # Soham Kundu Portfolio
 
-A modern, responsive portfolio website built with Next.js, TypeScript, and Tailwind CSS. Features server-side rendering (SSR), SEO optimization, and PostHog analytics integration.
+A modern, responsive portfolio website built with Next.js, TypeScript, and Tailwind CSS. Features server-side rendering (SSR), SEO optimization, and consent-based Microsoft Clarity analytics.
 
 ## 🚀 Features
 
@@ -8,7 +8,7 @@ A modern, responsive portfolio website built with Next.js, TypeScript, and Tailw
 - **TypeScript** for type safety
 - **Tailwind CSS** for styling
 - **Server-Side Rendering (SSR)** for better SEO
-- **PostHog Analytics** integration
+- **Microsoft Clarity** analytics after opt-in
 - **Responsive Design** for all devices
 - **SEO Optimized** with meta tags and Open Graph
 - **Smooth Scrolling** navigation
@@ -19,7 +19,7 @@ A modern, responsive portfolio website built with Next.js, TypeScript, and Tailw
 ```
 src/
 ├── app/
-│   ├── layout.tsx          # Root layout with PostHog provider
+│   ├── layout.tsx          # Root layout with consent-based analytics loader
 │   ├── page.tsx            # Main page component
 │   └── globals.css         # Global styles
 ├── components/
@@ -37,10 +37,8 @@ src/
 │   │   ├── PortfolioSection.tsx
 │   │   ├── Contact.tsx
 │   │   └── Footer.tsx
-│   ├── Portfolio.tsx       # Main portfolio component
-│   └── SectionTracker.tsx  # PostHog section tracking
+│   └── Portfolio.tsx       # Main portfolio component
 ├── hooks/
-│   └── usePostHog.ts      # PostHog tracking hook
 └── lib/
     └── utils.ts           # Utility functions
 ```
@@ -52,7 +50,7 @@ src/
 - **Styling**: Tailwind CSS
 - **UI Components**: Radix UI
 - **Icons**: Lucide React
-- **Analytics**: PostHog
+- **Analytics**: Microsoft Clarity
 - **Deployment**: Vercel
 
 ## 🚀 Getting Started
@@ -112,11 +110,25 @@ Update metadata in:
 
 ## 📊 Analytics
 
-PostHog analytics is integrated with:
+The homepage and slide viewer share the consent-gated bootstrap in
+`public/analytics/clarity.js`. It runs on `sohamkundu.dev` and
+`www.sohamkundu.dev`, so development and deployment previews do not pollute
+production reports. Clarity stays off until visitors opt in, and visitors can
+withdraw consent using the footer's **Analytics preferences**.
 
-- Resume download tracking
-- Section view tracking
-- Page view tracking
+Use Clarity's built-in Dashboard, Heatmaps, and Recordings for visitor and
+session metrics, sources, engagement, devices, geography, and click insights.
+In **Smart events**, look for `project_*`, `experience_*`, `social_*`,
+`nav_*`, `replay_*`, `timeline_scrub`, and `section_view_*`. A section view
+means the section was visible in the central viewport for at least one second,
+once per page load. Custom payloads are fixed action names or public content
+IDs; the integration does not use Clarity's Identify API.
+
+Before launch, enable **Consent Mode** in Clarity's Setup settings and review
+the project's **Masking** settings and team access. Verify a consenting test
+session from the live domain shows up in Recordings and Smart events, and
+confirm the email controls are masked. Review the site's analytics disclosure
+against your privacy requirements before publishing.
 
 ## 🚀 Deployment
 

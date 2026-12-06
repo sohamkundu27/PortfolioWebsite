@@ -129,6 +129,7 @@ export function PoseGraph({ replay, cursor, active, onSelect }: {
               style={{ left: `${points[index].x / WIDTH * 100}%`, top: `${points[index].y / HEIGHT * 100}%` }}
               aria-label={`Jump to ${role.company} node`}
               aria-pressed={active?.id === role.id}
+              data-analytics-click={`experience_${role.id}`}
               onClick={() => onSelect(role)}
             />
           ))}

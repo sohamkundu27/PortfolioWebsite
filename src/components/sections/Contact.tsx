@@ -18,6 +18,8 @@ export function Contact() {
         <div className="flex flex-wrap gap-4 font-mono text-sm">
           <button
             type="button"
+            data-analytics-click="social_email"
+            data-clarity-mask="true"
             onClick={() => {
               navigator.clipboard.writeText(person.email);
               setCopied(true);
@@ -31,6 +33,7 @@ export function Contact() {
             <span className="corner-br" aria-hidden="true" />
           </button>
           <a
+            data-analytics-click="social_github"
             href="https://github.com/sohamkundu27"
             target="_blank"
             rel="noopener noreferrer"
@@ -41,6 +44,7 @@ export function Contact() {
             <span className="corner-br" aria-hidden="true" />
           </a>
           <a
+            data-analytics-click="social_linkedin"
             href="https://www.linkedin.com/in/sohamkundu27/"
             target="_blank"
             rel="noopener noreferrer"

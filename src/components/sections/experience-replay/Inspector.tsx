@@ -94,6 +94,7 @@ export const Inspector = memo(function Inspector({ roles, active, reduceMotion, 
                 className={`${styles.mobileRole} focus-ring`}
                 aria-expanded={selected}
                 aria-controls={`replay-message-${role.id}`}
+                data-analytics-click={`experience_${role.id}`}
                 onClick={() => onSelect(role)}
               >
                 <RoleLogo role={role} />
