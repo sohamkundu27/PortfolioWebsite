@@ -53,37 +53,39 @@
     <button type="button" data-slide-step="-1" aria-label="Previous slide">←</button>
     <button type="button" data-slide-step="1" aria-label="Next slide">→</button>
   </nav>
-  <a href="/#projects">← Back to projects</a>
+  <a href="/#projects" data-analytics-click="slideshow_back_to_projects_header">← Back to projects</a>
 </header>
-<main>
+<main data-analytics-section="slideshow">
 __SLIDES__
 </main>
-<footer>
-  <a href="/#projects">← Back to projects</a>
+<footer data-analytics-section="footer">
+  <a href="/#projects" data-analytics-click="slideshow_back_to_projects_footer">← Back to projects</a>
   <button type="button" data-analytics-preferences aria-controls="analytics-consent" aria-expanded="false" hidden>Analytics preferences</button>
 </footer>
 <script>
   (() => {
     const slides = Array.from(document.querySelectorAll(".slide"));
-    function step(direction) {
+    function step(direction, control) {
       const margin = parseFloat(getComputedStyle(slides[0]).scrollMarginTop);
       const current = slides.findLastIndex((slide) => slide.getBoundingClientRect().top <= margin + 2);
       const index = Math.max(0, current);
       const next = Math.max(0, Math.min(slides.length - 1, index + direction));
       if (next !== index) {
+        const action = direction < 0 ? "previous" : "next";
+        document.dispatchEvent(new CustomEvent("portfolio-analytics-action", { detail: `slideshow_${control}_${action}` }));
         const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
         slides[next].scrollIntoView({ behavior: reduced ? "instant" : "smooth" });
       }
     }
     document.querySelectorAll("[data-slide-step]").forEach((button) => {
-      button.addEventListener("click", () => step(Number(button.dataset.slideStep)));
+      button.addEventListener("click", () => step(Number(button.dataset.slideStep), "arrow"));
     });
     document.addEventListener("keydown", (event) => {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
           event.target.closest("input, textarea, select, [contenteditable], #analytics-consent")) return;
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       event.preventDefault();
-      step(event.key === "ArrowLeft" ? -1 : 1);
+      step(event.key === "ArrowLeft" ? -1 : 1, "keyboard");
     });
   })();
 </script>

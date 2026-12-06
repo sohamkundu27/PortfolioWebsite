@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { analyticsKey } from "@/lib/analytics";
 import { projects } from "@/content/site";
 import { SectionLabel } from "@/components/ui/section-label";
 import { CornerFrame } from "@/components/ui/corner-frame";
@@ -63,7 +64,7 @@ function ProjectTile({ project }: { project: (typeof projects)[number] }) {
 
         <div className="mt-auto pt-2 flex flex-wrap gap-2">
           {project.links.map((link) => (
-            <LinkButton key={link.href} href={link.href} label={link.label} />
+            <LinkButton key={link.href} href={link.href} label={link.label} analyticsEvent={`project_${project.id}_link_${analyticsKey(link.label)}`} />
           ))}
         </div>
       </div>

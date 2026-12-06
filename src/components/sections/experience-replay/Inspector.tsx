@@ -1,6 +1,7 @@
 import { memo } from "react";
 import Image from "next/image";
 import { ChevronDown } from "lucide-react";
+import { analyticsKey } from "@/lib/analytics";
 import { LinkButton } from "@/components/ui/link-button";
 import { identifier, roleDates } from "./model";
 import type { ReplayRole } from "./model";
@@ -61,7 +62,7 @@ function Message({ role }: { role: ReplayRole }) {
           <dd>
             <ul className={styles.messageLinks}>
               {role.links.map((link) => (
-                <li key={link.href}><LinkButton href={link.href} label={link.label} /></li>
+                <li key={link.href}><LinkButton href={link.href} label={link.label} analyticsEvent={`experience_${role.id}_link_${analyticsKey(link.label)}`} /></li>
               ))}
             </ul>
           </dd>
@@ -94,7 +95,7 @@ export const Inspector = memo(function Inspector({ roles, active, reduceMotion, 
                 className={`${styles.mobileRole} focus-ring`}
                 aria-expanded={selected}
                 aria-controls={`replay-message-${role.id}`}
-                data-analytics-click={`experience_${role.id}`}
+                data-analytics-click={`experience_${role.id}_mobile_card`}
                 onClick={() => onSelect(role)}
               >
                 <RoleLogo role={role} />

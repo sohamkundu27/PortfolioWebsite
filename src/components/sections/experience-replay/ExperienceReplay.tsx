@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { Pause, Play, RotateCcw, SkipBack, SkipForward } from "lucide-react";
+import { trackInteraction } from "@/lib/analytics";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Inspector } from "./Inspector";
 import { PoseGraph } from "./PoseGraph";
@@ -51,20 +52,20 @@ export function ExperienceReplay({ initialNow }: { initialNow: number }) {
     const index = replay.roles.findLastIndex((role) => role.from <= cursorRef.current);
     const next = replay.roles[index + direction];
     if (next) {
-      document.dispatchEvent(new CustomEvent("portfolio-replay-action", { detail: direction < 0 ? "replay_previous" : "replay_next" }));
+      trackInteraction(direction < 0 ? "replay_previous" : "replay_next");
       selectRole(next);
     } else pause();
   }, [pause, replay.roles, selectRole]);
 
   const togglePlay = useCallback(() => {
     if (playing) {
-      document.dispatchEvent(new CustomEvent("portfolio-replay-action", { detail: "replay_pause" }));
+      trackInteraction("replay_pause");
       pause();
       return;
     }
     if (replay.beats.length < 2) return;
     const restarting = cursorRef.current >= replay.now;
-    document.dispatchEvent(new CustomEvent("portfolio-replay-action", { detail: restarting ? "replay_restart" : "replay_play" }));
+    trackInteraction(restarting ? "replay_restart" : "replay_play");
     if (restarting) {
       playbackTime.current = null;
       moveCursor(replay.beats[0]);
@@ -192,7 +193,7 @@ export function ExperienceReplay({ initialNow }: { initialNow: number }) {
             <div className={styles.readout}>
               <span className={styles.readoutDate} data-date={dateLabel(cursor)} data-at-now={atNow}>{readout}</span>
               <span>{active?.topic ?? "—"}</span>
-              <button type="button" className={`${styles.mobileNow} focus-ring`} aria-label="Jump to NOW" data-analytics-click="replay_jump_now" onClick={() => seek(replay.now)}>NOW</button>
+              <button type="button" className={`${styles.mobileNow} focus-ring`} aria-label="Jump to NOW" data-analytics-click="replay_jump_now_transport" onClick={() => seek(replay.now)}>NOW</button>
             </div>
           </div>
 

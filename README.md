@@ -118,11 +118,9 @@ withdraw consent using the footer's **Analytics preferences**.
 
 Use Clarity's built-in Dashboard, Heatmaps, and Recordings for visitor and
 session metrics, sources, engagement, devices, geography, and click insights.
-In **Smart events**, look for `project_*`, `experience_*`, `social_*`,
-`nav_*`, `replay_*`, `timeline_scrub`, and `section_view_*`. A section view
-means the section was visible in the central viewport for at least one second,
-once per page load. Custom payloads are fixed action names or public content
-IDs; the integration does not use Clarity's Identify API.
+For custom interactions and scroll thresholds, see the [Clarity event inventory](docs/clarity-events.md).
+Custom payloads are fixed action names or public content IDs, and the
+integration does not use Clarity's Identify API.
 
 Before launch, enable **Consent Mode** in Clarity's Setup settings and review
 the project's **Masking** settings and team access. Verify a consenting test

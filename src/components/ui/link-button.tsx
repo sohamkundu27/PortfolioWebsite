@@ -22,11 +22,12 @@ function iconFor(url: URL) {
   return Globe;
 }
 
-export function LinkButton({ href, label, iconOnly = false, tabIndex }: {
+export function LinkButton({ href, label, iconOnly = false, tabIndex, analyticsEvent }: {
   href: string;
   label: string;
   iconOnly?: boolean;
   tabIndex?: number;
+  analyticsEvent?: string;
 }) {
   const url = new URL(href, siteUrl);
   const Icon = iconFor(url);
@@ -40,7 +41,7 @@ export function LinkButton({ href, label, iconOnly = false, tabIndex }: {
     return (
       <button
         type="button"
-        data-analytics-click="social_email"
+        data-analytics-click={analyticsEvent ?? "social_email"}
         data-clarity-mask="true"
         tabIndex={tabIndex}
         onClick={() => {
@@ -62,7 +63,7 @@ export function LinkButton({ href, label, iconOnly = false, tabIndex }: {
   return (
     <a
       href={href}
-      data-analytics-click={analyticsClick}
+      data-analytics-click={analyticsEvent ?? analyticsClick}
       target={newTab ? "_blank" : undefined}
       rel={newTab ? "noopener noreferrer" : undefined}
       tabIndex={tabIndex}

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import type { AwardItem } from "@/content/site";
+import { trackInteraction } from "@/lib/analytics";
 import { LinkButton } from "@/components/ui/link-button";
 import styles from "./awards-board.module.css";
 
@@ -99,7 +100,7 @@ function BackFace({ award, flipped }: { award: AwardItem; flipped: boolean }) {
       {award.project && <span className={styles.project}>{award.project.toUpperCase()}</span>}
       {award.link && (
         <div>
-          <LinkButton href={award.link} label="View" tabIndex={flipped ? undefined : -1} />
+          <LinkButton href={award.link} label="View" analyticsEvent={`award_${award.id}_link`} tabIndex={flipped ? undefined : -1} />
         </div>
       )}
     </div>
@@ -269,6 +270,7 @@ export function AwardsBoard({ awards }: { awards: AwardItem[] }) {
         m.dragging = false;
         card.dataset.dragging = "false";
         card.releasePointerCapture(e.pointerId);
+        if (e.type === "pointerup" && m.dragMoved) trackInteraction(`award_${card.dataset.awardId}_drag`);
       }
 
       function onPointerEnter() {
@@ -287,6 +289,7 @@ export function AwardsBoard({ awards }: { awards: AwardItem[] }) {
           return;
         }
         const id = card.dataset.awardId!;
+        trackInteraction(`award_${id}_flip`);
         setFlippedId((prev) => (prev === id ? null : id));
       }
 
@@ -374,7 +377,10 @@ export function AwardsBoard({ awards }: { awards: AwardItem[] }) {
                 className={styles.flipControl}
                 aria-pressed={flippedId === award.id}
                 aria-label={`${award.event}, ${award.place}${flippedId === award.id ? ", showing details" : ""}`}
-                onClick={() => setFlippedId((prev) => (prev === award.id ? null : award.id))}
+                onClick={() => {
+                  trackInteraction(`award_${award.id}_flip`);
+                  setFlippedId((prev) => (prev === award.id ? null : award.id));
+                }}
               />
               <div className={styles.flip}>
                 <FrontFace award={award} flipped={flippedId === award.id} />

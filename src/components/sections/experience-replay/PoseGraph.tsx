@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { trackInteraction } from "@/lib/analytics";
 import { PanelHeader } from "./Inspector";
 import { segmentAt } from "./model";
 import type { Replay, ReplayRole } from "./model";
@@ -63,6 +64,13 @@ export function PoseGraph({ replay, cursor, active, onSelect }: {
     ? markerAt(points, segmentAt(replay.roles.map((role) => role.from), cursor))
     : { ...points[0], angle: 0 };
   const edge = hoveredEdge === null ? undefined : replay.edges[hoveredEdge];
+  const edgeEvent = edge ? `experience_shared_edge_${edge.left.id}_to_${edge.right.id}` : undefined;
+
+  useEffect(() => {
+    if (!edgeEvent) return;
+    const timer = window.setTimeout(() => trackInteraction(edgeEvent), 400);
+    return () => window.clearTimeout(timer);
+  }, [edgeEvent]);
 
   return (
     <div className={`corner-frame ${styles.panel} ${styles.graph}`}>
@@ -129,7 +137,7 @@ export function PoseGraph({ replay, cursor, active, onSelect }: {
               style={{ left: `${points[index].x / WIDTH * 100}%`, top: `${points[index].y / HEIGHT * 100}%` }}
               aria-label={`Jump to ${role.company} node`}
               aria-pressed={active?.id === role.id}
-              data-analytics-click={`experience_${role.id}`}
+              data-analytics-click={`experience_${role.id}_pose_graph`}
               onClick={() => onSelect(role)}
             />
           ))}
@@ -138,7 +146,7 @@ export function PoseGraph({ replay, cursor, active, onSelect }: {
             <span>{edge.tags.join(" · ")}</span>
           </div>}
         </div>
-        <details className={styles.edgeList}>
+        <details className={styles.edgeList} data-analytics-disclosure="experience_shared_tags">
           <summary className="focus-ring"><span aria-hidden="true" />View shared tags</summary>
           <ul>{replay.edges.map(({ left, right, tags }) => (
             <li key={`${left.id}-${right.id}`}><strong>{left.company} ↔ {right.company}</strong> · {tags.join(", ")}</li>
