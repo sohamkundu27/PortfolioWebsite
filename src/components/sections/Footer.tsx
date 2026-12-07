@@ -2,6 +2,7 @@
 
 import { ArrowUp } from "lucide-react";
 import { useEffect, useRef } from "react";
+import { analyticsClick } from "@/lib/analytics";
 import { DecryptText } from "@/components/ui/decrypt-text";
 import { Monogram } from "./BrandMark";
 import styles from "./footer.module.css";
@@ -48,7 +49,7 @@ export function Footer() {
     <footer data-analytics-section="footer" className="relative border-t border-hairline pb-20 pt-8 min-[672px]:pb-8">
       <Monogram className={styles.monogram} />
       <div className="max-w-content mx-auto px-5 sm:px-8 flex flex-col gap-6 items-center font-mono text-[11px] tracking-wide text-muted">
-        <a href="#top" data-analytics-click="nav_back-to-top" onClick={scrollToTop} className={`${styles.returnLink} focus-ring`}>
+        <a href="#top" data-analytics-click={analyticsClick("footer.back-to-top", "Back to top", "link", "footer", "navigate")} onClick={scrollToTop} className={`${styles.returnLink} focus-ring`}>
           <span className={styles.radar} aria-hidden="true">
             <ArrowUp size={17} className={styles.arrow} />
           </span>
@@ -58,7 +59,7 @@ export function Footer() {
           <DecryptText as="span" text="© 2026 Soham Kundu" id="footer-copyright" />
           <details className="max-w-sm" data-analytics-privacy="" hidden>
             <summary className="cursor-pointer underline underline-offset-4">Privacy</summary>
-            <p className="mt-2">When enabled, PostHog measures visits and interactions without analytics cookies or recordings. It estimates daily visitors using network and browser information, and receives country-level location. <a href="https://posthog.com/privacy" data-analytics-click="analytics_posthog_privacy_statement" className="underline">PostHog privacy policy</a>.</p>
+            <p className="mt-2">When enabled, PostHog measures visits and interactions without analytics cookies or recordings. It estimates daily visitors using network and browser information, and receives country-level location. <a href="https://posthog.com/privacy" data-analytics-click={analyticsClick("footer.posthog-privacy", "PostHog privacy policy", "link", "footer", "open_link")} className="underline">PostHog privacy policy</a>.</p>
             <button type="button" data-analytics-choice="" className="mt-2 min-h-11 underline underline-offset-4" hidden />
           </details>
         </div>

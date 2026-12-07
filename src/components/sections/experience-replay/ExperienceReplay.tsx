@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { Pause, Play, RotateCcw, SkipBack, SkipForward } from "lucide-react";
-import { trackInteraction } from "@/lib/analytics";
+import { analyticsClick, analyticsElement, contentProperties, trackInteraction, trackReplayCompletion } from "@/lib/analytics";
 import { watchMediaQuery, watchViewport } from "@/lib/animation-lifecycle";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Inspector } from "./Inspector";
@@ -57,30 +57,33 @@ export function ExperienceReplay({ initialNow }: { initialNow: number }) {
 
   const selectRole = useCallback((role: ReplayRole) => seek(role.from), [seek]);
 
-  const step = useCallback((direction: -1 | 1) => {
+  const step = useCallback((direction: -1 | 1, method: "click" | "shortcut" = "click") => {
     const index = roleIndexAtCursor(replay.roles, cursorRef.current);
     const next = replay.roles[index + direction];
-    if (next) {
-      trackInteraction(direction < 0 ? "replay_previous" : "replay_next");
-      selectRole(next);
-    } else pause();
+    const action = direction < 0 ? "previous" : "next";
+    trackInteraction(analyticsElement(
+      `replay.${action}`, direction < 0 ? "Previous role" : "Next role", "button", "mission_replay", action,
+      { changed: Boolean(next), ...(next ? contentProperties("experience", next.id, next.company) : {}) },
+    ), method);
+    if (next) selectRole(next);
+    else pause();
   }, [pause, replay.roles, selectRole]);
 
-  const togglePlay = useCallback(() => {
+  const togglePlay = useCallback((method: "click" | "shortcut" = "click") => {
+    const restarting = cursorRef.current >= replay.now;
+    trackInteraction(analyticsElement("replay.playback", "Play / pause replay", "button", "mission_replay",
+      playing ? "pause" : restarting ? "restart" : "play", { playback_speed: speed }), method);
     if (playing) {
-      trackInteraction("replay_pause");
       pause();
       return;
     }
     if (replay.beats.length < 2) return;
-    const restarting = cursorRef.current >= replay.now;
-    trackInteraction(restarting ? "replay_restart" : "replay_play");
     if (restarting) {
       playbackTime.current = null;
       moveCursor(replay.beats[0]);
     }
     setPlaying(true);
-  }, [moveCursor, pause, playing, replay.beats, replay.now]);
+  }, [moveCursor, pause, playing, replay.beats, replay.now, speed]);
 
   useEffect(() => {
     function refreshDate() {
@@ -125,6 +128,7 @@ export function ExperienceReplay({ initialNow }: { initialNow: number }) {
       const { cursor: date, done } = samplePlayback(beats, position.elapsed);
       if (date !== cursorRef.current) moveCursor(date);
       if (done) {
+        trackReplayCompletion(speed);
         setPlaying(false);
         return;
       }
@@ -149,10 +153,10 @@ export function ExperienceReplay({ initialNow }: { initialNow: number }) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
-      step(event.key === "ArrowLeft" ? -1 : 1);
+      step(event.key === "ArrowLeft" ? -1 : 1, "shortcut");
     } else if (event.key === " ") {
       event.preventDefault();
-      togglePlay();
+      togglePlay("shortcut");
     }
   }, [step, togglePlay]);
 
@@ -193,7 +197,7 @@ export function ExperienceReplay({ initialNow }: { initialNow: number }) {
               <button type="button" className="focus-ring" aria-label="Previous role" onClick={() => step(-1)} disabled={!active || active.ordinal === 0}>
                 <SkipBack size={15} aria-hidden="true" />
               </button>
-              <button type="button" className={`${styles.play} focus-ring`} aria-label={playing ? "Pause replay" : atNow ? "Replay from start" : "Play replay"} onClick={togglePlay}>
+              <button type="button" className={`${styles.play} focus-ring`} aria-label={playing ? "Pause replay" : atNow ? "Replay from start" : "Play replay"} onClick={() => togglePlay()}>
                 {playing ? <Pause size={16} aria-hidden="true" /> : atNow ? <RotateCcw size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
               </button>
               <button type="button" className="focus-ring" aria-label="Next role" onClick={() => step(1)} disabled={active?.ordinal === replay.roles.length - 1}>
@@ -202,7 +206,7 @@ export function ExperienceReplay({ initialNow }: { initialNow: number }) {
             </div>
             <div className={styles.speeds} role="group" aria-label="Playback speed">
               {SPEEDS.map((value) => (
-                <button type="button" key={value} data-analytics-click={`replay_speed_${value}`} className="focus-ring" aria-pressed={speed === value} onClick={() => setSpeed(value)}>{value}×</button>
+                <button type="button" key={value} data-analytics-click={analyticsClick(`replay.speed.${value}`, `Playback speed ${value}×`, "button", "mission_replay", "speed", { playback_speed: value })} className="focus-ring" aria-pressed={speed === value} onClick={() => setSpeed(value)}>{value}×</button>
               ))}
             </div>
             <Scrubber replay={replay} cursor={cursor} onSeek={seek} />

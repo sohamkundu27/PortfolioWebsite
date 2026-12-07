@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ArrowUpRight, Check, FileText, Github, Globe, Linkedin, Mail, Play, Presentation } from "lucide-react";
-import { siteUrl, socialLinks } from "@/content/site";
+import { siteUrl } from "@/content/site";
 import styles from "./link-button.module.css";
 
 const COPIED_MS = 1800;
@@ -22,17 +22,15 @@ function iconFor(url: URL) {
   return Globe;
 }
 
-export function LinkButton({ href, label, iconOnly = false, tabIndex, analyticsEvent }: {
+export function LinkButton({ href, label, iconOnly = false, tabIndex, analyticsClick }: {
   href: string;
   label: string;
   iconOnly?: boolean;
   tabIndex?: number;
-  analyticsEvent?: string;
+  analyticsClick?: string;
 }) {
   const url = new URL(href, siteUrl);
   const Icon = iconFor(url);
-  const profile = socialLinks.find((link) => link.href === href)?.label;
-  const analyticsClick = profile === "GitHub" ? "social_github" : profile === "LinkedIn" ? "social_linkedin" : undefined;
   const newTab = url.protocol === "https:" || url.protocol === "http:";
   const [copied, setCopied] = useState(false);
 
@@ -41,7 +39,7 @@ export function LinkButton({ href, label, iconOnly = false, tabIndex, analyticsE
     return (
       <button
         type="button"
-        data-analytics-click={analyticsEvent ?? "social_email"}
+        data-analytics-click={analyticsClick}
         tabIndex={tabIndex}
         onClick={() => {
           navigator.clipboard.writeText(email);
@@ -62,7 +60,7 @@ export function LinkButton({ href, label, iconOnly = false, tabIndex, analyticsE
   return (
     <a
       href={href}
-      data-analytics-click={analyticsEvent ?? analyticsClick}
+      data-analytics-click={analyticsClick}
       target={newTab ? "_blank" : undefined}
       rel={newTab ? "noopener noreferrer" : undefined}
       tabIndex={tabIndex}

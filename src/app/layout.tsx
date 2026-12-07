@@ -96,7 +96,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <div className="grain-overlay" aria-hidden="true" />
         <div className="vignette-overlay" aria-hidden="true" />
         {children}
-        <Script src="/analytics/portfolio.js" strategy="lazyOnload" />
+        <Script src="/analytics/portfolio.js" strategy="afterInteractive" />
       </body>
     </html>
   );

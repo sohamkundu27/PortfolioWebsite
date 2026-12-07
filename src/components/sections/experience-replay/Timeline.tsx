@@ -1,4 +1,4 @@
-import { trackInteraction } from "@/lib/analytics";
+import { analyticsClick, analyticsElement, contentProperties, trackInteraction } from "@/lib/analytics";
 import { useRef } from "react";
 import type { PointerEvent } from "react";
 import { DecryptText } from "@/components/ui/decrypt-text";
@@ -28,7 +28,8 @@ export function Scrubber({ replay, cursor, onSeek }: {
     <input
       {...scrubProps(replay, cursor, onSeek)}
       aria-label="Scrub replay"
-      data-analytics-scrub="replay_scrubber"
+      data-analytics-scrub={analyticsClick("replay.scrubber", "Scrub replay", "range", "mission_replay", "scrub")}
+      data-analytics-now={replay.now}
       className={`${styles.scrubber} focus-ring`}
       style={{ "--progress": `${positionInTimeline(replay, cursor)}%` } as React.CSSProperties}
     />
@@ -53,7 +54,9 @@ export function Timeline({ replay, cursor, active, onSelect, onSeek, onPause }: 
     if (!plot.current) return;
     const box = plot.current.getBoundingClientRect();
     const ratio = Math.max(0, Math.min(1, (clientX - box.left) / box.width));
-    onSeek(replay.min + ratio * (replay.max - replay.min));
+    const date = replay.min + ratio * (replay.max - replay.min);
+    onSeek(date);
+    return Math.floor(date) === Math.floor(replay.now);
   }
 
   function startDrag(event: PointerEvent<HTMLElement>, immediate: boolean) {
@@ -76,10 +79,13 @@ export function Timeline({ replay, cursor, active, onSelect, onSeek, onPause }: 
     if (drag.current?.id !== event.pointerId) return;
     if (event.type === "pointerup") {
       if (drag.current.moved) {
-        seekAt(event.clientX);
-        trackInteraction(drag.current.mini ? "timeline_mini_scrub" : "timeline_playhead_drag");
+        const reached_now = seekAt(event.clientX) ?? false;
+        trackInteraction(drag.current.mini
+          ? analyticsElement("replay.timeline.mini-scrubber", "Scrub mini timeline", "range", "mission_replay", "scrub", { reached_now })
+          : analyticsElement("replay.timeline.playhead", "Timeline playhead", "button", "mission_replay", "scrub", { reached_now }),
+        "gesture");
       } else {
-        trackInteraction("timeline_playhead_pause");
+        trackInteraction(analyticsElement("replay.timeline.playhead", "Timeline playhead", "button", "mission_replay", "pause"));
       }
     }
     drag.current = null;
@@ -142,7 +148,8 @@ export function Timeline({ replay, cursor, active, onSelect, onSeek, onPause }: 
                       aria-label={`${role.company}, ${role.position}, ${roleDates(role)}${role.scheduled ? ", scheduled" : ""}`}
                       aria-pressed={selected}
                       aria-controls={`replay-message-${role.id}`}
-                      data-analytics-click={`experience_${role.id}_timeline`}
+                      data-analytics-click={analyticsClick(`experience.timeline.${role.id}`, `${role.company} timeline entry`, "button", "experience", "select",
+                        contentProperties("experience", role.id, role.company))}
                       onClick={() => onSelect(role)}
                     >
                       <span className={styles.barMeta}>
@@ -174,12 +181,12 @@ export function Timeline({ replay, cursor, active, onSelect, onSeek, onPause }: 
             aria-label={`Playhead at ${dateLabel(cursor)}. Drag to scrub or use the arrow keys.`}
             onPointerDown={(event) => startDrag(event, false)}
             onClick={(event) => {
-              if (event.detail === 0) trackInteraction("timeline_playhead_pause");
+              if (event.detail === 0) trackInteraction(analyticsElement("replay.timeline.playhead", "Timeline playhead", "button", "mission_replay", "pause"));
               onPause();
             }}
           >{dateLabel(cursor)}</button>
           <div className={styles.miniScrub} onPointerDown={(event) => startDrag(event, true)}>
-            <input {...scrubProps(replay, cursor, onSeek)} aria-label="Scrub the mini timeline" data-analytics-scrub="timeline_mini_scrub" />
+            <input {...scrubProps(replay, cursor, onSeek)} aria-label="Scrub the mini timeline" data-analytics-keyboard-scrub={analyticsClick("replay.timeline.mini-scrubber", "Scrub mini timeline", "range", "mission_replay", "scrub")} data-analytics-now={replay.now} />
           </div>
         </div>
       </div>

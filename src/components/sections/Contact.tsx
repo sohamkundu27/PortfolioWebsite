@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, Github, Linkedin, Mail } from "lucide-react";
+import { analyticsClick } from "@/lib/analytics";
 import { person } from "@/content/site";
 import { SectionLabel } from "@/components/ui/section-label";
 
@@ -21,7 +22,7 @@ export function Contact() {
           <div className="flex justify-center">
             <button
               type="button"
-              data-analytics-click="contact_email"
+              data-analytics-click={analyticsClick("contact.copy-email", "Copy email", "button", "contact", "copy_email")}
               onClick={() => {
                 navigator.clipboard.writeText(person.email);
                 setCopied(true);
@@ -37,7 +38,7 @@ export function Contact() {
           </div>
           <div className="flex flex-wrap justify-center gap-4">
             <a
-              data-analytics-click="contact_github"
+              data-analytics-click={analyticsClick("contact.github", "GitHub", "link", "contact", "open_link")}
               href="https://github.com/sohamkundu27"
               target="_blank"
               rel="noopener noreferrer"
@@ -48,7 +49,7 @@ export function Contact() {
               <span className="corner-br" aria-hidden="true" />
             </a>
             <a
-              data-analytics-click="contact_linkedin"
+              data-analytics-click={analyticsClick("contact.linkedin", "LinkedIn", "link", "contact", "open_link")}
               href="https://www.linkedin.com/in/sohamkundu27/"
               target="_blank"
               rel="noopener noreferrer"

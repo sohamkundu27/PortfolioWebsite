@@ -1,175 +1,318 @@
 (() => {
   if (!["sohamkundu.dev", "www.sohamkundu.dev"].includes(location.hostname)) return;
-  if (navigator.globalPrivacyControl === true || window.__portfolioAnalyticsInit) return;
+  if (window.__portfolioAnalyticsInit) return;
   window.__portfolioAnalyticsInit = true;
-  // The privacy disclosure/opt-out control is an optional enhancement: if a
-  // document embeds one, wire it up below. If not, measurement still runs,
-  // gated the same way, just without a visible toggle.
-  const privacy = document.querySelector("[data-analytics-privacy]");
-  const choiceButton = privacy?.querySelector("[data-analytics-choice]");
 
   const storageKey = "portfolio.posthog.preference.v1";
+  const privacy = document.querySelector("[data-analytics-privacy]");
+  const choiceButton = privacy?.querySelector("[data-analytics-choice]");
+  const presentation = document.querySelector("[data-analytics-section=presentation]");
+  const presentationId = "drone-range-ekf";
+  const pagePath = presentation ? "/presentations/drone-range-ekf/index.html" : location.pathname === "/" ? "/" : "/other";
+  const pending = [];
+  const transport = { transport: "sendBeacon", send_instantly: true };
   let choice;
   try { choice = localStorage.getItem(storageKey); } catch { /* Storage can be blocked. */ }
   let config;
+  let instance;
   let started = false;
-  let sdkReady = false;
-  let sdkFailed = false;
-  const pendingEvents = [];
-
-  const allowed = () => Boolean(config) && navigator.globalPrivacyControl !== true &&
-    choice !== "denied" && (choice === "granted" || !config.requireConsent);
-
-  const lastScrub = new Map();
-  const inspectedEdges = new Set();
-  const depthThresholds = [10, 25, 50, 75, 90, 100];
-  let nextDepth = 0;
-  let depthTimer;
-  let peakScrollTop = 0;
-  let observer;
-  let footerObserver;
-  const pendingSections = new Map();
-  const visibleSections = new Set();
-  let foregroundMs = 0;
+  let failed = false;
+  let pageId;
+  let startedAt;
+  let ended = false;
   let visibleSince;
-  const send = (eventName) => {
-    if (!allowed() || sdkFailed) return;
-    if (sdkReady) window.posthog.capture(eventName);
-    else if (pendingEvents.length < 32) pendingEvents.push(eventName);
-  };
-  // Use static action names and portfolio content IDs. Never emit DOM text or URLs.
-  const trackedClick = /^(?:nav_(?:experience|projects|awards|contact|back-to-top|menu_open|menu_close)|(?:contact|social)_(?:github|linkedin|email)|replay_(?:speed_[124]|jump_now_(?:transport|timeline))|(?:project|experience)_[a-z0-9_-]+|award_[a-z0-9-]+_link(?:_[a-z0-9_]+)?|slideshow_back_to_projects_(?:header|footer)|analytics_posthog_privacy_statement)$/;
-  const trackedAction = /^(?:replay_(?:play|pause|restart|previous|next)|timeline_playhead_pause|award_[a-z0-9-]+_flip|slideshow_(?:arrow|keyboard)_(?:previous|next))$/;
-  const scrubEvents = new Set(["replay_scrubber", "timeline_mini_scrub", "timeline_playhead_drag"]);
+  let foregroundMs = 0;
+  let engagedMs = 0;
+  let activeSince;
+  let activeUntil = 0;
+
+  const gpc = () => navigator.globalPrivacyControl === true;
+  const allowed = () => Boolean(config) && !gpc() && choice !== "denied" &&
+    (choice === "granted" || !config.requireConsent);
+
+  function send(event, properties) {
+    if (failed || !allowed()) return;
+    if (instance) instance.capture(event, properties, transport);
+    else if (pending.length < 128) pending.push([event, properties]);
+  }
+
+  const sdkFields = new Set([
+    "token", "distinct_id", "$cookieless_mode", "$process_person_profile", "$geoip_disable",
+    "$lib", "$lib_version", "$browser", "$device_type", "$os",
+  ]);
+  const eventFields = new Set([
+    "section", "action", "element_id", "element_name", "element_type", "interaction_kind", "input_method",
+    "project_id", "project_name", "award_id", "award_name", "experience_id", "experience_name",
+    "closed_award_id", "collapsed_experience_id", "destination", "destination_type", "menu_closed",
+    "presentation_id", "slide_number", "from_slide", "furthest_slide_reached", "total_slides", "changed",
+    "playback_speed", "reached_now", "direction", "depth_percent", "engaged_seconds", "foreground_seconds",
+    "duration_seconds",
+  ]);
+  const portfolioEvents = new Set([
+    "$pageview", "$pageleave", "portfolio_interaction", "section_view", "scroll_depth",
+    "project_view", "project_engagement", "experience_view", "mission_replay_completed",
+    "presentation_opened", "presentation_slide_viewed", "presentation_completed",
+  ]);
+
+  function beforeSend(event) {
+    if (!allowed() || !event || !portfolioEvents.has(event.event)) return null;
+    const raw = event.properties ?? {};
+    const properties = {};
+    for (const [key, value] of Object.entries(raw)) {
+      if (sdkFields.has(key) || eventFields.has(key)) properties[key] = value;
+    }
+    // The SDK uses this sentinel in cookieless mode. Never forward a browser-generated identity.
+    properties.distinct_id = "$posthog_cookieless";
+    properties.$cookieless_mode = true;
+    properties.$process_person_profile = false;
+    properties.page_path = pagePath;
+    properties.page_id = pageId;
+    properties.$current_url = location.origin + pagePath;
+    properties.$pathname = pagePath;
+    properties.$host = location.hostname;
+    properties.device_type = raw.$device_type ?? "Unknown";
+    properties.browser = raw.$browser ?? "Unknown";
+    try {
+      const referrer = new URL(document.referrer);
+      if (["http:", "https:"].includes(referrer.protocol)) {
+        properties.$referrer = referrer.origin;
+        properties.$referring_domain = referrer.hostname;
+      }
+    } catch { /* Direct visit. */ }
+    properties.$referrer ??= "$direct";
+    properties.$referring_domain ??= "$direct";
+    if (config.country) properties.portfolio_country = config.country;
+    if (config.region) properties.portfolio_region = config.region;
+    return { ...event, properties };
+  }
+
+  function readMetadata(value) {
+    if (typeof value !== "string") return null;
+    try { return JSON.parse(value); } catch { return null; }
+  }
+
+  function foregroundTime(now = performance.now()) {
+    return foregroundMs + (visibleSince === undefined ? 0 : now - visibleSince);
+  }
+
+  function engagedTime(now) {
+    return engagedMs + (activeSince === undefined ? 0 : Math.max(0, Math.min(now, activeUntil) - activeSince));
+  }
+
+  function markActive() {
+    if (!started || document.hidden) return;
+    const now = performance.now();
+    if (activeSince === undefined || now > activeUntil) {
+      engagedMs = engagedTime(now);
+      activeSince = now;
+    }
+    activeUntil = now + 30_000;
+  }
+
+  const openProjects = new Map();
+  function finishProject(id, opened) {
+    if (!opened) return;
+    openProjects.delete(id);
+    send("project_engagement", {
+      section: "projects", project_id: id, project_name: opened.name,
+      foreground_seconds: Math.round((foregroundTime() - opened.at) / 1000),
+    });
+  }
+
+  function interaction(properties) {
+    if (!properties?.element_id) return;
+    if (!config) {
+      // The jurisdiction gate is still pending. A later explicit opt-in never replays pre-consent actions.
+      if (choice !== "denied" && !gpc() && earlyInteractions.length < 32) earlyInteractions.push(properties);
+      return;
+    }
+    if (!allowed()) return;
+    send("portfolio_interaction", properties);
+    if (properties.element_type !== "card" || properties.section !== "projects") return;
+    if (properties.action === "open") {
+      openProjects.set(properties.project_id, { name: properties.project_name, at: foregroundTime() });
+    } else if (properties.action === "close") {
+      finishProject(properties.project_id, openProjects.get(properties.project_id));
+    }
+  }
+
+  const earlyInteractions = [];
 
   function onClick(event) {
     if (!(event.target instanceof Element)) return;
     const link = event.target.closest("a[href]");
     if (event.type === "auxclick" && (event.button !== 1 || !link)) return;
-    // Keep resume links out of custom tracking, including inside a tracked card.
     if (link && /resume|résumé|(?:^|[\/_.-])cv(?:[\/_.-]|$)/i.test(link.pathname)) return;
-    const control = event.target.closest("[data-analytics-click]");
     if (event.target.closest(":disabled, [aria-disabled='true']")) return;
-    const name = control?.getAttribute("data-analytics-click");
-    if (name && trackedClick.test(name)) send(name);
+    const control = event.target.closest("[data-analytics-click]");
+    const summary = event.target.closest("summary");
+    const properties = readMetadata(control?.dataset.analyticsClick);
+    if (!properties && summary?.parentElement?.hasAttribute("data-analytics-privacy")) {
+      interaction({
+        element_id: presentation ? "presentation.privacy" : "footer.privacy",
+        element_name: "Privacy preferences", element_type: "disclosure",
+        section: presentation ? "presentation" : "footer", action: summary.parentElement.open ? "close" : "open",
+        interaction_kind: "click", input_method: event.detail === 0 ? "keyboard" : "pointer",
+      });
+      return;
+    }
+    if (!properties) return;
+    if (link) {
+      const external = link.origin !== location.origin;
+      if (link.protocol === "mailto:") {
+        properties.destination = "email";
+        properties.destination_type = "email";
+      } else if (["https:", "http:"].includes(link.protocol)) {
+        // Hrefs on registered controls come from site content. Omit query strings and external fragments.
+        properties.destination = external ? link.origin + link.pathname : link.pathname + link.hash;
+        properties.destination_type = external ? "external" : "internal";
+      }
+    } else if (properties.action === "copy_email") {
+      properties.destination = "email";
+      properties.destination_type = "email";
+    }
+    interaction({ ...properties, interaction_kind: "click", input_method: event.detail === 0 ? "keyboard" : "pointer" });
   }
 
-  function recordScrub(name) {
-    const now = performance.now();
-    if (now - (lastScrub.get(name) ?? -Infinity) < 750) return;
-    lastScrub.set(name, now);
-    send(name);
-  }
+  const rangeKeys = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"]);
+  let keyboardRange;
+  document.addEventListener("keydown", (event) => {
+    if (rangeKeys.has(event.key) && event.target instanceof HTMLInputElement && event.target.type === "range") {
+      keyboardRange = event.target;
+    }
+  }, { capture: true, passive: true });
+  document.addEventListener("pointerdown", () => { keyboardRange = undefined; }, { capture: true, passive: true });
 
-  function onChange(event) {
+  document.addEventListener("change", (event) => {
     if (!(event.target instanceof HTMLInputElement)) return;
-    const name = event.target.getAttribute("data-analytics-scrub");
-    if (scrubEvents.has(name)) recordScrub(name);
-  }
+    const { analyticsScrub, analyticsKeyboardScrub, analyticsNow } = event.target.dataset;
+    const keyboard = keyboardRange === event.target;
+    const properties = readMetadata(analyticsScrub ?? (keyboard ? analyticsKeyboardScrub : undefined));
+    if (properties) interaction({
+      ...properties, interaction_kind: "gesture", input_method: keyboard ? "keyboard" : "pointer",
+      reached_now: Math.floor(event.target.valueAsNumber) === Math.floor(Number(analyticsNow)),
+    });
+  }, { capture: true, passive: true });
 
-  function onInteraction(event) {
-    const name = event.detail;
-    if (scrubEvents.has(name)) recordScrub(name);
-    else if (typeof name === "string" && trackedAction.test(name)) send(name);
-    else if (typeof name === "string" && /^experience_shared_edge_[a-z0-9-]+_to_[a-z0-9-]+$/.test(name) && !inspectedEdges.has(name)) {
-      inspectedEdges.add(name);
-      send(name);
+  document.addEventListener("click", onClick, { capture: true, passive: true });
+  document.addEventListener("auxclick", onClick, { capture: true, passive: true });
+  document.addEventListener("portfolio-analytics-action", (event) => interaction(event.detail));
+  document.addEventListener("portfolio-analytics-replay-complete", (event) => {
+    send("mission_replay_completed", { section: "mission_replay", playback_speed: event.detail });
+  });
+
+  function observeOnce(nodes, rootMargin, dwell, record) {
+    if (!nodes.length || !("IntersectionObserver" in window)) return;
+    const visible = new Map();
+    function schedule(node) {
+      clearTimeout(visible.get(node));
+      visible.set(node, document.hidden ? undefined : setTimeout(() => {
+        visible.delete(node);
+        observer.unobserve(node);
+        record(node);
+      }, dwell));
     }
-  }
-
-  function onDisclosure(event) {
-    const details = event.target;
-    if (!(details instanceof HTMLDetailsElement)) return;
-    if (details.dataset.analyticsDisclosure === "experience_shared_tags") {
-      send(details.open ? "experience_shared_tags_expand" : "experience_shared_tags_collapse");
-    } else if (details.hasAttribute("data-analytics-privacy")) {
-      send(details.open ? "analytics_preferences_open" : "analytics_preferences_close");
-    }
-  }
-
-  function checkScrollDepth() {
-    depthTimer = undefined;
-    const root = document.scrollingElement;
-    if (!root) return;
-    const distance = root.scrollHeight - root.clientHeight;
-    const reached = Math.max(peakScrollTop, root.scrollTop);
-    peakScrollTop = 0;
-    if (distance <= 1) return;
-    const percent = reached >= distance - 1 ? 100 : 100 * reached / distance;
-    while (nextDepth < depthThresholds.length && percent >= depthThresholds[nextDepth]) {
-      send("scroll_depth_" + depthThresholds[nextDepth] + "_percent");
-      nextDepth++;
-    }
-    if (nextDepth === depthThresholds.length) window.removeEventListener("scroll", onScroll);
-  }
-
-  function onScroll() {
-    peakScrollTop = Math.max(peakScrollTop, window.scrollY);
-    if (depthTimer === undefined) depthTimer = setTimeout(checkScrollDepth, 120);
-  }
-
-  function updateSectionTimer(section) {
-    clearTimeout(pendingSections.get(section));
-    pendingSections.delete(section);
-    if (document.hidden || !visibleSections.has(section)) return;
-    pendingSections.set(section, setTimeout(() => {
-      pendingSections.delete(section);
-      visibleSections.delete(section);
-      observer.unobserve(section);
-      footerObserver?.unobserve(section);
-      send("section_view_" + (section.dataset.analyticsSection || section.id));
-    }, 1000));
-  }
-
-  function onVisibility() {
-    if (document.hidden && visibleSince !== undefined) {
-      foregroundMs += performance.now() - visibleSince;
-      visibleSince = undefined;
-    } else if (!document.hidden && visibleSince === undefined) {
-      visibleSince = performance.now();
-    }
-    visibleSections.forEach(updateSectionTimer);
-  }
-
-  function referralOrigin(value) {
-    try {
-      const url = new URL(value);
-      if (url.protocol === "http:" || url.protocol === "https:") {
-        return url.origin;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.0001) schedule(entry.target);
+        else {
+          clearTimeout(visible.get(entry.target));
+          visible.delete(entry.target);
+        }
       }
-    } catch { /* Non-URL values are omitted. */ }
+    }, { rootMargin, threshold: 0.0001 });
+    nodes.forEach((node) => observer.observe(node));
+    document.addEventListener("visibilitychange", () => visible.forEach((_, node) => schedule(node)));
   }
 
-  function beforeSend(event) {
-    if (!allowed() || !event) return null;
-    const props = event.properties ?? {};
-    for (const key of Object.keys(props)) {
-      if (/(?:^|_)(?:utm|gclid|fbclid|msclkid|wbraid|gbraid)(?:_|$)/i.test(key) ||
-          /url|referrer|query|pathname/i.test(key) || key === "$set" || key === "$set_once") {
-        delete props[key];
+  function measureScroll() {
+    const thresholds = [10, 25, 50, 75, 90, 100];
+    let next = 0;
+    let timer;
+    let peak = 0;
+
+    function check() {
+      clearTimeout(timer);
+      timer = undefined;
+      const root = document.scrollingElement;
+      if (!root || document.hidden) return;
+      const distance = root.scrollHeight - root.clientHeight;
+      const reached = Math.max(peak, root.scrollTop);
+      peak = 0;
+      if (distance <= 1) return;
+      const percent = reached >= distance - 1 ? 100 : 100 * reached / distance;
+      while (next < thresholds.length && percent >= thresholds[next]) {
+        send("scroll_depth", { depth_percent: thresholds[next++] });
       }
+      if (next === thresholds.length) window.removeEventListener("scroll", onScroll);
     }
-    props.$current_url = location.origin + location.pathname;
-    props.$pathname = location.pathname;
-    const referrer = referralOrigin(document.referrer);
-    props.$referrer = referrer ?? "$direct";
-    props.$referring_domain = referrer ? new URL(referrer).hostname : "$direct";
-    if (config.country) props.portfolio_country = config.country;
-    if (event.event === "$pageleave") {
-      const total = foregroundMs + (visibleSince === undefined ? 0 : performance.now() - visibleSince);
-      props.engaged_seconds = Math.round(total / 1000);
+    function onScroll() {
+      peak = Math.max(peak, window.scrollY);
+      if (timer === undefined) timer = setTimeout(check, 120);
     }
-    event.properties = props;
-    return event;
+    window.addEventListener("scroll", onScroll, { passive: true });
+    check();
+  }
+
+  function measureAwardsScroll() {
+    const board = document.querySelector("[data-analytics-awards-board]");
+    if (!board) return;
+    let gesture;
+    let touch;
+    let timer;
+    let settledLeft = board.scrollLeft;
+
+    function finish() {
+      settledLeft = board.scrollLeft;
+      if (!gesture) return;
+      const { start, input_method } = gesture;
+      gesture = undefined;
+      const delta = settledLeft - start;
+      if (Math.abs(delta) < 12) return;
+      interaction({
+        element_id: "awards.carousel", element_name: "Awards carousel", element_type: "carousel",
+        section: "awards", action: "scroll", interaction_kind: "gesture", input_method,
+        direction: delta > 0 ? "next" : "previous",
+      });
+    }
+
+    function settle() {
+      clearTimeout(timer);
+      timer = setTimeout(finish, 250);
+    }
+    function arm(input_method) {
+      // A passive wheel or touch event can arrive after the compositor has moved the board.
+      if (!gesture) gesture = { start: settledLeft, input_method };
+      settle();
+    }
+    board.addEventListener("scroll", settle, { passive: true });
+    board.addEventListener("wheel", (event) => {
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY) || (event.shiftKey && event.deltaY)) arm("wheel");
+    }, { passive: true });
+    board.addEventListener("touchstart", (event) => {
+      const point = event.touches[0];
+      touch = point ? { x: point.clientX, y: point.clientY } : undefined;
+    }, { passive: true });
+    board.addEventListener("touchmove", (event) => {
+      const point = event.touches[0];
+      if (touch && point && Math.abs(point.clientX - touch.x) > Math.max(8, Math.abs(point.clientY - touch.y))) {
+        arm("touch");
+      }
+    }, { passive: true });
+    board.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") arm("keyboard");
+    }, { passive: true });
   }
 
   function start() {
     if (started || !allowed() || window.posthog) return;
     started = true;
-    if (!document.hidden) visibleSince = performance.now();
+    pageId = crypto.randomUUID();
+    startedAt = performance.now();
+    if (!document.hidden) visibleSince = startedAt;
+    markActive();
 
-    // Minimal form of PostHog's official asynchronous bootstrap. Only one SDK
-    // is loaded on each document, including the static slide viewer.
+    // One PostHog instance for the home page or the independently served presentation.
     const sdk = window.posthog = [];
     sdk.__SV = 1;
     sdk._i = [[config.token, {
@@ -178,8 +321,8 @@
       persistence: "memory",
       disable_persistence: true,
       person_profiles: "never",
-      capture_pageview: true,
-      capture_pageleave: true,
+      capture_pageview: false,
+      capture_pageleave: false,
       autocapture: false,
       disable_session_recording: true,
       disable_surveys: true,
@@ -189,89 +332,125 @@
       capture_dead_clicks: false,
       capture_exceptions: false,
       enable_heatmaps: false,
+      disable_geoip: true,
+      save_campaign_params: false,
+      save_referrer: false,
+      request_batching: false,
       before_send: beforeSend,
-      loaded(instance) {
-        sdkReady = true;
-        for (const name of pendingEvents.splice(0)) {
-          if (allowed()) instance.capture(name);
-        }
+      loaded(posthog) {
+        instance = posthog;
+        send("$pageview");
+        if (presentation) send("presentation_opened", { section: "presentation", presentation_id: presentationId });
+        for (const [event, properties] of pending.splice(0)) send(event, properties);
       },
     }, "posthog"]];
     const script = document.createElement("script");
     script.async = true;
+    script.referrerPolicy = "no-referrer";
     script.src = config.host.replace(".i.posthog.com", "-assets.i.posthog.com") + "/static/array.js";
     script.onerror = () => {
-      sdkFailed = true;
-      pendingEvents.length = 0;
+      failed = true;
+      pending.length = 0;
     };
     document.head.append(script);
 
-    document.addEventListener("click", onClick, { capture: true, passive: true });
-    document.addEventListener("auxclick", onClick, { capture: true, passive: true });
-    document.addEventListener("change", onChange, { capture: true, passive: true });
-    document.addEventListener("toggle", onDisclosure, { capture: true, passive: true });
-    document.addEventListener("portfolio-analytics-action", onInteraction);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    checkScrollDepth();
-    document.addEventListener("visibilitychange", onVisibility);
-    if ("IntersectionObserver" in window) {
-      const onIntersection = (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) visibleSections.add(entry.target);
-          else visibleSections.delete(entry.target);
-          updateSectionTimer(entry.target);
-        }
-      };
-      observer = new IntersectionObserver(onIntersection, { rootMargin: "-15% 0px -40% 0px" });
-      document.querySelectorAll("#top, #experience, #projects, #awards, #contact, [data-analytics-section=slideshow]")
-        .forEach((section) => observer.observe(section));
-      footerObserver = new IntersectionObserver(onIntersection);
-      document.querySelectorAll("[data-analytics-section=footer]")
-        .forEach((section) => footerObserver.observe(section));
+    window.addEventListener("scroll", markActive, { passive: true });
+    document.addEventListener("pointerdown", markActive, { passive: true });
+    document.addEventListener("keydown", markActive, { passive: true });
+    document.addEventListener("visibilitychange", () => {
+      const now = performance.now();
+      if (document.hidden) {
+        foregroundMs = foregroundTime(now);
+        visibleSince = undefined;
+        engagedMs = engagedTime(now);
+        activeSince = undefined;
+      } else {
+        visibleSince = now;
+        markActive();
+      }
+    });
+    window.addEventListener("pagehide", () => {
+      if (ended) return;
+      ended = true;
+      openProjects.forEach((opened, id) => finishProject(id, opened));
+      const now = performance.now();
+      send("$pageleave", {
+        duration_seconds: Math.round((now - startedAt) / 1000),
+        foreground_seconds: Math.round(foregroundTime(now) / 1000),
+        engaged_seconds: Math.round(engagedTime(now) / 1000),
+      });
+    });
+
+    measureScroll();
+    measureAwardsScroll();
+    const centralViewport = "-15% 0px -40% 0px";
+    observeOnce(document.querySelectorAll("#top, #experience, #projects, #awards, #contact, [data-analytics-section=presentation]"),
+      centralViewport, 1000, (node) => send("section_view", {
+        section: node.dataset.analyticsSection || (node.id === "top" ? "hero" : node.id),
+      }));
+    observeOnce(document.querySelectorAll("[data-analytics-section=footer]"), "0px", 1000,
+      () => send("section_view", { section: "footer" }));
+    observeOnce(document.querySelectorAll("[data-analytics-project]"), centralViewport, 750,
+      (node) => send("project_view", { section: "projects", ...readMetadata(node.dataset.analyticsProject) }));
+    observeOnce(document.querySelectorAll("[data-analytics-experience]"), centralViewport, 750,
+      (node) => send("experience_view", { section: "experience", ...readMetadata(node.dataset.analyticsExperience) }));
+
+    if (presentation) {
+      const slides = [...presentation.querySelectorAll(".slide")];
+      let furthest = 0;
+      observeOnce(slides, "-20% 0px -35% 0px", 500, (node) => {
+        const slide_number = Number(node.id.slice("slide-".length));
+        furthest = Math.max(furthest, slide_number);
+        const properties = {
+          section: "presentation", presentation_id: presentationId, slide_number,
+          total_slides: slides.length, furthest_slide_reached: furthest,
+        };
+        send("presentation_slide_viewed", properties);
+        if (slide_number === slides.length) send("presentation_completed", properties);
+      });
     }
   }
 
   function syncChoice() {
     if (choiceButton) {
       choiceButton.textContent = allowed() ? "Disable analytics" : "Allow analytics";
-      choiceButton.hidden = !config;
+      choiceButton.hidden = !config || gpc();
     }
     if (allowed()) start();
-    else if (started) {
-      // Always-cookieless mode ignores the SDK opt-out API. A new document
-      // stops its listeners; before_send blocks new events immediately.
-      pendingEvents.length = 0;
-      location.reload();
+    else {
+      pending.length = 0;
+      earlyInteractions.length = 0;
+      openProjects.clear();
     }
   }
 
-  if (choiceButton) {
-    choiceButton.addEventListener("click", () => {
-      choice = allowed() ? "denied" : "granted";
-      try {
-        localStorage.setItem(storageKey, choice);
-      } catch {
-        // Honoring a page-only opt-out must not reload and re-enable analytics.
-        if (choice === "denied") {
-          choiceButton.textContent = "Analytics disabled for this page";
-          choiceButton.disabled = true;
-          pendingEvents.length = 0;
-          return;
-        }
-      }
-      syncChoice();
-    });
-  }
+  choiceButton?.addEventListener("click", () => {
+    choice = allowed() ? "denied" : "granted";
+    let saved = true;
+    try { localStorage.setItem(storageKey, choice); } catch { saved = false; }
+    syncChoice();
+    // Unload the SDK after revoking consent. before_send applies the new choice immediately.
+    if (choice === "denied" && started && saved) {
+      location.reload();
+    } else if (choice === "denied" && !saved) {
+      choiceButton.textContent = "Analytics disabled for this page";
+      choiceButton.disabled = true;
+    }
+  });
   window.addEventListener("storage", (event) => {
     if (event.storageArea !== localStorage || (event.key !== storageKey && event.key !== null)) return;
     choice = event.newValue;
     syncChoice();
+    if (choice === "denied" && started) location.reload();
   });
 
-  fetch("/api/analytics/config").then(async (response) => {
-    if (!response.ok || response.status === 204) return;
-    config = await response.json();
-    if (privacy) privacy.hidden = false;
-    syncChoice();
-  }).catch(() => { /* Analytics stays off if configuration is unavailable. */ });
+  if (!gpc()) {
+    fetch("/api/analytics/config", { referrerPolicy: "no-referrer" }).then(async (response) => {
+      if (!response.ok || response.status === 204) return;
+      config = await response.json();
+      if (privacy) privacy.hidden = false;
+      syncChoice();
+      for (const properties of earlyInteractions.splice(0)) interaction(properties);
+    }).catch(() => { earlyInteractions.length = 0; });
+  }
 })();

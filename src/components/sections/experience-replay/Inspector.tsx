@@ -1,7 +1,7 @@
 import { memo } from "react";
 import Image from "next/image";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
-import { analyticsKey } from "@/lib/analytics";
+import { analyticsClick, contentProperties } from "@/lib/analytics";
 import { DecryptText } from "@/components/ui/decrypt-text";
 import { LinkButton } from "@/components/ui/link-button";
 import { roleDates } from "./model";
@@ -30,7 +30,8 @@ export function PanelHeader({ title, titleId, children, live = false }: {
   );
 }
 
-function InspectorNav({ roles, active, onSelect }: {
+function InspectorNav({ roles, active, onSelect, layout }: {
+  layout: "desktop" | "mobile";
   roles: ReplayRole[];
   active: ReplayRole | undefined;
   onSelect: (role: ReplayRole) => void;
@@ -44,7 +45,8 @@ function InspectorNav({ roles, active, onSelect }: {
         type="button"
         className="focus-ring"
         aria-label="Previous role"
-        data-analytics-click="experience_inspector_previous"
+        data-analytics-click={prevRole && analyticsClick(`experience.inspector.${layout}.previous`, "Previous inspector role", "button", "experience", "previous",
+          contentProperties("experience", prevRole.id, prevRole.company))}
         disabled={!prevRole}
         onClick={() => prevRole && onSelect(prevRole)}
       >
@@ -54,7 +56,8 @@ function InspectorNav({ roles, active, onSelect }: {
         type="button"
         className="focus-ring"
         aria-label="Next role"
-        data-analytics-click="experience_inspector_next"
+        data-analytics-click={nextRole && analyticsClick(`experience.inspector.${layout}.next`, "Next inspector role", "button", "experience", "next",
+          contentProperties("experience", nextRole.id, nextRole.company))}
         disabled={!nextRole}
         onClick={() => nextRole && onSelect(nextRole)}
       >
@@ -96,7 +99,8 @@ function Message({ role }: { role: ReplayRole }) {
           <dd>
             <ul className={styles.messageLinks}>
               {role.links.map((link) => (
-                <li key={link.href}><LinkButton href={link.href} label={link.label} analyticsEvent={`experience_${role.id}_link_${analyticsKey(link.label)}`} /></li>
+                <li key={link.href}><LinkButton href={link.href} label={link.label} analyticsClick={analyticsClick(`experience.${role.id}.${link.id}`, `${role.company} · ${link.label}`, "link", "experience", "open_link",
+                  contentProperties("experience", role.id, role.company))} /></li>
               ))}
             </ul>
           </dd>
@@ -118,7 +122,7 @@ export const Inspector = memo(function Inspector({ roles, active, reduceMotion, 
         <PanelHeader title="/inspector">
           <div className={styles.inspectorReadout}>
             <span>{active ? `MSG ${String(active.ordinal + 1).padStart(2, "0")} / ${String(roles.length).padStart(2, "0")}` : "NO MSG"}</span>
-            <InspectorNav roles={roles} active={active} onSelect={onSelect} />
+            <InspectorNav roles={roles} active={active} onSelect={onSelect} layout="desktop" />
           </div>
         </PanelHeader>
       </div>
@@ -132,7 +136,10 @@ export const Inspector = memo(function Inspector({ roles, active, reduceMotion, 
                 className={`${styles.mobileRole} focus-ring`}
                 aria-expanded={selected}
                 aria-controls={`replay-message-${role.id}`}
-                data-analytics-click={`experience_${role.id}_mobile_card`}
+                data-analytics-click={analyticsClick(`experience.mobile.${role.id}`, role.company, "card", "experience", selected ? "select" : "expand", {
+                  ...contentProperties("experience", role.id, role.company),
+                  ...(!selected && active ? { collapsed_experience_id: active.id } : {}),
+                })}
                 onClick={() => onSelect(role)}
               >
                 <RoleLogo role={role} />
@@ -143,10 +150,10 @@ export const Inspector = memo(function Inspector({ roles, active, reduceMotion, 
                 </span>
                 <ChevronDown size={15} aria-hidden="true" className={styles.chevron} />
               </button>
-              <div id={`replay-message-${role.id}`} hidden={!selected} className={styles.messagePane} data-role={role.id}>
+              <div id={`replay-message-${role.id}`} hidden={!selected} className={styles.messagePane} data-role={role.id} data-analytics-experience={JSON.stringify(contentProperties("experience", role.id, role.company))}>
                 <div className={styles.mobileInspectorHeading}>
                   <PanelHeader title="/inspector" titleId={`panel-inspector-mobile-${role.id}`}>
-                    <InspectorNav roles={roles} active={active} onSelect={onSelect} />
+                    <InspectorNav roles={roles} active={active} onSelect={onSelect} layout="mobile" />
                   </PanelHeader>
                 </div>
                 <div key={selected ? "selected" : "inactive"} className={selected && !reduceMotion ? styles.decode : undefined}>

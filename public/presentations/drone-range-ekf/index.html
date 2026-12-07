@@ -55,9 +55,9 @@
     <button type="button" data-slide-step="-1" aria-label="Previous slide">←</button>
     <button type="button" data-slide-step="1" aria-label="Next slide">→</button>
   </nav>
-  <a href="/#projects" data-analytics-click="slideshow_back_to_projects_header">← Back to projects</a>
+  <a href="/#projects" data-analytics-click='{"element_id":"presentation.back-to-projects.header","element_name":"Back to Projects (header)","element_type":"link","section":"presentation","action":"navigate"}'>← Back to projects</a>
 </header>
-<main data-analytics-section="slideshow">
+<main data-analytics-section="presentation">
 <figure class="slide" id="slide-1">
   <img class="slide-image" src="slides/slide-01.png" width="3200" height="1800" alt="Slide 1: Drone range from one moving camera" loading="eager" fetchpriority="high" decoding="async" />
   <figcaption><span>01 / 39 &nbsp; Drone range from one moving camera</span></figcaption>
@@ -216,10 +216,10 @@
 </figure>
 </main>
 <footer data-analytics-section="footer">
-  <a href="/#projects" data-analytics-click="slideshow_back_to_projects_footer">← Back to projects</a>
+  <a href="/#projects" data-analytics-click='{"element_id":"presentation.back-to-projects.footer","element_name":"Back to Projects (footer)","element_type":"link","section":"presentation","action":"navigate"}'>← Back to projects</a>
   <details data-analytics-privacy>
     <summary>Privacy</summary>
-    <p>When enabled, PostHog measures visits and interactions without analytics cookies or recordings. It estimates daily visitors using network and browser information, and receives country-level location. <a href="https://posthog.com/privacy" data-analytics-click="analytics_posthog_privacy_statement">PostHog privacy policy</a>.</p>
+    <p>When enabled, PostHog measures visits and interactions without analytics cookies or recordings. It estimates daily visitors using network and browser information, and receives country-level location. <a href="https://posthog.com/privacy" data-analytics-click='{"element_id":"presentation.posthog-privacy","element_name":"PostHog privacy policy","element_type":"link","section":"presentation","action":"open_link"}'>PostHog privacy policy</a>.</p>
     <button type="button" data-analytics-choice hidden></button>
   </details>
 </footer>
@@ -271,14 +271,26 @@
       settleTimer = setTimeout(clearPending, 180);
     }
 
-    function step(direction, control) {
+    function step(direction, control, input_method) {
       const margin = slideMargin();
       const bottom = maxScroll();
       const current = pending?.index ?? currentSlide(margin, bottom);
       const next = Math.max(0, Math.min(slides.length - 1, current + direction));
-      if (next === current) return;
       const action = direction < 0 ? "previous" : "next";
-      document.dispatchEvent(new CustomEvent("portfolio-analytics-action", { detail: `slideshow_${control}_${action}` }));
+      document.dispatchEvent(new CustomEvent("portfolio-analytics-action", { detail: {
+        element_id: `presentation.${control}.${action}`,
+        element_name: direction < 0 ? "Previous slide" : "Next slide",
+        element_type: "button",
+        section: "presentation",
+        action,
+        presentation_id: "drone-range-ekf",
+        interaction_kind: control === "shortcut" ? "shortcut" : "click",
+        input_method,
+        from_slide: current + 1,
+        slide_number: next + 1,
+        changed: next !== current,
+      } }));
+      if (next === current) return;
       const top = slideTop(next, margin, bottom);
       const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
       pending = { index: next, top };
@@ -293,7 +305,7 @@
       if (event.target === document.documentElement) clearPending();
     });
     document.querySelectorAll("[data-slide-step]").forEach((button) => {
-      button.addEventListener("click", () => step(Number(button.dataset.slideStep), "arrow"));
+      button.addEventListener("click", (event) => step(Number(button.dataset.slideStep), "button", event.detail === 0 ? "keyboard" : "pointer"));
     });
     document.addEventListener("keydown", (event) => {
       const target = event.target instanceof Element ? event.target : null;
@@ -303,7 +315,7 @@
           target?.closest("input, textarea, select, [contenteditable], [data-analytics-privacy]")) return;
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       event.preventDefault();
-      step(event.key === "ArrowLeft" ? -1 : 1, "keyboard");
+      step(event.key === "ArrowLeft" ? -1 : 1, "shortcut", "keyboard");
     });
   })();
 </script>

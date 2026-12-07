@@ -2,7 +2,8 @@
 // nothing here should be invented; every number traces back to a repo, a README, or a
 // committed metrics file. See the redesign report for provenance notes.
 
-export interface SocialLink {
+export interface PortfolioLink {
+  id: string;
   label: string;
   href: string;
 }
@@ -20,10 +21,10 @@ export const person = {
 
 export const heroLabel = "ROBOTICS · SYSTEMS · COMPUTER VISION";
 
-export const socialLinks: SocialLink[] = [
-  { label: "GitHub", href: "https://github.com/sohamkundu27" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/sohamkundu27/" },
-  { label: "Email", href: "mailto:sohamkundu2704@gmail.com" },
+export const socialLinks: PortfolioLink[] = [
+  { id: "github", label: "GitHub", href: "https://github.com/sohamkundu27" },
+  { id: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/sohamkundu27/" },
+  { id: "email", label: "Email", href: "mailto:sohamkundu2704@gmail.com" },
 ];
 
 export interface StatItem {
@@ -75,11 +76,6 @@ export const stats: StatItem[] = [
   },
 ];
 
-export interface ExperienceLink {
-  label: string;
-  href: string;
-}
-
 export interface ExperienceItem {
   id: string;
   company: string;
@@ -90,7 +86,7 @@ export interface ExperienceItem {
   location: string;
   description: string;
   tags: string[];
-  links?: ExperienceLink[];
+  links?: PortfolioLink[];
   logo: string;
   // "fill": logo artwork is already a square brand tile — show it edge-to-edge,
   // no backdrop. "card": logo has a transparent/white background or isn't
@@ -110,7 +106,7 @@ export const experience: ExperienceItem[] = [
     description:
       "Y Combinator-backed defense tech startup building affordable counter-UAS guided micro-missile interceptors for military and homeland security applications.",
     tags: ["Robotics", "Embedded Systems", "Computer Vision", "Autonomous Systems"],
-    links: [{ label: "Company site", href: "https://www.perseusdefense.com" }],
+    links: [{ id: "company-site", label: "Company site", href: "https://www.perseusdefense.com" }],
     logo: "/assets/PerseusDefenseLogo.png",
     logoTreatment: "fill",
   },
@@ -125,7 +121,7 @@ export const experience: ExperienceItem[] = [
     description:
       "At Mohit Gupta's WISION Lab, worked on ML-based multi-sensor fusion (LiDAR, RGB, radar) for autonomous driving in fog, targeting CVPR 2027. Currently on leave.",
     tags: ["Machine Learning", "Sensor Fusion", "LiDAR", "Computer Vision"],
-    links: [{ label: "Lab site", href: "https://wisionlab.com/" }],
+    links: [{ id: "lab-site", label: "Lab site", href: "https://wisionlab.com/" }],
     logo: "/assets/uwmadisonlogo.png",
     logoTreatment: "card",
   },
@@ -153,8 +149,8 @@ export const experience: ExperienceItem[] = [
     description: "fipet.dev, 3,000+ downloads on the App Store. Financial Literacy Gamified.",
     tags: ["React Native", "Firebase", "LangGraph"],
     links: [
-      { label: "fipet.dev", href: "https://fipet.dev" },
-      { label: "LinkedIn", href: "https://linkedin.com/company/fipet" },
+      { id: "fipet-dev", label: "fipet.dev", href: "https://fipet.dev" },
+      { id: "linkedin", label: "LinkedIn", href: "https://linkedin.com/company/fipet" },
     ],
     logo: "/assets/FipetLogo.jpeg",
     logoTreatment: "fill",
@@ -183,7 +179,7 @@ export const experience: ExperienceItem[] = [
     description:
       "Worked on CNN reconstruction, computer vision, and photon-level imaging in Andreas Velten's Computational Optics Group.",
     tags: ["Python", "CNNs", "Computer Vision", "Edge Computing"],
-    links: [{ label: "Lab site", href: "https://www.compoptics.wisc.edu/" }],
+    links: [{ id: "lab-site", label: "Lab site", href: "https://www.compoptics.wisc.edu/" }],
     logo: "/assets/uwmadisonlogo.png",
     logoTreatment: "card",
   },
@@ -198,16 +194,11 @@ export const experience: ExperienceItem[] = [
     description:
       "Built EKF-based sensor fusion (LiDAR, radar, camera) for real-time lane, cone, and boundary detection using Python and ROS 2.",
     tags: ["Python", "ROS 2", "Sensor Fusion", "Computer Vision"],
-    links: [{ label: "Company site", href: "https://wisconsinautonomous.com" }],
+    links: [{ id: "company-site", label: "Company site", href: "https://wisconsinautonomous.com" }],
     logo: "/assets/WAlogo.jpeg",
     logoTreatment: "fill",
   },
 ];
-
-export interface ProjectLink {
-  label: string;
-  href: string;
-}
 
 export interface ProjectItem {
   id: string;
@@ -221,7 +212,7 @@ export interface ProjectItem {
     scope: string;
     results: { label: string; value: string; context: string }[];
   };
-  links: ProjectLink[];
+  links: PortfolioLink[];
 }
 
 export const projects: ProjectItem[] = [
@@ -242,7 +233,7 @@ export const projects: ProjectItem[] = [
       ],
     },
     links: [
-      { label: "Code", href: "https://github.com/sohamkundu27/Monocular-Visual-SLAM-Localization" },
+      { id: "code", label: "Code", href: "https://github.com/sohamkundu27/Monocular-Visual-SLAM-Localization" },
     ],
   },
   {
@@ -255,8 +246,8 @@ export const projects: ProjectItem[] = [
     image: "/images/graded/claimready.jpg",
     imageAlt: "Screenshot of the live ClaimReady web app",
     links: [
-      { label: "Live site", href: "https://www.useclaimready.ai" },
-      { label: "Code", href: "https://github.com/sohamkundu27/MadData25" },
+      { id: "live-site", label: "Live site", href: "https://www.useclaimready.ai" },
+      { id: "code", label: "Code", href: "https://github.com/sohamkundu27/MadData25" },
     ],
   },
   {
@@ -269,8 +260,8 @@ export const projects: ProjectItem[] = [
     image: "https://img.youtube.com/vi/ek3yyC_W1UA/maxresdefault.jpg",
     imageAlt: "Thumbnail from the voice-controlled robot arm demo video",
     links: [
-      { label: "Watch demo", href: "https://www.youtube.com/watch?v=ek3yyC_W1UA" },
-      { label: "Code", href: "https://github.com/sohamkundu27/UCBerkeleyAIHackathon" },
+      { id: "watch-demo", label: "Watch demo", href: "https://www.youtube.com/watch?v=ek3yyC_W1UA" },
+      { id: "code", label: "Code", href: "https://github.com/sohamkundu27/UCBerkeleyAIHackathon" },
     ],
   },
   {
@@ -283,8 +274,8 @@ export const projects: ProjectItem[] = [
     image: "/images/graded/drone-detection.jpg",
     imageAlt: "Real detector output on the DUT Anti-UAV test set, ground-truth box in green, prediction in red",
     links: [
-      { label: "Code", href: "https://github.com/sohamkundu27/drone-range-ekf" },
-      { label: "Slides", href: "/presentations/drone-range-ekf/index.html" },
+      { id: "code", label: "Code", href: "https://github.com/sohamkundu27/drone-range-ekf" },
+      { id: "slides", label: "Slides", href: "/presentations/drone-range-ekf/index.html" },
     ],
   },
   {
@@ -295,14 +286,9 @@ export const projects: ProjectItem[] = [
     tags: ["Raspberry Pi", "Python", "Azure IoT Hub", "Django", "React", "Docker"],
     image: "/images/graded/greenhouse.jpg",
     imageAlt: "Greenhouse IoT monitoring hardware",
-    links: [{ label: "Code", href: "https://github.com/sohamkundu27/GIoTMS" }],
+    links: [{ id: "code", label: "Code", href: "https://github.com/sohamkundu27/GIoTMS" }],
   },
 ];
-
-export interface AwardLink {
-  label: string;
-  href: string;
-}
 
 export interface AwardItem {
   id: string;
@@ -311,7 +297,7 @@ export interface AwardItem {
   summary: string;
   detail: string;
   project?: "ClaimReady" | "FiPet" | "Robot Arm";
-  links?: AwardLink[];
+  links?: PortfolioLink[];
   // Path to /public/awards/<id>.webp, fetched by scripts/fetch-award-images.mjs
   // or added manually. Absent means the card renders a generated typographic
   // cover instead.
@@ -331,8 +317,8 @@ export const awards: AwardItem[] = [
     detail: "ClaimReady placed third and won Audience Favorite in a nationwide pitch competition with 40 teams from 9 universities.",
     project: "ClaimReady",
     links: [
-      { label: "Article", href: "https://business.wisc.edu/centers/weinert/blog/uw-madisons-claimready-takes-home-audience-favorite-award-and-third-place-at-depaul-universitys-pitch-madness-competition/" },
-      { label: "Live site", href: "https://www.useclaimready.ai" },
+      { id: "article", label: "Article", href: "https://business.wisc.edu/centers/weinert/blog/uw-madisons-claimready-takes-home-audience-favorite-award-and-third-place-at-depaul-universitys-pitch-madness-competition/" },
+      { id: "live-site", label: "Live site", href: "https://www.useclaimready.ai" },
     ],
     image: "/awards/university-madness.webp",
   },
@@ -344,8 +330,8 @@ export const awards: AwardItem[] = [
     detail: "24-hr hackathon, 30+ teams, 120+ competitors, 1st place + best presentation (ClaimReady)",
     project: "ClaimReady",
     links: [
-      { label: "Article", href: "https://devpost.com/software/claimready" },
-      { label: "Live site", href: "https://www.useclaimready.ai" },
+      { id: "article", label: "Article", href: "https://devpost.com/software/claimready" },
+      { id: "live-site", label: "Live site", href: "https://www.useclaimready.ai" },
     ],
     image: "/awards/maddata25-first-place.webp",
     imagePosition: "center top",
@@ -357,7 +343,7 @@ export const awards: AwardItem[] = [
     summary: "Top 5 with the voice-controlled robot arm",
     detail: "Top 5 at Cal Hacks, UC Berkeley's hackathon, June 2025 (Voice-Controlled Robot Arm)",
     project: "Robot Arm",
-    links: [{ label: "Video", href: "https://www.youtube.com/watch?v=ek3yyC_W1UA" }],
+    links: [{ id: "video", label: "Video", href: "https://www.youtube.com/watch?v=ek3yyC_W1UA" }],
     image: "/awards/cal-hacks.webp",
   },
   {
@@ -368,8 +354,8 @@ export const awards: AwardItem[] = [
     detail: "Selected as one of five finalists in Fetch's 2025 nationwide pitch competition for college entrepreneurs. Pitched ClaimReady at the UMass Club in Boston on September 19, 2025.",
     project: "ClaimReady",
     links: [
-      { label: "Article", href: "https://business.fetch.com/newsroom/meet-the-2025-defeat-the-odds-pitch-competition-finalists-2" },
-      { label: "Live site", href: "https://www.useclaimready.ai" },
+      { id: "article", label: "Article", href: "https://business.fetch.com/newsroom/meet-the-2025-defeat-the-odds-pitch-competition-finalists-2" },
+      { id: "live-site", label: "Live site", href: "https://www.useclaimready.ai" },
     ],
     image: "/awards/fetch-defeat-the-odds.webp",
   },
@@ -380,7 +366,7 @@ export const awards: AwardItem[] = [
     summary: "Accelerator for FiPet",
     detail: "Accelerator to validate and strengthen FiPet's business model",
     project: "FiPet",
-    links: [{ label: "Live site", href: "https://fipet.dev" }],
+    links: [{ id: "live-site", label: "Live site", href: "https://fipet.dev" }],
     image: "/awards/startingblock.webp",
     imageFit: "contain",
   },
@@ -392,8 +378,8 @@ export const awards: AwardItem[] = [
     detail: "FiPet was selected as one of five finalists out of 70 teams.",
     project: "FiPet",
     links: [
-      { label: "Competition", href: "https://luma.com/vroi9646" },
-      { label: "Live site", href: "https://fipet.dev" },
+      { id: "competition", label: "Competition", href: "https://luma.com/vroi9646" },
+      { id: "live-site", label: "Live site", href: "https://fipet.dev" },
     ],
     image: "/awards/transcend.webp",
   },
@@ -405,8 +391,8 @@ export const awards: AwardItem[] = [
     detail: "ClaimReady placed in the top 3 among 20+ UW–Madison teams.",
     project: "ClaimReady",
     links: [
-      { label: "Article", href: "https://www.linkedin.com/posts/activity-7318765475201458177-FNon" },
-      { label: "Live site", href: "https://www.useclaimready.ai" },
+      { id: "article", label: "Article", href: "https://www.linkedin.com/posts/activity-7318765475201458177-FNon" },
+      { id: "live-site", label: "Live site", href: "https://www.useclaimready.ai" },
     ],
     image: "/assets/uwmadisonlogo.png",
     imageFit: "contain",
