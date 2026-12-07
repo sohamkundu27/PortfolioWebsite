@@ -7,7 +7,7 @@
 
 .logo {
   width: auto;
-  height: 2.5rem;
+  height: 1.875rem;
   flex-shrink: 0;
 }
 
@@ -35,7 +35,7 @@
 }
 
 @media (max-width: 767px) {
-  .logo { height: 2rem; }
+  .logo { height: 1.5rem; }
   .brand { gap: 0.45rem; }
   /* Below md: logo only -- no room next to the hamburger/nav for text. */
   .brandDomain, .brandDivider { display: none; }
