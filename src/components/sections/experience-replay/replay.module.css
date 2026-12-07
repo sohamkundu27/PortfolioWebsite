@@ -859,8 +859,8 @@
 }
 
 @media (max-width: 359px) {
-  .transport button,
-  .speeds button { min-width: 2.75rem; }
+  .playback { grid-template-columns: minmax(0, 1fr); }
+  .speeds { justify-self: start; }
 }
 
 @media (prefers-reduced-motion: reduce) {

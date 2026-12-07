@@ -228,37 +228,79 @@
     const slides = Array.from(document.querySelectorAll(".slide"));
     if (!slides.length) return;
 
-    // Keep rapid navigation in sync while smooth scrolling is in progress.
-    // After it settles, read the real position so manual scrolling still works.
-    let current = 0;
-    let programmaticUntil = 0;
-    function step(direction, control) {
-      if (performance.now() >= programmaticUntil) {
-        const margin = parseFloat(getComputedStyle(slides[0]).scrollMarginTop) || 0;
-        current = 0;
-        for (let index = slides.length - 1; index > 0; index--) {
-          if (slides[index].getBoundingClientRect().top <= margin + 2) {
-            current = index;
-            break;
-          }
-        }
-      }
+    let pending = null;
+    let settleTimer;
 
+    function clearPending() {
+      pending = null;
+      clearTimeout(settleTimer);
+    }
+
+    function maxScroll() {
+      const root = document.scrollingElement;
+      return root.scrollHeight - root.clientHeight;
+    }
+
+    function slideMargin() {
+      return parseFloat(getComputedStyle(slides[0]).scrollMarginTop) || 0;
+    }
+
+    function slideTop(index, margin, bottom) {
+      // Leave distinct landing points when the last few slides fit on one screen.
+      const roomForLaterSlides = (slides.length - 1 - index) * 96;
+      const alignedTop = window.scrollY + slides[index].getBoundingClientRect().top - margin;
+      return Math.max(0, Math.min(bottom - roomForLaterSlides, alignedTop));
+    }
+
+    function currentSlide(margin, bottom) {
+      if (bottom > 0 && window.scrollY >= bottom - 2) return slides.length - 1;
+      for (let index = slides.length - 1; index > 0; index--) {
+        if (window.scrollY >= slideTop(index, margin, bottom) - 2) return index;
+      }
+      return 0;
+    }
+
+    function onScroll() {
+      if (!pending) return;
+      if (Math.abs(window.scrollY - pending.top) <= 1) {
+        clearPending();
+        return;
+      }
+      // Retain the requested slide while the browser is still moving.
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(clearPending, 180);
+    }
+
+    function step(direction, control) {
+      const margin = slideMargin();
+      const bottom = maxScroll();
+      const current = pending?.index ?? currentSlide(margin, bottom);
       const next = Math.max(0, Math.min(slides.length - 1, current + direction));
       if (next === current) return;
       const action = direction < 0 ? "previous" : "next";
       document.dispatchEvent(new CustomEvent("portfolio-analytics-action", { detail: `slideshow_${control}_${action}` }));
-      current = next;
-      programmaticUntil = performance.now() + 1000;
+      const top = slideTop(next, margin, bottom);
       const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      slides[next].scrollIntoView({ behavior: reduced ? "instant" : "smooth" });
+      pending = { index: next, top };
+      window.scrollTo({ top, behavior: reduced ? "instant" : "smooth" });
+      onScroll();
     }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("wheel", clearPending, { passive: true });
+    window.addEventListener("touchmove", clearPending, { passive: true });
+    window.addEventListener("resize", clearPending, { passive: true });
+    document.addEventListener("pointerdown", (event) => {
+      if (event.target === document.documentElement) clearPending();
+    });
     document.querySelectorAll("[data-slide-step]").forEach((button) => {
       button.addEventListener("click", () => step(Number(button.dataset.slideStep), "arrow"));
     });
     document.addEventListener("keydown", (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (["Home", "End", "PageUp", "PageDown", "ArrowUp", "ArrowDown"].includes(event.key) ||
+          (event.key === " " && !target?.closest("button"))) clearPending();
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
-          event.target.closest("input, textarea, select, [contenteditable], [data-analytics-privacy]")) return;
+          target?.closest("input, textarea, select, [contenteditable], [data-analytics-privacy]")) return;
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       event.preventDefault();
       step(event.key === "ArrowLeft" ? -1 : 1, "keyboard");

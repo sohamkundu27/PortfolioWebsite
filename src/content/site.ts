@@ -344,7 +344,7 @@ export const awards: AwardItem[] = [
     detail: "24-hr hackathon, 30+ teams, 120+ competitors, 1st place + best presentation (ClaimReady)",
     project: "ClaimReady",
     links: [
-      { label: "Article", href: "https://devpost.com/sohamkundu2704" },
+      { label: "Article", href: "https://devpost.com/software/claimready" },
       { label: "Live site", href: "https://www.useclaimready.ai" },
     ],
     image: "/awards/maddata25-first-place.webp",
