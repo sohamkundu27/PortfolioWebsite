@@ -228,7 +228,7 @@ export const projects: ProjectItem[] = [
     benchmark: {
       scope: "KITTI odometry sequence 00 · ground-truth scale",
       results: [
-        { label: "ATE reduction", value: "67%", context: "C++ · 8.42 m → 2.78 m" },
+        { label: "Absolute Trajectory Error reduction", value: "67%", context: "C++ · 8.42 m → 2.78 m" },
         { label: "Translational drift", value: "1.25%", context: "Python · 1.59% → 1.25%" },
       ],
     },
