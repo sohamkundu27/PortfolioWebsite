@@ -5,11 +5,14 @@
   white-space: nowrap;
 }
 
-.monogram {
+.logo {
   width: auto;
   height: 2.5rem;
-  color: var(--accent-text);
   flex-shrink: 0;
+}
+
+.logoBlue {
+  flood-color: var(--accent);
 }
 
 .brandDivider {
@@ -32,9 +35,9 @@
 }
 
 @media (max-width: 767px) {
-  .monogram { height: 2rem; }
+  .logo { height: 2rem; }
   .brand { gap: 0.45rem; }
-  /* Below md: monogram only -- no room next to the hamburger/nav for text. */
+  /* Below md: logo only -- no room next to the hamburger/nav for text. */
   .brandDomain, .brandDivider { display: none; }
 }
 

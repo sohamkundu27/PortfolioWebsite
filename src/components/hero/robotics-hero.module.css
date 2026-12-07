@@ -58,7 +58,7 @@
 
 .portrait {
   justify-self: end;
-  width: min(100%, 280px);
+  width: min(100%, clamp(320px, calc(80svh - 14.5rem), 400px));
   aspect-ratio: 4 / 5;
   margin-top: clamp(1.5rem, 4vh, 3.5rem);
   border: 1px solid #2a4558;

@@ -4,7 +4,6 @@ import { ArrowUp } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { analyticsClick } from "@/lib/analytics";
 import { DecryptText } from "@/components/ui/decrypt-text";
-import { Monogram } from "./BrandMark";
 import styles from "./footer.module.css";
 
 function easeInOutCubic(t: number) {
@@ -46,8 +45,7 @@ export function Footer() {
   }
 
   return (
-    <footer data-analytics-section="footer" className="relative border-t border-hairline pb-20 pt-8 min-[672px]:pb-8">
-      <Monogram className={styles.monogram} />
+    <footer data-analytics-section="footer" className="relative border-t border-hairline py-8">
       <div className="max-w-content mx-auto px-5 sm:px-8 flex flex-col gap-6 items-center font-mono text-[11px] tracking-wide text-muted">
         <a href="#top" data-analytics-click={analyticsClick("footer.back-to-top", "Back to top", "link", "footer", "navigate")} onClick={scrollToTop} className={`${styles.returnLink} focus-ring`}>
           <span className={styles.radar} aria-hidden="true">
@@ -55,7 +53,7 @@ export function Footer() {
           </span>
           <DecryptText as="span" className={styles.label} text="Back to top" id="footer-back-to-top" />
         </a>
-        <div className="flex w-full flex-col items-center gap-2 px-16 text-center sm:px-0">
+        <div className="flex w-full flex-col items-center gap-2 text-center">
           <DecryptText as="span" text="© 2026 Soham Kundu" id="footer-copyright" />
           <details className="max-w-sm" data-analytics-privacy="" hidden>
             <summary className="cursor-pointer underline underline-offset-4">Privacy</summary>
