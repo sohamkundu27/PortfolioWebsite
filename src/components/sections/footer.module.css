@@ -1,3 +1,16 @@
+.watermark {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 1.75rem;
+  width: auto;
+  height: 2rem;
+  pointer-events: none;
+}
+
+@media (min-width: 672px) {
+  .watermark { height: 2.5rem; }
+}
+
 .returnLink {
   position: relative;
   isolation: isolate;
