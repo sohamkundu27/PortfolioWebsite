@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
-import { analyticsClick, analyticsElement, contentProperties, trackInteraction } from "@/lib/analytics";
 import { projects } from "@/content/site";
 import { DecryptText } from "@/components/ui/decrypt-text";
 import { SectionLabel } from "@/components/ui/section-label";
@@ -24,14 +23,8 @@ function ProjectTile({ project }: { project: (typeof projects)[number] }) {
     if (interacted.current) (flipped ? backFace : faceButton).current?.focus({ preventScroll: true });
   }, [flipped]);
 
-  const details = contentProperties("project", project.id, project.title);
-
-  function showDetails(next: boolean, input_method: "pointer" | "keyboard", method: "click" | "shortcut" = "click") {
+  function showDetails(next: boolean) {
     if (next === flipped) return;
-    trackInteraction(analyticsElement(
-      `projects.${project.id}.${next ? "open" : "close"}`, project.title, "card", "projects",
-      next ? "open" : "close", { ...details, input_method },
-    ), method);
     interacted.current = true;
     setFlipped(next);
   }
@@ -45,22 +38,18 @@ function ProjectTile({ project }: { project: (typeof projects)[number] }) {
     const start = pointerDownPos.current;
     pointerDownPos.current = null;
     if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) return;
-    showDetails(false, e.detail === 0 ? "keyboard" : "pointer");
+    showDetails(false);
   }
 
   function handleBackKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
     if (e.key === "Escape") {
       e.preventDefault();
-      showDetails(false, "keyboard", "shortcut");
+      showDetails(false);
     }
   }
 
   return (
-    <CornerFrame
-      as="article"
-      data-analytics-project={JSON.stringify(details)}
-      className={`group ${styles.card}`}
-    >
+    <CornerFrame as="article" className={`group ${styles.card}`}>
       <div className={styles.flip} data-flipped={flipped}>
         <div className={`${styles.face} ${styles.front}`} aria-hidden={flipped}>
           <div className={styles.image}>
@@ -93,7 +82,7 @@ function ProjectTile({ project }: { project: (typeof projects)[number] }) {
             tabIndex={flipped ? -1 : 0}
             className={`${styles.open} focus-ring`}
             aria-label={`Show project details for ${project.title}`}
-            onClick={(event) => showDetails(true, event.detail === 0 ? "keyboard" : "pointer")}
+            onClick={() => showDetails(true)}
           />
         </div>
 
@@ -141,8 +130,7 @@ function ProjectTile({ project }: { project: (typeof projects)[number] }) {
           </div>
           <div className="mt-auto pt-2 flex flex-wrap gap-2">
             {project.links.map((link) => (
-              <LinkButton key={link.id} href={link.href} label={link.label} tabIndex={flipped ? undefined : -1}
-                analyticsClick={analyticsClick(`projects.${project.id}.${link.id}`, `${project.title} · ${link.label}`, "link", "projects", "open_link", details)} />
+              <LinkButton key={link.id} href={link.href} label={link.label} tabIndex={flipped ? undefined : -1} />
             ))}
           </div>
         </div>

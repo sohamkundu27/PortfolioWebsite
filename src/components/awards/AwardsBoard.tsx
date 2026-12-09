@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import type { AwardItem } from "@/content/site";
-import { analyticsClick, contentProperties } from "@/lib/analytics";
 import { watchMediaQuery, watchViewport } from "@/lib/animation-lifecycle";
 import { DecryptText } from "@/components/ui/decrypt-text";
 import { LinkButton } from "@/components/ui/link-button";
@@ -104,8 +103,6 @@ function BackFace({ award, flipped }: { award: AwardItem; flipped: boolean }) {
               key={link.id}
               href={link.href}
               label={link.label}
-              analyticsClick={analyticsClick(`awards.${award.id}.${link.id}`, `${award.event} · ${link.label}`,
-                "link", "awards", "open_link", contentProperties("award", award.id, award.event))}
               tabIndex={flipped ? undefined : -1}
             />
           ))}
@@ -277,7 +274,7 @@ export function AwardsBoard({ awards }: { awards: AwardItem[] }) {
   return (
     <>
       <p className={styles.hintMobile}>tap to flip</p>
-      <div className={styles.board} ref={boardRef} data-analytics-awards-board="">
+      <div className={styles.board} ref={boardRef}>
         {awards.map((award, i) => (
           <div
             key={award.id}
@@ -299,11 +296,6 @@ export function AwardsBoard({ awards }: { awards: AwardItem[] }) {
                 className={styles.flipControl}
                 aria-pressed={flippedId === award.id}
                 aria-label={`${award.event}, ${award.place}${flippedId === award.id ? ", showing details" : ""}`}
-                data-analytics-click={analyticsClick(`awards.${award.id}.card`, award.event, "card", "awards",
-                  flippedId === award.id ? "close" : "open", {
-                    ...contentProperties("award", award.id, award.event),
-                    ...(flippedId && flippedId !== award.id ? { closed_award_id: flippedId } : {}),
-                  })}
                 onClick={() => setFlippedId((prev) => (prev === award.id ? null : award.id))}
               />
               <div className={styles.flip}>

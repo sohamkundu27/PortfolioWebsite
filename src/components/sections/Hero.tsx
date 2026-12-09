@@ -1,4 +1,3 @@
-import { analyticsClick } from "@/lib/analytics";
 import Image from "next/image";
 import { OrthographicCamera } from "three/src/cameras/OrthographicCamera.js";
 import { person, socialLinks, heroLabel } from "@/content/site";
@@ -50,15 +49,9 @@ export function Hero() {
           />
 
           <div className={styles.links}>
-            {socialLinks.map((link) => {
-              const copy = link.id === "email";
-              return (
-                <LinkButton key={link.id} href={link.href} label={link.label} analyticsClick={analyticsClick(
-                  `hero.${copy ? "copy-email" : link.id}`, copy ? "Copy email" : link.label,
-                  copy ? "button" : "link", "hero", copy ? "copy_email" : "open_link",
-                )} />
-              );
-            })}
+            {socialLinks.map((link) => (
+              <LinkButton key={link.id} href={link.href} label={link.label} />
+            ))}
           </div>
         </div>
 

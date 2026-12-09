@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
-import { analyticsClick, analyticsElement, trackInteraction } from "@/lib/analytics";
 import { BrandMark } from "./BrandMark";
 import styles from "./nav.module.css";
 
@@ -30,7 +29,6 @@ export function Nav() {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented || !menuTrigger.current?.getClientRects().length) return;
       event.preventDefault();
-      trackInteraction(analyticsElement("nav.mobile.menu", "Mobile menu", "button", "navigation", "close"), "shortcut");
       setOpen(false);
       menuTrigger.current.focus({ preventScroll: true });
     };
@@ -56,7 +54,6 @@ export function Nav() {
           {NAV_ITEMS.map((item) => (
             <button
               key={item.id}
-              data-analytics-click={analyticsClick(`nav.desktop.${item.id}`, item.label, "button", "navigation", "navigate", { destination: `/#${item.id}` })}
               onClick={() => scrollTo(item.id)}
               className={`focus-ring ${styles.item}`}
             >
@@ -71,7 +68,6 @@ export function Nav() {
           onClick={() => setOpen((o) => !o)}
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
-          data-analytics-click={analyticsClick("nav.mobile.menu", "Mobile menu", "button", "navigation", open ? "close" : "open")}
         >
           {open ? <X size={22} /> : <Menu size={22} />}
         </button>
@@ -82,9 +78,6 @@ export function Nav() {
           {NAV_ITEMS.map((item) => (
             <button
               key={item.id}
-              data-analytics-click={analyticsClick(`nav.mobile.${item.id}`, item.label, "button", "navigation", "navigate", {
-                destination: `/#${item.id}`, menu_closed: true,
-              })}
               onClick={() => scrollTo(item.id)}
               className={`focus-ring block ${styles.item} ${styles.mobileItem}`}
             >

@@ -26,9 +26,6 @@
   .slide-image { display: block; width: 100%; height: auto; }
   figcaption { padding-top: 0.85rem; color: var(--muted); font-size: 0.75rem; line-height: 1.6; }
   footer { border-top: 1px solid var(--line); padding: 2rem 1.25rem; text-align: center; font-size: 0.75rem; }
-  [data-analytics-privacy] { margin: 0.75rem auto 0; max-width: 25rem; color: var(--muted); }
-  [data-analytics-privacy] summary { cursor: pointer; text-decoration: underline; }
-  [data-analytics-choice]:not([hidden]) { min-height: 44px; background: none; color: inherit; border: 0; text-decoration: underline; cursor: pointer; }
   @media (max-width: 600px) {
     header { padding: 0.9rem 1rem; }
     h1 { width: 100%; }
@@ -45,7 +42,6 @@
     .slide:last-child { break-after: auto; }
   }
 </style>
-<script defer src="/analytics/portfolio.js"></script>
 </head>
 <body>
 <header>
@@ -55,9 +51,9 @@
     <button type="button" data-slide-step="-1" aria-label="Previous slide">←</button>
     <button type="button" data-slide-step="1" aria-label="Next slide">→</button>
   </nav>
-  <a href="/#projects" data-analytics-click='{"element_id":"presentation.back-to-projects.header","element_name":"Back to Projects (header)","element_type":"link","section":"presentation","action":"navigate"}'>← Back to projects</a>
+  <a href="/#projects">← Back to projects</a>
 </header>
-<main data-analytics-section="presentation">
+<main>
 <figure class="slide" id="slide-1">
   <img class="slide-image" src="slides/slide-01.png" width="3200" height="1800" alt="Slide 1: Drone range from one moving camera" loading="eager" fetchpriority="high" decoding="async" />
   <figcaption><span>01 / 39 &nbsp; Drone range from one moving camera</span></figcaption>
@@ -215,13 +211,8 @@
   <figcaption><span>39 / 39 &nbsp; Questions</span></figcaption>
 </figure>
 </main>
-<footer data-analytics-section="footer">
-  <a href="/#projects" data-analytics-click='{"element_id":"presentation.back-to-projects.footer","element_name":"Back to Projects (footer)","element_type":"link","section":"presentation","action":"navigate"}'>← Back to projects</a>
-  <details data-analytics-privacy>
-    <summary>Privacy</summary>
-    <p>When enabled, PostHog measures visits and interactions without analytics cookies or recordings. It estimates daily visitors using network and browser information, and receives country-level location. <a href="https://posthog.com/privacy" data-analytics-click='{"element_id":"presentation.posthog-privacy","element_name":"PostHog privacy policy","element_type":"link","section":"presentation","action":"open_link"}'>PostHog privacy policy</a>.</p>
-    <button type="button" data-analytics-choice hidden></button>
-  </details>
+<footer>
+  <a href="/#projects">← Back to projects</a>
 </footer>
 <script>
   (() => {
@@ -271,25 +262,11 @@
       settleTimer = setTimeout(clearPending, 180);
     }
 
-    function step(direction, control, input_method) {
+    function step(direction) {
       const margin = slideMargin();
       const bottom = maxScroll();
       const current = pending?.index ?? currentSlide(margin, bottom);
       const next = Math.max(0, Math.min(slides.length - 1, current + direction));
-      const action = direction < 0 ? "previous" : "next";
-      document.dispatchEvent(new CustomEvent("portfolio-analytics-action", { detail: {
-        element_id: `presentation.${control}.${action}`,
-        element_name: direction < 0 ? "Previous slide" : "Next slide",
-        element_type: "button",
-        section: "presentation",
-        action,
-        presentation_id: "drone-range-ekf",
-        interaction_kind: control === "shortcut" ? "shortcut" : "click",
-        input_method,
-        from_slide: current + 1,
-        slide_number: next + 1,
-        changed: next !== current,
-      } }));
       if (next === current) return;
       const top = slideTop(next, margin, bottom);
       const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -305,17 +282,17 @@
       if (event.target === document.documentElement) clearPending();
     });
     document.querySelectorAll("[data-slide-step]").forEach((button) => {
-      button.addEventListener("click", (event) => step(Number(button.dataset.slideStep), "button", event.detail === 0 ? "keyboard" : "pointer"));
+      button.addEventListener("click", () => step(Number(button.dataset.slideStep)));
     });
     document.addEventListener("keydown", (event) => {
       const target = event.target instanceof Element ? event.target : null;
       if (["Home", "End", "PageUp", "PageDown", "ArrowUp", "ArrowDown"].includes(event.key) ||
           (event.key === " " && !target?.closest("button"))) clearPending();
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
-          target?.closest("input, textarea, select, [contenteditable], [data-analytics-privacy]")) return;
+          target?.closest("input, textarea, select, [contenteditable]")) return;
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       event.preventDefault();
-      step(event.key === "ArrowLeft" ? -1 : 1, "shortcut", "keyboard");
+      step(event.key === "ArrowLeft" ? -1 : 1);
     });
   })();
 </script>

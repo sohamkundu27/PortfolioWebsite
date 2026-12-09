@@ -1,4 +1,3 @@
-import { analyticsClick, contentProperties } from "@/lib/analytics";
 import { DecryptText } from "@/components/ui/decrypt-text";
 import { PanelHeader } from "./Inspector";
 import { segmentAt } from "./model";
@@ -111,8 +110,6 @@ export function PoseGraph({ replay, cursor, active, onSelect }: {
               style={{ left: `${points[index].x / WIDTH * 100}%`, top: `${points[index].y / HEIGHT * 100}%` }}
               aria-label={`Jump to ${role.company} node`}
               aria-pressed={active?.id === role.id}
-              data-analytics-click={analyticsClick(`experience.pose-graph.${role.id}`, `${role.company} pose graph node`, "button", "experience", "select",
-                contentProperties("experience", role.id, role.company))}
               onClick={() => onSelect(role)}
             />
           ))}

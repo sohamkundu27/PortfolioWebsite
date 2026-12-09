@@ -22,12 +22,11 @@ function iconFor(url: URL) {
   return Globe;
 }
 
-export function LinkButton({ href, label, iconOnly = false, tabIndex, analyticsClick }: {
+export function LinkButton({ href, label, iconOnly = false, tabIndex }: {
   href: string;
   label: string;
   iconOnly?: boolean;
   tabIndex?: number;
-  analyticsClick?: string;
 }) {
   const url = new URL(href, siteUrl);
   const Icon = iconFor(url);
@@ -39,7 +38,6 @@ export function LinkButton({ href, label, iconOnly = false, tabIndex, analyticsC
     return (
       <button
         type="button"
-        data-analytics-click={analyticsClick}
         tabIndex={tabIndex}
         onClick={() => {
           navigator.clipboard.writeText(email);
@@ -60,7 +58,6 @@ export function LinkButton({ href, label, iconOnly = false, tabIndex, analyticsC
   return (
     <a
       href={href}
-      data-analytics-click={analyticsClick}
       target={newTab ? "_blank" : undefined}
       rel={newTab ? "noopener noreferrer" : undefined}
       tabIndex={tabIndex}
