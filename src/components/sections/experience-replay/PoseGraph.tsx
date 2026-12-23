@@ -98,7 +98,7 @@ export function PoseGraph({ replay, cursor, active, onSelect }: {
             })}
             <path
               d="M11 0L-8 6L-4 0L-8 -6Z"
-              transform={`translate(${marker.x} ${marker.y}) rotate(${marker.angle})`}
+              transform={`translate(${marker.x} ${marker.y}) rotate(${marker.angle.toFixed(4)})`}
               className={styles.robot}
             />
           </svg>

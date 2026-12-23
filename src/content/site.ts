@@ -172,26 +172,11 @@ export const experience: ExperienceItem[] = [
     logoTreatment: "card",
   },
   {
-    id: "compoptics",
-    company: "COMPUTATIONAL OPTICS GROUP",
-    position: "UNDERGRADUATE RESEARCHER",
-    start: "DEC 2024",
-    end: "APR 2025",
-    employmentType: "Part-time",
-    location: "Madison, Wisconsin · On-site",
-    description:
-      "Worked on CNN reconstruction, computer vision, and photon-level imaging in Andreas Velten's Computational Optics Group.",
-    tags: ["Python", "CNNs", "Computer Vision", "Edge Computing"],
-    links: [{ id: "lab-site", label: "Lab site", href: "https://www.compoptics.wisc.edu/" }],
-    logo: "/assets/uwmadisonlogo.png",
-    logoTreatment: "card",
-  },
-  {
     id: "wisc-auto",
     company: "WISCONSIN AUTONOMOUS",
     position: "SOFTWARE ENGINEER INTERN",
     start: "MAY 2024",
-    end: "NOV 2024",
+    end: "APR 2025",
     employmentType: "Part-time",
     location: "Madison, Wisconsin · On-site",
     description:
