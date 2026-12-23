@@ -11,6 +11,12 @@ export const metadata: Metadata = {
   description: project.description,
 };
 
+const summary = [
+  "I built the simulation bridge for a UW-Madison WISION Lab project on how single-photon LiDAR and stereo cameras perceive a scene through fog (we are targeting CVPR 2027). Real fog data with exact ground truth is hard to collect, so the lab needs a controlled simulator, and this is the part I built.",
+  "CARLA supplies the city and the traffic. My pipeline pulls out CARLA's geometry, textures and vehicles into an installable asset library, records each drive as a clip with every pose, label and instance, and then loads any frame into Mitsuba 3. From there it renders the LiDAR's arrival-time histograms and the stereo images, in clear air and at three fog levels, with exact ground truth for every pixel and every ray.",
+  "Two function calls generate a clip and load a frame. Once a frame is loaded you can drop, add, move or copy objects, switch between day and night, and bring in road markings and the ego vehicle, and every change is checked bit for bit against a baseline. It is a validated pilot: the sensor, reflectance and fog parameters are stand-ins until the lab's specs arrive, and the fusion research itself is unpublished.",
+];
+
 const highlights = [
   "6 maps built from CARLA's own assets and verified end to end, sharing a library of 93 vehicle, pedestrian and prop types.",
   "Bit-exact ground truth: 84 of 84 arrays identical to the baseline after every change, and 67 tests pass on Mitsuba 3.8.0 and the lab's ToF fork.",
@@ -50,12 +56,6 @@ const demo = [
   },
 ];
 
-const contributions = [
-  "Mine: the CARLA-to-Mitsuba bridge (config API, asset library, loader, night lighting, road paint, scene editing, test suite), built with a PhD student in the lab who owns the fog and fusion side. I used AI coding agents (Claude Code and Codex) and verified everything with bitwise tests and screenshots against CARLA's own renders.",
-  "Not shared: the fusion method, fog results and paper are unpublished.",
-  "Limits: a simulator, not validated against real hardware. Road paint covers Town10 only so far.",
-];
-
 function ProjectList({ items }: { items: string[] }) {
   return (
     <ul className="list-disc space-y-2 pl-5 leading-relaxed marker:text-accent-text">
@@ -86,7 +86,11 @@ export default function WisionSimulation() {
 
         <section>
           <SectionLabel label="Summary" />
-          <p className="text-base leading-relaxed sm:text-lg">{project.description}</p>
+          <div className="space-y-4">
+            {summary.map((paragraph) => (
+              <p key={paragraph} className="text-base leading-relaxed sm:text-lg">{paragraph}</p>
+            ))}
+          </div>
         </section>
         <section>
           <SectionLabel label="Demo" />
@@ -114,10 +118,6 @@ export default function WisionSimulation() {
         <section className="border-t border-hairline pt-8">
           <SectionLabel label="Highlights" />
           <ProjectList items={highlights} />
-        </section>
-        <section>
-          <SectionLabel label="What is mine, and what is not" />
-          <ProjectList items={contributions} />
         </section>
       </article>
     </main>
