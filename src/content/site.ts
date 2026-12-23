@@ -215,7 +215,20 @@ export interface ProjectItem {
   links: PortfolioLink[];
 }
 
+export const wisionSimulation: ProjectItem = {
+  id: "wision-simulation",
+  title: "Single-photon LiDAR and stereo simulation from CARLA scenes",
+  category: "robotics-cv",
+  description:
+    "I built the simulation bridge for a UW-Madison WISION Lab project on perception in fog (we are targeting CVPR 2027). It turns CARLA driving scenes into physically based single-photon LiDAR and stereo-camera renders in Mitsuba 3, with exact ground truth for every pixel and every ray.",
+  tags: ["Computer vision", "Simulation", "LiDAR", "Mitsuba", "CARLA", "UW-Madison WISION Lab"],
+  image: "/images/wision-simulation/night-after.jpg",
+  imageAlt: "A truck with lit headlights beside double yellow lines in the nighttime Mitsuba render",
+  links: [{ id: "write-up", label: "Read write-up", href: "/projects/wision-simulation" }],
+};
+
 export const projects: ProjectItem[] = [
+  wisionSimulation,
   {
     id: "slam",
     title: "Monocular Visual SLAM & Localization",

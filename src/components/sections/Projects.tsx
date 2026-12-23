@@ -51,7 +51,7 @@ function ProjectTile({ project }: { project: (typeof projects)[number] }) {
   return (
     <CornerFrame as="article" className={`group ${styles.card}`}>
       <div className={styles.flip} data-flipped={flipped}>
-        <div className={`${styles.face} ${styles.front}`} aria-hidden={flipped}>
+        <div className={`${styles.face} ${styles.front}`} aria-hidden={flipped} data-project={project.id}>
           <div className={styles.image}>
             {isExternalImage ? (
               // eslint-disable-next-line @next/next/no-img-element
