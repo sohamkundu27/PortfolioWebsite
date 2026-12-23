@@ -537,6 +537,7 @@
   display: grid;
   gap: 0.4rem;
   font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.875rem;
   line-height: 1.48;
 }
 
@@ -586,7 +587,7 @@
 }
 
 .messageLinks li { max-width: 100%; }
-.messageLinks a { font-family: inherit; }
+.messageLinks a { font-family: inherit; font-size: inherit; }
 
 .empty {
   padding: 1rem;
@@ -851,7 +852,7 @@
   }
 
   .messagePane .panelHeader { min-height: 30px; padding-inline: 0.65rem; }
-  .message { gap: 0.35rem; padding: 0.6rem 0.65rem; font-size: 0.72rem; }
+  .message { gap: 0.35rem; padding: 0.6rem 0.65rem; }
   .linksField dt { padding-top: 13px; }
   .messageLinks a { min-height: 44px; }
 }
