@@ -67,8 +67,8 @@ function ProjectList({ items }: { items: string[] }) {
 export default function WisionSimulation() {
   return (
     <main className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-12">
-      <Link href="/#projects" className="focus-ring inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest hover:text-accent-text">
-        <ArrowLeft size={16} className="text-accent-text" aria-hidden="true" /> Projects
+      <Link href="/#experience" className="focus-ring inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest hover:text-accent-text">
+        <ArrowLeft size={16} className="text-accent-text" aria-hidden="true" /> Experience
       </Link>
       <article className="mt-6 space-y-8 sm:space-y-10">
         <header className="border-b border-hairline pb-6">

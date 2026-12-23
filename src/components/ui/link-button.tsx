@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { ArrowUpRight, Check, FileText, Github, Globe, Linkedin, Mail, Play, Presentation } from "lucide-react";
 import { siteUrl } from "@/content/site";
 import styles from "./link-button.module.css";
@@ -29,8 +30,11 @@ export function LinkButton({ href, label, iconOnly = false, tabIndex }: {
   tabIndex?: number;
 }) {
   const url = new URL(href, siteUrl);
-  const Icon = iconFor(url);
-  const newTab = url.protocol === "https:" || url.protocol === "http:";
+  // Static files such as the presentation HTML keep their existing new-tab behavior.
+  const isRoute = href.startsWith("/") && !href.startsWith("//") && !/\.\w+$/.test(url.pathname);
+  const Anchor = isRoute ? Link : "a";
+  const Icon = isRoute ? FileText : iconFor(url);
+  const newTab = !isRoute && (url.protocol === "https:" || url.protocol === "http:");
   const [copied, setCopied] = useState(false);
 
   if (url.protocol === "mailto:") {
@@ -56,7 +60,7 @@ export function LinkButton({ href, label, iconOnly = false, tabIndex }: {
   }
 
   return (
-    <a
+    <Anchor
       href={href}
       target={newTab ? "_blank" : undefined}
       rel={newTab ? "noopener noreferrer" : undefined}
@@ -66,9 +70,9 @@ export function LinkButton({ href, label, iconOnly = false, tabIndex }: {
     >
       <Icon size={14} aria-hidden="true" />
       {!iconOnly && <span>{label}</span>}
-      <ArrowUpRight size={12} className={styles.arrow} aria-hidden="true" />
+      {newTab && <ArrowUpRight size={12} className={styles.arrow} aria-hidden="true" />}
       <span className="corner-bl" aria-hidden="true" />
       <span className="corner-br" aria-hidden="true" />
-    </a>
+    </Anchor>
   );
 }
