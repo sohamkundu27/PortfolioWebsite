@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { CornerFrame } from "@/components/ui/corner-frame";
 import { SectionLabel } from "@/components/ui/section-label";
 import { wisionSimulation as project } from "@/content/site";
+import { LidarDemo } from "./lidar-demo";
 
 export const metadata: Metadata = {
   title: project.title,
@@ -83,6 +84,15 @@ export default function WisionSimulation() {
             ))}
           </ul>
         </header>
+
+        <figure>
+          <CornerFrame active>
+            <LidarDemo />
+          </CornerFrame>
+          <figcaption className="mt-3 text-sm leading-relaxed text-muted">
+            Simulated LiDAR scan on a night street, rendered in Mitsuba 3 from a CARLA scene. A 360-degree sweep built from six copies of the sensor&apos;s 60-degree pattern; every beam is a real ray-cast hit.
+          </figcaption>
+        </figure>
 
         <section>
           <SectionLabel label="Summary" />
