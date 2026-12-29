@@ -57,7 +57,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: "Soham Kundu, Computer Vision & Robotics",
   description:
-    "Soham Kundu, Computer Engineering + Computer Science @ UW–Madison. Computer vision and robotics: SLAM, sensor fusion, and autonomous systems.",
+    "Soham Kundu, Computer Engineering @ UW–Madison. Computer vision and robotics: SLAM, sensor fusion, and autonomous systems.",
   keywords: ["Robotics", "Computer Vision", "Autonomous Systems", "SLAM", "UW-Madison", "Soham Kundu"],
   authors: [{ name: "Soham Kundu" }],
   creator: "Soham Kundu",

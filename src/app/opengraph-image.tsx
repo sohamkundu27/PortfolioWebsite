@@ -51,7 +51,7 @@ export default function OgImage() {
         </div>
 
         <div style={{ display: "flex", justifyContent: "space-between", color: "#8B9096", fontSize: 20, zIndex: 1 }}>
-          <span>CE + CS @ UW–MADISON · MAY 2028</span>
+          <span>CE @ UW–MADISON · MAY 2028</span>
           <span>SOHAMKUNDU.DEV</span>
         </div>
       </div>

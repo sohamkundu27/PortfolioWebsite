@@ -10,8 +10,8 @@ export interface PortfolioLink {
 
 export const person = {
   name: "Soham Kundu",
-  degrees: "Computer Engineering + Computer Science",
-  shortDegrees: "CE + CS",
+  degrees: "Computer Engineering",
+  shortDegrees: "CE",
   university: "UW–Madison",
   gradDate: "May 2028",
   location: "AUSTIN, TX",
